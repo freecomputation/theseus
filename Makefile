@@ -66,3 +66,24 @@ check-continuity: replay host-replay
 	python3 -m unittest relay.evidence_test
 	python3 -m userspace.run --check userspace/run-a.log userspace/run-b.log
 	python3 host/wire_test.py
+
+.PHONY: check-capstone check-all capstone bare
+check-capstone:
+	python3 -m native.reference --check
+	python3 -m flight.verify flight/results flight/ungated
+	python3 -m unittest flight.verify_test
+	python3 -m bridge.verify bridge/results/*.json
+	python3 -m capstone.verify capstone/results
+	python3 -m capstone.verify capstone/repeat
+	python3 -m capstone.verify --payload capstone/payload
+	python3 -m bare.run --check bare/results
+
+check-all: check-continuity check-capstone
+
+# Each live capture requires a fresh directory. Override RUN on repeat runs.
+RUN ?= build
+capstone:
+	python3 -u -m capstone.run --payload --save "$(RUN)/capstone"
+
+bare:
+	python3 -u -m bare.run --save "$(RUN)/bare"
