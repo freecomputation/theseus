@@ -41,7 +41,7 @@ def session(root, name):
     return path
 
 
-def trial(root,first,app=None):
+def trial(root,first,app=None,launch=boot):
     disk = root/"disk"
     with disk.open("wb") as f:
         f.truncate(8<<20)
@@ -67,7 +67,7 @@ def trial(root,first,app=None):
     p = checkpoint(0,bytes(32),meta,(paced/"state").read_bytes(),first)
     write(disk,slot(0),p+p+meta)
     result = bytearray()
-    with boot(root,1+first) as guests:
+    with launch(root,1+first) as guests:
         print("start",guests[first].name,"vcpus",1+first)
         if app:
             guests[1].send(stock.TAGS[app].decode(),hash_bytes(expected).hex(),"csm-reference ok")

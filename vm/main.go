@@ -256,6 +256,18 @@ func main() {
 			fmt.Println("csm-error syntax")
 			continue
 		}
+		if fields[0] == "probe" {
+			path := "/bin/sh"
+			if runtime.GOOS == "linux" {
+				path = "/bin/busybox"
+			}
+			b, err := os.ReadFile(path)
+			if err != nil {
+				panic(err)
+			}
+			fmt.Printf("csm-proof %s %x\n", runtime.GOOS, sha256.Sum256(append([]byte(fields[1]), b...)))
+			continue
+		}
 		if _, ok := fixtures[fields[0]]; ok {
 			if e := reference(fields[0], fields[1]); e != nil {
 				fmt.Println("csm-error", e)
