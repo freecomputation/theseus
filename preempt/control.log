@@ -1,0 +1,20 @@
+1 0x602a9f steps 35
+2 0x602ac6 steps 46
+3 0x602b13 steps 61
+4 0x602b9f steps 92
+5 0x602ba8 steps 95
+matched b'4072462630 196608'
+1 0x602a9f steps 35
+2 0x602ac6 steps 46
+3 0x602b13 steps 61
+4 0x602b9f steps 92
+5 0x602ba8 steps 95
+matched b'3126380442 196608'
+1 0x602a9f steps 35
+2 0x602ac6 steps 46
+3 0x602b13 steps 61
+4 0x602b9f steps 92
+5 0x602ba8 steps 95
+matched b'1472809911 196608'
+flag control changed checksum b'639218678 196608'
+pass: five instruction traps per stream, invalid pc, flags, step count and short input rejected

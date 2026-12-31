@@ -1,0 +1,14 @@
+fixture cksum sha256 0fb0aac2abeff0d01dfc65dc632ed2b17525c817e540b012b9d304502a5ed063
+Linux 6.12.107+deb13-cloud-amd64
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+start linux vcpus 1
+direct netbsd reference matched host b'3830529425 196608\n'
+commit 1 linux consumed 32768 emitted 0 state 524288 driver v1 -> v2
+commit 2 netbsd consumed 65536 emitted 0 state 524288 driver v1 -> v2
+commit 3 linux consumed 98304 emitted 0 state 524288 driver v1 -> v2
+commit 4 netbsd consumed 131072 emitted 0 state 524288 driver v1 -> v2
+commit 5 linux consumed 163840 emitted 0 state 524288 driver v1 -> v2
+commit 6 netbsd consumed 196608 emitted 18 state 0 driver v1 -> v2
+pass: cksum migrated result b'3830529425 196608\n' matches both references
+pass: wrong owner, wrong parent and replays rejected, ccm 136/136
+stream sha256 9088ab69c1bf90cbf5dd8c23a3bebe1c15d9ac7da5afa1dafed99091738f9e76
