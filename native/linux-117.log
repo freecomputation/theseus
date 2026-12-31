@@ -1,0 +1,4 @@
+linux-reference 6.12.117+deb13-cloud-amd64
+native-start elf 87b97e9142ae5305f20d788df87050f4f20835f5f8b28af65c407bf943462180 input da548682a72b59be65c0ee9cec4a031ead161bb065691a61c7c81120bc2f2a25
+native-exit bytes 131118 sha256 f9ddaae8900e3d73908f48a51e8da8fbc604edee29a2dc55b30e117a795d75f5
+linux-pass compression, decompression and full byte comparison
