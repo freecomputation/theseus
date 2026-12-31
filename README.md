@@ -12,6 +12,53 @@ the checkpointed reference computation.
 [theseus-csm](https://github.com/freecomputation/theseus-csm) provides
 the virtual machines, checkpoint records and swappable block driver.
 
+## direct kernel handoff without a vm reboot
+
+[experiment and build](host/README.md) · [timed capture](host/results.json) ·
+[image rejection](host/rejected.log)
+
+two builds of a small x86 kernel exchanged control five times on one
+emulated machine. alpha uses segmentation and beta enables paging.
+two ring 3 tasks retained their execution state. a separate linux vm
+kept one tcp connection open through all six reports. theseus-ccm
+finished at step 4,003. the monitor checked the cpu, active image and
+empty alternate slot after each report. the handoffs used direct jumps
+with no firmware restart, snapshot restore or qemu reset.
+
+this replaces the kernel **inside the emulated machine**. the physical
+host os stays in place. the builds share a handoff format and pause the
+tasks at defined points. the experiment does not install over an
+existing general-purpose kernel.
+
+```sh
+make host-replay
+make host-swap
+```
+
+## tcp continuity across warm and cold os swaps
+
+[four recorded trials and instructions](relay/README.md) ·
+[native instruction boundaries](preempt/README.md)
+
+each trial alternated linux and netbsd five times under a stock netbsd
+cksum computation. one linux client socket survived each trial. the
+server transferred a small userspace tcp endpoint at an acknowledged
+boundary. warm runs restored prepared images. cold runs rebooted the
+server vm into the next os. both starting orders passed in each mode.
+
+```sh
+make replay
+python3 -m unittest relay.evidence_test
+```
+
+## linux root and init replacement
+
+[separate linux experiment](userspace/README.md)
+
+two diskless vm runs changed root filesystems and replaced pid 1's
+executable. the same worker and established socket survived, including
+136 unread bytes. each trial kept its original linux kernel.
+
 ## milestone 9 · replace the guest os in one vm
 
 [how it works and how to run it](docs/swap.md) ·
@@ -89,8 +136,8 @@ new local process resumes the suspended call. execution pauses.
 
 the stock tests remove the application relink step. they still need
 a specific profile for each binary, fixed addresses and a supported
-input boundary. no test here migrates arbitrary software, swaps a
-physical host kernel or preserves an active network connection.
+input boundary. the later tcp experiments above cover one controlled
+connection. arbitrary software and physical host replacement are untested.
 
 ## license
 

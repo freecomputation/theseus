@@ -1,0 +1,313 @@
+{
+  "images": [
+    "e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c",
+    "ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+  ],
+  "events": [
+    [
+      272908,
+      "linux",
+      "witness-ready"
+    ],
+    [
+      469141,
+      "host",
+      "kernel alpha base 2097152 sha256 e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c"
+    ],
+    [
+      469201,
+      "host",
+      "host-ready"
+    ],
+    [
+      479507,
+      "linux",
+      "start host"
+    ],
+    [
+      612972,
+      "linux",
+      "witness-connected 192.0.2.2:50133 192.0.2.1:9070"
+    ],
+    [
+      643788,
+      "linux",
+      "witness-tx hello f74ee39cacf02751fba3395644b08e17"
+    ],
+    [
+      715538,
+      "host",
+      "tasks ring3 step 777 stream 1774097104 port 50133"
+    ],
+    [
+      715571,
+      "host",
+      "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000309000000050000000000000000000003260000000000000001000000000002acaf00000000000162e7cc949263810106bf19a30f9047bc8529622629bc21456e75c6263f29a5ca6610"
+    ],
+    [
+      725839,
+      "linux",
+      "witness-rx 1 alpha f864dc2c8c649c7162576fbb800ff1b00c4a9b775798c0f7c6ceed34c3883ab7"
+    ],
+    [
+      736147,
+      "linux",
+      "witness-tx ack 1 b06d6b6b8e3545490a6c19b5781aa5f4"
+    ],
+    [
+      797645,
+      "host",
+      "ack 1 alpha f864dc2c8c649c7162576fbb800ff1b00c4a9b775798c0f7c6ceed34c3883ab7"
+    ],
+    [
+      804639,
+      "qmp",
+      "sample 1 pc=00200c82 cpl=0 cr0=00000011 cr3=00000000 active=match other=zero"
+    ],
+    [
+      2880408,
+      "host",
+      "jump 4194304"
+    ],
+    [
+      2911631,
+      "host",
+      "kernel beta base 4194304 sha256 ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+    ],
+    [
+      3005631,
+      "host",
+      "retired 2097152 bytes 131072"
+    ],
+    [
+      3005661,
+      "host",
+      "tasks ring3 step 1554 stream 3295473169 port 50133"
+    ],
+    [
+      3005666,
+      "host",
+      "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000612000000020000000000000000000002640000000000000001000000000004c65a000000000001c58843ad15a5212a1800c6910c40a52faf248283631bc668ead6ba6d55797da65c82"
+    ],
+    [
+      3026193,
+      "linux",
+      "witness-rx 2 beta 05d6c877e7b207aa381b8c22ca098d1ce6adcf4fb8a00619258207bdf802edc4"
+    ],
+    [
+      3026251,
+      "linux",
+      "witness-tx ack 2 d8ab5429d5c400996d2eda2ce9c04162"
+    ],
+    [
+      3150855,
+      "host",
+      "ack 2 beta 05d6c877e7b207aa381b8c22ca098d1ce6adcf4fb8a00619258207bdf802edc4"
+    ],
+    [
+      3164493,
+      "qmp",
+      "sample 2 pc=00400bcc cpl=0 cr0=80010011 cr3=00407000 active=match other=zero"
+    ],
+    [
+      5196344,
+      "host",
+      "jump 2097152"
+    ],
+    [
+      5206635,
+      "host",
+      "kernel alpha base 2097152 sha256 e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c"
+    ],
+    [
+      5237510,
+      "host",
+      "retired 4194304 bytes 131072"
+    ],
+    [
+      5237538,
+      "host",
+      "tasks ring3 step 2331 stream 29540381 port 50133"
+    ],
+    [
+      5237544,
+      "host",
+      "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff000000000000091b000000030000000000000000000001a200000000000000010000000000064ea3000000000002ea97b3f988a17b901623060de2bebf42eab2b53e5e78cd2da513f09f9ea43b9c93b5"
+    ],
+    [
+      5258303,
+      "linux",
+      "witness-rx 3 alpha ed642d055004f26ab3ec632d1dd235b91f3599a933369b0d226960e1837c52ad"
+    ],
+    [
+      5258330,
+      "linux",
+      "witness-tx ack 3 973e2f37b5ec223807415bdb4b71891d"
+    ],
+    [
+      5299409,
+      "host",
+      "ack 3 alpha ed642d055004f26ab3ec632d1dd235b91f3599a933369b0d226960e1837c52ad"
+    ],
+    [
+      5305683,
+      "qmp",
+      "sample 3 pc=00200c82 cpl=0 cr0=00010011 cr3=00000000 active=match other=zero"
+    ],
+    [
+      7364204,
+      "host",
+      "jump 4194304"
+    ],
+    [
+      7374572,
+      "host",
+      "kernel beta base 4194304 sha256 ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+    ],
+    [
+      7405634,
+      "host",
+      "retired 2097152 bytes 131072"
+    ],
+    [
+      7405666,
+      "host",
+      "tasks ring3 step 3108 stream 951906858 port 50133"
+    ],
+    [
+      7405673,
+      "host",
+      "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000c24000000040000000000000000000000e0000000000000000100000000000741840000000000044ef4cdd5c76b44eb68f6555754edf6b1ef20655716e8c0c36bd16e886bf8279e4ac7"
+    ],
+    [
+      7426294,
+      "linux",
+      "witness-rx 4 beta 93748986a6d44acbbc21f565daea82eabe01680016c754f3f37a836a4c61ce2a"
+    ],
+    [
+      7426318,
+      "linux",
+      "witness-tx ack 4 48b2ef53c2311c51a48452f3a56b0ab5"
+    ],
+    [
+      7508821,
+      "host",
+      "ack 4 beta 93748986a6d44acbbc21f565daea82eabe01680016c754f3f37a836a4c61ce2a"
+    ],
+    [
+      7524279,
+      "qmp",
+      "sample 4 pc=00400bcc cpl=0 cr0=80010011 cr3=00407000 active=match other=zero"
+    ],
+    [
+      9555935,
+      "host",
+      "jump 2097152"
+    ],
+    [
+      9566354,
+      "host",
+      "kernel alpha base 2097152 sha256 e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c"
+    ],
+    [
+      9577995,
+      "host",
+      "retired 4194304 bytes 131072"
+    ],
+    [
+      9578017,
+      "host",
+      "tasks ring3 step 3885 stream 880570735 port 50133"
+    ],
+    [
+      9578023,
+      "host",
+      "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000f2d0000000500000000000000000000001d0000000000000001000000000007a1610000000000048976462e6af0eec6b0bdf3aa4902621063d06a5cd1d2393ffb8ed74220b87756b436"
+    ],
+    [
+      9611005,
+      "linux",
+      "witness-rx 5 alpha a1a13d00f5df94f2a73d535fa1ee8cfe0137968d4ceb774d7b6764845c78024e"
+    ],
+    [
+      9611033,
+      "linux",
+      "witness-tx ack 5 afff6abcae3c678b95a89b1e9e2da51c"
+    ],
+    [
+      9633270,
+      "host",
+      "ack 5 alpha a1a13d00f5df94f2a73d535fa1ee8cfe0137968d4ceb774d7b6764845c78024e"
+    ],
+    [
+      9643174,
+      "qmp",
+      "sample 5 pc=00200c82 cpl=0 cr0=00010011 cr3=00000000 active=match other=zero"
+    ],
+    [
+      11730814,
+      "host",
+      "jump 4194304"
+    ],
+    [
+      11730960,
+      "host",
+      "kernel beta base 4194304 sha256 ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+    ],
+    [
+      11751423,
+      "host",
+      "retired 2097152 bytes 131072"
+    ],
+    [
+      11751451,
+      "host",
+      "tasks ring3 step 4003 stream 4124193615 port 50133"
+    ],
+    [
+      11751456,
+      "host",
+      "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000fa3000000060000000100000000000000000000000000000001000000000007a31400000000000328f07bfa3a9297e215fe6c66dfe9efb11567f557c146ef2af936c490dc89f783202a"
+    ],
+    [
+      11772579,
+      "linux",
+      "witness-rx 6 beta bda54b3b6ea52cf5f57a7405f901f2cee2dac0ae061fd7fb2f13c7364c654f3d"
+    ],
+    [
+      11772606,
+      "linux",
+      "witness-tx ack 6 fdf566a8d7b7a6c519689b7a3c5c7206"
+    ],
+    [
+      11782883,
+      "host",
+      "ack 6 beta bda54b3b6ea52cf5f57a7405f901f2cee2dac0ae061fd7fb2f13c7364c654f3d"
+    ],
+    [
+      11790646,
+      "qmp",
+      "sample 6 pc=00400152 cpl=0 cr0=80010011 cr3=00407000 active=match other=zero"
+    ],
+    [
+      11790667,
+      "host",
+      "host-complete"
+    ],
+    [
+      12204319,
+      "linux",
+      "witness-wire syn=1 synack=1 rst=0 fin=0"
+    ],
+    [
+      12204351,
+      "linux",
+      "witness-pass 6"
+    ],
+    [
+      12204743,
+      "qmp",
+      "status running resets=0 stops=0"
+    ]
+  ]
+}

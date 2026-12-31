@@ -51,3 +51,11 @@ relay-warm: preempt
 
 replay:
 	python3 -m relay.evidence relay/results/*/
+
+.PHONY: host-swap host-replay
+host-replay:
+	python3 -m host.verify host/results.json
+
+host-swap:
+	python3 host/wire_test.py
+	python3 -u -m host.run --fault

@@ -153,6 +153,8 @@ func run() error {
 	order := []string{"linux", "netbsd"}
 	switch strings.TrimSpace(cmd) {
 	case "start", "start linux":
+	case "start host":
+		order = []string{"alpha", "beta"}
 	case "start netbsd":
 		order[0], order[1] = order[1], order[0]
 	default:

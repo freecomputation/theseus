@@ -1,0 +1,14 @@
+   0.151 linux witness-ready
+   0.430 host kernel alpha base 2097152 sha256 e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c
+   0.430 host host-ready
+   0.440 linux start host
+   0.822 linux witness-connected 192.0.2.2:45811 192.0.2.1:9070
+   0.916 linux witness-tx hello a8cff3c087cf76bd61b6a56c2bfc6512
+   1.031 host tasks ring3 step 777 stream 638282227 port 45811
+   1.031 host ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000309000000050000000000000000000003260000000000000001000000000002acaf00000000000162e7cc949263810106bf19a30f9047bc8529622629bc21456e75c6263f29a5ca6610
+   1.133 linux witness-rx 1 alpha 0dde389f19627d87a643f83fa8053dbeed9fb7eb3f91492b057a030264e5c6db
+   1.133 linux witness-tx ack 1 b65d6d3106f5fef516830f896ab23216
+   1.250 host ack 1 alpha 0dde389f19627d87a643f83fa8053dbeed9fb7eb3f91492b057a030264e5c6db
+   1.258 qmp sample 1 pc=00200c82 cpl=0 cr0=00000011 cr3=00000000 active=match other=zero
+   3.293 host fail kernel image
+rejected corrupt beta before the first jump
