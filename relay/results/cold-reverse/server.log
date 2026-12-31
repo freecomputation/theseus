@@ -1,0 +1,389 @@
+[H[J[1;1H
+
+theseus-boot netbsd
+
+[   1.0000000] WARNING: system needs entropy for security; see entropy(7)
+[   1.0000000] cpu_rng: rdrand/rdseed
+[   1.0000000] entropy: ready
+[   1.0000000] Copyright (c) 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003,
+[   1.0000000]     2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013,
+[   1.0000000]     2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023,
+[   1.0000000]     2024, 2025, 2026
+[   1.0000000]     The NetBSD Foundation, Inc.  All rights reserved.
+[   1.0000000] Copyright (c) 1982, 1986, 1989, 1991, 1993
+[   1.0000000]     The Regents of the University of California.  All rights reserved.
+
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+[   1.0000000] 	mkrepro@mkrepro.NetBSD.org:/usr/src/sys/arch/amd64/compile/GENERIC
+[   1.0000000] total memory = 511 MB
+[   1.0000000] avail memory = 467 MB
+[   1.0000040] mainbus0 (root)
+[   1.0000040] ACPI: RSDP 0x00000000000F52A0 000014 (v00 BOCHS )
+[   1.0000040] ACPI: RSDT 0x000000001FFE2370 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: FACP 0x000000001FFE2224 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: DSDT 0x000000001FFE0040 0021E4 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: FACS 0x000000001FFE0000 000040
+[   1.0000040] ACPI: APIC 0x000000001FFE2298 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: HPET 0x000000001FFE2310 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: WAET 0x000000001FFE2348 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[   1.0000040] ioapic0 at mainbus0 apid 0
+[   1.0000040] cpu0 at mainbus0 apid 0
+[   1.0000040] cpu0: QEMU TCG CPU version 2.5+, id 0x663
+[   1.0000040] cpu0: node 0, package 0, core 0, smt 0
+[   1.0000040] acpi0 at mainbus0: Intel ACPICA 20241212
+[   1.0000040] acpi0: fixed power button present
+[   1.0295033] hpet0 at acpi0: high precision event timer (mem 0xfed00000-0xfed00400)
+[   1.0324936] qemufwcfg0 at acpi0 (FWCF, QEMU0002): io 0x510-0x51b
+[   1.0324936] pckbc1 at acpi0 (KBD, PNP0303) (kbd port): io 0x60,0x64 irq 1
+[   1.0324936] pckbc2 at acpi0 (MOU, PNP0F13) (aux port): irq 12
+[   1.0324936] fdc0 at acpi0 (FDC0, PNP0700): io 0x3f2-0x3f5,0x3f7 irq 6 drq 2
+[   1.0324936] lpt0 at acpi0 (LPT1, PNP0400-1): io 0x378-0x37f irq 7
+[   1.0324936] com0 at acpi0 (COM2, PNP0501-2): io 0x2f8-0x2ff irq 3
+[   1.0324936] com0: ns16550a, 16-byte FIFO
+[   1.0324936] com1 at acpi0 (COM1, PNP0501-1): io 0x3f8-0x3ff irq 4
+[   1.0324936] com1: ns16550a, 16-byte FIFO
+[   1.0324936] com1: console
+[   1.0324936] ACPI: Enabled 2 GPEs in block 00 to 0F
+[   1.0324936] pckbd0 at pckbc1 (kbd slot)
+[   1.0324936] pckbc1: using irq 1 for kbd slot
+[   1.0324936] wskbd0 at pckbd0 mux 1
+[   1.0324936] pms0 at pckbc1 (aux slot)
+[   1.0324936] pckbc1: using irq 12 for aux slot
+[   1.0324936] wsmouse0 at pms0 mux 0
+[   1.0324936] pci0 at mainbus0 bus 0: configuration mode 1
+[   1.0324936] pchb0 at pci0 dev 0 function 0: Intel 82441FX (PMC) PCI and Memory Controller (rev. 0x02)
+[   1.0324936] pcib0 at pci0 dev 1 function 0: Intel 82371SB (PIIX3) PCI-ISA Bridge (rev. 0x00)
+[   1.0324936] piixide0 at pci0 dev 1 function 1: Intel 82371SB IDE Interface (PIIX3) (rev. 0x00)
+[   1.0324936] piixide0: primary channel interrupting at ioapic0 pin 14
+[   1.0324936] atabus0 at piixide0 channel 0
+[   1.0324936] piixide0: secondary channel interrupting at ioapic0 pin 15
+[   1.0324936] atabus1 at piixide0 channel 1
+[   1.0324936] piixpm0 at pci0 dev 1 function 3: Intel 82371AB (PIIX4) Power Management Controller (rev. 0x03)
+[   1.0324936] piixpm0: 24-bit timer
+[   1.0324936] piixpm0: interrupting at ioapic0 pin 9
+[   1.0324936] iic0 at piixpm0 port 0: I2C bus
+[   1.0324936] vga0 at pci0 dev 2 function 0: vendor 1234 product 1111 (rev. 0x02)
+[   1.0324936] wsdisplay0 at vga0 kbdmux 1
+[   1.0324936] drm at vga0 not configured
+[   1.0324936] ehci0 at pci0 dev 3 function 0: Intel 82801DB USB EHCI Controller (rev. 0x10)
+[   1.0324936] ehci0: interrupting at ioapic0 pin 10
+[   1.0324936] ehci0: Using DMA subregion for control data structures
+[   1.0324936] usb0 at ehci0: USB revision 2.0
+[   1.0324936] virtio0 at pci0 dev 4 function 0
+[   1.0324936] virtio0: block device (id 2, rev. 0x00)
+[   1.0324936] ld0 at virtio0: features: 0x10002e54<INDIRECT_DESC,DISCARD,CONFIG_WCE,TOPOLOGY,FLUSH,BLK_SIZE,GEOMETRY,SEG_MAX>
+[   1.0324936] ld0: max 254 segs of max 65536 bytes
+[   1.0324936] virtio0: config interrupting at msix0 vec 0
+[   1.0324936] virtio0: queues interrupting at msix0 vec 1
+[   1.0324936] ld0: 8192 KB, 16 cyl, 16 head, 63 sec, 512 bytes/sect x 16384 sectors
+[   1.0324936] isa0 at pcib0
+[   1.0324936] attimer0 at isa0 port 0x40-0x43
+[   1.0324936] pcppi0 at isa0 port 0x61
+[   1.0324936] spkr0 at pcppi0: PC Speaker
+[   1.0324936] wsbell at spkr0 not configured
+[   1.0324936] midi0 at pcppi0: PC speaker
+[   1.0324936] sysbeep0 at pcppi0
+[   1.0324936] attimer0: attached to pcppi0
+[   1.0324936] acpicpu0 at cpu0: ACPI CPU
+[   1.0324936] vmt0 at cpu0
+[   1.0324936] vmware: open failed, eax=0xffffffff, ecx=0x1e, edx=0x5658
+[   1.0324936] vmt0: failed to open backdoor RPC channel (TCLO protocol)
+[   1.6192632] fd0 at fdc0 drive 0: 1.44MB, 80 cyl, 2 head, 18 sec
+[   1.6392139] uhub0 at usb0: NetBSD (0x0000) EHCI root hub (0x0000), class 9/0, rev 2.00/1.00, addr 1
+[   2.7796279] umass0 at uhub0 port 1 configuration 1 interface 0
+[   2.7796279] umass0: QEMU (0x46f4) QEMU USB HARDDRIVE (0x0001), rev 2.00/0.00, addr 2
+[   2.7907506] scsibus0 at umass0: 2 targets, 1 lun per target
+[   2.9021987] sd0 at scsibus0 target 0 lun 0: <QEMU, QEMU HARDDISK, 2.5+> disk fixed
+[   2.9696028] sd0: 65536 KB, 130 cyl, 16 head, 63 sec, 512 bytes/sect x 131072 sectors
+[   4.8203603] atapibus0 at atabus1: 2 targets
+[   4.8339662] cd0 at atapibus0 drive 0: <QEMU DVD-ROM, QM00003, 2.5+> cdrom removable
+[   4.9001890] swwdog0: software watchdog initialized
+[   5.0301322] WARNING: 1 error while detecting hardware; check system log.
+[   5.0301322] boot device: sd0
+[   5.0702610] root on sd0a dumps on sd0b
+[   5.2112521] root file system type: ffs
+[   5.2412251] kern.module.path=/stand/amd64/11.1/modules
+relay-ready 0 netbsd 11.1 c5461a8684f2ecc11f8b2a4dcad9c66cd4d0dbaa467ef4fd71d31a769a8d3c21
+relay-commit 1 netbsd ba431b6b3feda376438b458021783a0e8b8e127c4966dad9d412812402bf7dda
+relay-next 1 linux
+[  11.9921418] syncing disks... done
+[  12.0239059] cd0: detached
+[  12.0239059] sysbeep0: detached
+[  12.0239059] midi0: detached
+[  12.0239059] atapibus0: detached
+[  12.0239059] iic0: detached
+[  12.0239059] atabus1: detached
+[  12.0239059] atabus0: detached
+[  12.0239059] pchb0: detached
+[  12.0321154] sd0: detached
+[  12.0321154] scsibus0: detached
+[  12.0321154] rebooting...
+[H[J[1;1H
+
+theseus-boot linux
+
+Linux 6.12.107+deb13-cloud-amd64
+relay-ready 1 linux 6.12.107+deb13-cloud-amd64 ba431b6b3feda376438b458021783a0e8b8e127c4966dad9d412812402bf7dda
+relay-commit 2 linux 54b3f5602a26ed23a2a9c2ed07782d98a8ba53c2d64e26cf82616fa92d728cef
+relay-next 2 netbsd
+[    6.719192] reboot: Restarting system
+[H[J[1;1H
+
+theseus-boot netbsd
+
+[   1.0000000] WARNING: system needs entropy for security; see entropy(7)
+[   1.0000000] cpu_rng: rdrand/rdseed
+[   1.0000000] entropy: ready
+[   1.0000000] Copyright (c) 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003,
+[   1.0000000]     2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013,
+[   1.0000000]     2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023,
+[   1.0000000]     2024, 2025, 2026
+[   1.0000000]     The NetBSD Foundation, Inc.  All rights reserved.
+[   1.0000000] Copyright (c) 1982, 1986, 1989, 1991, 1993
+[   1.0000000]     The Regents of the University of California.  All rights reserved.
+
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+[   1.0000000] 	mkrepro@mkrepro.NetBSD.org:/usr/src/sys/arch/amd64/compile/GENERIC
+[   1.0000000] total memory = 511 MB
+[   1.0000000] avail memory = 467 MB
+[   1.0000040] mainbus0 (root)
+[   1.0000040] ACPI: RSDP 0x00000000000F52A0 000014 (v00 BOCHS )
+[   1.0000040] ACPI: RSDT 0x000000001FFE2370 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: FACP 0x000000001FFE2224 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: DSDT 0x000000001FFE0040 0021E4 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: FACS 0x000000001FFE0000 000040
+[   1.0000040] ACPI: APIC 0x000000001FFE2298 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: HPET 0x000000001FFE2310 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: WAET 0x000000001FFE2348 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[   1.0000040] ioapic0 at mainbus0 apid 0
+[   1.0000040] cpu0 at mainbus0 apid 0
+[   1.0000040] cpu0: QEMU TCG CPU version 2.5+, id 0x663
+[   1.0000040] cpu0: node 0, package 0, core 0, smt 0
+[   1.0000040] acpi0 at mainbus0: Intel ACPICA 20241212
+[   1.0000040] acpi0: fixed power button present
+[   1.0340173] hpet0 at acpi0: high precision event timer (mem 0xfed00000-0xfed00400)
+[   1.0391986] qemufwcfg0 at acpi0 (FWCF, QEMU0002): io 0x510-0x51b
+[   1.0391986] pckbc1 at acpi0 (KBD, PNP0303) (kbd port): io 0x60,0x64 irq 1
+[   1.0391986] pckbc2 at acpi0 (MOU, PNP0F13) (aux port): irq 12
+[   1.0391986] fdc0 at acpi0 (FDC0, PNP0700): io 0x3f2-0x3f5,0x3f7 irq 6 drq 2
+[   1.0391986] lpt0 at acpi0 (LPT1, PNP0400-1): io 0x378-0x37f irq 7
+[   1.0391986] com0 at acpi0 (COM2, PNP0501-2): io 0x2f8-0x2ff irq 3
+[   1.0391986] com0: ns16550a, 16-byte FIFO
+[   1.0391986] com1 at acpi0 (COM1, PNP0501-1): io 0x3f8-0x3ff irq 4
+[   1.0391986] com1: ns16550a, 16-byte FIFO
+[   1.0391986] com1: console
+[   1.0391986] ACPI: Enabled 2 GPEs in block 00 to 0F
+[   1.0391986] pckbd0 at pckbc1 (kbd slot)
+[   1.0391986] pckbc1: using irq 1 for kbd slot
+[   1.0391986] wskbd0 at pckbd0 mux 1
+[   1.0391986] pms0 at pckbc1 (aux slot)
+[   1.0391986] pckbc1: using irq 12 for aux slot
+[   1.0391986] wsmouse0 at pms0 mux 0
+[   1.0391986] pci0 at mainbus0 bus 0: configuration mode 1
+[   1.0391986] pchb0 at pci0 dev 0 function 0: Intel 82441FX (PMC) PCI and Memory Controller (rev. 0x02)
+[   1.0391986] pcib0 at pci0 dev 1 function 0: Intel 82371SB (PIIX3) PCI-ISA Bridge (rev. 0x00)
+[   1.0391986] piixide0 at pci0 dev 1 function 1: Intel 82371SB IDE Interface (PIIX3) (rev. 0x00)
+[   1.0391986] piixide0: primary channel interrupting at ioapic0 pin 14
+[   1.0391986] atabus0 at piixide0 channel 0
+[   1.0391986] piixide0: secondary channel interrupting at ioapic0 pin 15
+[   1.0391986] atabus1 at piixide0 channel 1
+[   1.0391986] piixpm0 at pci0 dev 1 function 3: Intel 82371AB (PIIX4) Power Management Controller (rev. 0x03)
+[   1.0391986] piixpm0: 24-bit timer
+[   1.0391986] piixpm0: interrupting at ioapic0 pin 9
+[   1.0391986] iic0 at piixpm0 port 0: I2C bus
+[   1.0391986] vga0 at pci0 dev 2 function 0: vendor 1234 product 1111 (rev. 0x02)
+[   1.0391986] wsdisplay0 at vga0 kbdmux 1
+[   1.0391986] drm at vga0 not configured
+[   1.0391986] ehci0 at pci0 dev 3 function 0: Intel 82801DB USB EHCI Controller (rev. 0x10)
+[   1.0391986] ehci0: interrupting at ioapic0 pin 10
+[   1.0391986] ehci0: Using DMA subregion for control data structures
+[   1.0391986] usb0 at ehci0: USB revision 2.0
+[   1.0391986] virtio0 at pci0 dev 4 function 0
+[   1.0391986] virtio0: block device (id 2, rev. 0x00)
+[   1.0391986] ld0 at virtio0: features: 0x10002e54<INDIRECT_DESC,DISCARD,CONFIG_WCE,TOPOLOGY,FLUSH,BLK_SIZE,GEOMETRY,SEG_MAX>
+[   1.0391986] ld0: max 254 segs of max 65536 bytes
+[   1.0391986] virtio0: config interrupting at msix0 vec 0
+[   1.0391986] virtio0: queues interrupting at msix0 vec 1
+[   1.0391986] ld0: 8192 KB, 16 cyl, 16 head, 63 sec, 512 bytes/sect x 16384 sectors
+[   1.0391986] isa0 at pcib0
+[   1.0391986] attimer0 at isa0 port 0x40-0x43
+[   1.0391986] pcppi0 at isa0 port 0x61
+[   1.0391986] spkr0 at pcppi0: PC Speaker
+[   1.0391986] wsbell at spkr0 not configured
+[   1.0391986] midi0 at pcppi0: PC speaker
+[   1.0391986] sysbeep0 at pcppi0
+[   1.0391986] attimer0: attached to pcppi0
+[   1.0391986] acpicpu0 at cpu0: ACPI CPU
+[   1.0391986] vmt0 at cpu0
+[   1.0391986] vmware: open failed, eax=0xffffffff, ecx=0x1e, edx=0x5658
+[   1.0391986] vmt0: failed to open backdoor RPC channel (TCLO protocol)
+[   2.0387873] fd0 at fdc0 drive 0: 1.44MB, 80 cyl, 2 head, 18 sec
+[   2.0578815] uhub0 at usb0: NetBSD (0x0000) EHCI root hub (0x0000), class 9/0, rev 2.00/1.00, addr 1
+[   3.1235872] umass0 at uhub0 port 1 configuration 1 interface 0
+[   3.1235872] umass0: QEMU (0x46f4) QEMU USB HARDDRIVE (0x0001), rev 2.00/0.00, addr 2
+[   3.1235872] scsibus0 at umass0: 2 targets, 1 lun per target
+[   3.1524208] sd0 at scsibus0 target 0 lun 0: <QEMU, QEMU HARDDISK, 2.5+> disk fixed
+[   3.1620157] sd0: 65536 KB, 130 cyl, 16 head, 63 sec, 512 bytes/sect x 131072 sectors
+[   4.9788851] atapibus0 at atabus1: 2 targets
+[   4.9864353] cd0 at atapibus0 drive 0: <QEMU DVD-ROM, QM00003, 2.5+> cdrom removable
+[   5.0054365] swwdog0: software watchdog initialized
+[   5.0725820] WARNING: 1 error while detecting hardware; check system log.
+[   5.0725820] boot device: sd0
+[   5.0725820] root on sd0a dumps on sd0b
+[   5.1017981] root file system type: ffs
+[   5.1109585] kern.module.path=/stand/amd64/11.1/modules
+relay-ready 2 netbsd 11.1 54b3f5602a26ed23a2a9c2ed07782d98a8ba53c2d64e26cf82616fa92d728cef
+relay-commit 3 netbsd 22a6076a06ad9fe1617692b7acb4c155b693154b2c0cd5f8e241e5564eb42819
+relay-next 3 linux
+[  11.0638041] syncing disks... done
+[  11.1160933] cd0: detached
+[  11.1160933] sysbeep0: detached
+[  11.1160933] midi0: detached
+[  11.1234681] atapibus0: detached
+[  11.1234681] iic0: detached
+[  11.1234681] atabus1: detached
+[  11.1234681] atabus0: detached
+[  11.1323804] pchb0: detached
+[  11.1418592] sd0: detached
+[  11.1418592] scsibus0: detached
+[  11.1504187] rebooting...
+[H[J[1;1H
+
+theseus-boot linux
+
+Linux 6.12.107+deb13-cloud-amd64
+relay-ready 3 linux 6.12.107+deb13-cloud-amd64 22a6076a06ad9fe1617692b7acb4c155b693154b2c0cd5f8e241e5564eb42819
+relay-commit 4 linux 879e9798754778a84adf4287a5d45741da231f7adc8a42c67a71ca4788790bcf
+relay-next 4 netbsd
+[   10.074277] reboot: Restarting system
+[H[J[1;1H
+
+theseus-boot netbsd
+
+[   1.0000000] WARNING: system needs entropy for security; see entropy(7)
+[   1.0000000] cpu_rng: rdrand/rdseed
+[   1.0000000] entropy: ready
+[   1.0000000] Copyright (c) 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003,
+[   1.0000000]     2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013,
+[   1.0000000]     2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023,
+[   1.0000000]     2024, 2025, 2026
+[   1.0000000]     The NetBSD Foundation, Inc.  All rights reserved.
+[   1.0000000] Copyright (c) 1982, 1986, 1989, 1991, 1993
+[   1.0000000]     The Regents of the University of California.  All rights reserved.
+
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+[   1.0000000] 	mkrepro@mkrepro.NetBSD.org:/usr/src/sys/arch/amd64/compile/GENERIC
+[   1.0000000] total memory = 511 MB
+[   1.0000000] avail memory = 467 MB
+[   1.0000040] mainbus0 (root)
+[   1.0000040] ACPI: RSDP 0x00000000000F52A0 000014 (v00 BOCHS )
+[   1.0000040] ACPI: RSDT 0x000000001FFE2370 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: FACP 0x000000001FFE2224 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: DSDT 0x000000001FFE0040 0021E4 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: FACS 0x000000001FFE0000 000040
+[   1.0000040] ACPI: APIC 0x000000001FFE2298 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: HPET 0x000000001FFE2310 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: WAET 0x000000001FFE2348 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[   1.0000040] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[   1.0000040] ioapic0 at mainbus0 apid 0
+[   1.0000040] cpu0 at mainbus0 apid 0
+[   1.0000040] cpu0: QEMU TCG CPU version 2.5+, id 0x663
+[   1.0000040] cpu0: node 0, package 0, core 0, smt 0
+[   1.0000040] acpi0 at mainbus0: Intel ACPICA 20241212
+[   1.0000040] acpi0: fixed power button present
+[   1.0519994] hpet0 at acpi0: high precision event timer (mem 0xfed00000-0xfed00400)
+[   1.0553054] qemufwcfg0 at acpi0 (FWCF, QEMU0002): io 0x510-0x51b
+[   1.0553054] pckbc1 at acpi0 (KBD, PNP0303) (kbd port): io 0x60,0x64 irq 1
+[   1.0553054] pckbc2 at acpi0 (MOU, PNP0F13) (aux port): irq 12
+[   1.0553054] fdc0 at acpi0 (FDC0, PNP0700): io 0x3f2-0x3f5,0x3f7 irq 6 drq 2
+[   1.0553054] lpt0 at acpi0 (LPT1, PNP0400-1): io 0x378-0x37f irq 7
+[   1.0553054] com0 at acpi0 (COM2, PNP0501-2): io 0x2f8-0x2ff irq 3
+[   1.0553054] com0: ns16550a, 16-byte FIFO
+[   1.0553054] com1 at acpi0 (COM1, PNP0501-1): io 0x3f8-0x3ff irq 4
+[   1.0553054] com1: ns16550a, 16-byte FIFO
+[   1.0553054] com1: console
+[   1.0553054] ACPI: Enabled 2 GPEs in block 00 to 0F
+[   1.0553054] pckbd0 at pckbc1 (kbd slot)
+[   1.0553054] pckbc1: using irq 1 for kbd slot
+[   1.0553054] wskbd0 at pckbd0 mux 1
+[   1.0553054] pms0 at pckbc1 (aux slot)
+[   1.0553054] pckbc1: using irq 12 for aux slot
+[   1.0553054] wsmouse0 at pms0 mux 0
+[   1.0553054] pci0 at mainbus0 bus 0: configuration mode 1
+[   1.0553054] pchb0 at pci0 dev 0 function 0: Intel 82441FX (PMC) PCI and Memory Controller (rev. 0x02)
+[   1.0553054] pcib0 at pci0 dev 1 function 0: Intel 82371SB (PIIX3) PCI-ISA Bridge (rev. 0x00)
+[   1.0553054] piixide0 at pci0 dev 1 function 1: Intel 82371SB IDE Interface (PIIX3) (rev. 0x00)
+[   1.0553054] piixide0: primary channel interrupting at ioapic0 pin 14
+[   1.0553054] atabus0 at piixide0 channel 0
+[   1.0553054] piixide0: secondary channel interrupting at ioapic0 pin 15
+[   1.0553054] atabus1 at piixide0 channel 1
+[   1.0553054] piixpm0 at pci0 dev 1 function 3: Intel 82371AB (PIIX4) Power Management Controller (rev. 0x03)
+[   1.0553054] piixpm0: 24-bit timer
+[   1.0553054] piixpm0: interrupting at ioapic0 pin 9
+[   1.0553054] iic0 at piixpm0 port 0: I2C bus
+[   1.0553054] vga0 at pci0 dev 2 function 0: vendor 1234 product 1111 (rev. 0x02)
+[   1.0553054] wsdisplay0 at vga0 kbdmux 1
+[   1.0553054] drm at vga0 not configured
+[   1.0553054] ehci0 at pci0 dev 3 function 0: Intel 82801DB USB EHCI Controller (rev. 0x10)
+[   1.0553054] ehci0: interrupting at ioapic0 pin 10
+[   1.0553054] ehci0: Using DMA subregion for control data structures
+[   1.0553054] usb0 at ehci0: USB revision 2.0
+[   1.0553054] virtio0 at pci0 dev 4 function 0
+[   1.0553054] virtio0: block device (id 2, rev. 0x00)
+[   1.0553054] ld0 at virtio0: features: 0x10002e54<INDIRECT_DESC,DISCARD,CONFIG_WCE,TOPOLOGY,FLUSH,BLK_SIZE,GEOMETRY,SEG_MAX>
+[   1.0553054] ld0: max 254 segs of max 65536 bytes
+[   1.0553054] virtio0: config interrupting at msix0 vec 0
+[   1.0553054] virtio0: queues interrupting at msix0 vec 1
+[   1.0553054] ld0: 8192 KB, 16 cyl, 16 head, 63 sec, 512 bytes/sect x 16384 sectors
+[   1.0553054] isa0 at pcib0
+[   1.0553054] attimer0 at isa0 port 0x40-0x43
+[   1.0553054] pcppi0 at isa0 port 0x61
+[   1.0553054] spkr0 at pcppi0: PC Speaker
+[   1.0553054] wsbell at spkr0 not configured
+[   1.0553054] midi0 at pcppi0: PC speaker
+[   1.0553054] sysbeep0 at pcppi0
+[   1.0553054] attimer0: attached to pcppi0
+[   1.0553054] acpicpu0 at cpu0: ACPI CPU
+[   1.0553054] vmt0 at cpu0
+[   1.0553054] vmware: open failed, eax=0xffffffff, ecx=0x1e, edx=0x5658
+[   1.0553054] vmt0: failed to open backdoor RPC channel (TCLO protocol)
+[   1.3040844] fd0 at fdc0 drive 0: 1.44MB, 80 cyl, 2 head, 18 sec
+[   1.3330283] uhub0 at usb0: NetBSD (0x0000) EHCI root hub (0x0000), class 9/0, rev 2.00/1.00, addr 1
+[   2.5833888] umass0 at uhub0 port 1 configuration 1 interface 0
+[   2.5833888] umass0: QEMU (0x46f4) QEMU USB HARDDRIVE (0x0001), rev 2.00/0.00, addr 2
+[   2.5937276] scsibus0 at umass0: 2 targets, 1 lun per target
+[   2.6140495] sd0 at scsibus0 target 0 lun 0: <QEMU, QEMU HARDDISK, 2.5+> disk fixed
+[   2.6234688] sd0: 65536 KB, 130 cyl, 16 head, 63 sec, 512 bytes/sect x 131072 sectors
+[   4.5237621] atapibus0 at atabus1: 2 targets
+[   4.5237621] cd0 at atapibus0 drive 0: <QEMU DVD-ROM, QM00003, 2.5+> cdrom removable
+[   4.5537671] swwdog0: software watchdog initialized
+[   4.6237359] WARNING: 1 error while detecting hardware; check system log.
+[   4.6237359] boot device: sd0
+[   4.6355530] root on sd0a dumps on sd0b
+[   4.6737834] root file system type: ffs
+[   4.6837634] kern.module.path=/stand/amd64/11.1/modules
+relay-ready 4 netbsd 11.1 879e9798754778a84adf4287a5d45741da231f7adc8a42c67a71ca4788790bcf
+relay-commit 5 netbsd 174e2016fc3bcc72cf74bd25064e26ca28e4f9e28ee6977142cba15179771270
+relay-next 5 linux
+[  10.9967328] syncing disks... done
+[  11.0256783] cd0: detached
+[  11.0256783] sysbeep0: detached
+[  11.0256783] midi0: detached
+[  11.0256783] atapibus0: detached
+[  11.0256783] iic0: detached
+[  11.0256783] atabus1: detached
+[  11.0256783] atabus0: detached
+[  11.0256783] pchb0: detached
+[  11.0451775] sd0: detached
+[  11.0451775] scsibus0: detached
+[  11.0451775] rebooting...
+[H[J[1;1H
+
+theseus-boot linux
+
+Linux 6.12.107+deb13-cloud-amd64
+relay-ready 5 linux 6.12.107+deb13-cloud-amd64 174e2016fc3bcc72cf74bd25064e26ca28e4f9e28ee6977142cba15179771270
+relay-commit 6 linux be5a534a38eb8aafdfa76a5ad373e20fc1095d2963afa72f68fb3f1315486436
+relay-next 6 done

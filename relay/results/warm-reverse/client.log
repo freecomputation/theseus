@@ -1,0 +1,18 @@
+witness-ready
+start netbsd
+witness-connected 192.0.2.2:42389 192.0.2.1:9070
+witness-tx hello 0fd80ebf7b53445fac3553ede52292bc
+witness-rx 1 netbsd 15f133f11c30c254dd76a7a14fd66edaef7d12a4f3d99500522a6d4b5f74feb9
+witness-tx ack 1 4c008c684e4af467916674df8a66d6cd
+witness-rx 2 linux 2f9d6ed5ff2b5750ff79295a5dce6f64f4f8926fe32eadcca4b286805843da6d
+witness-tx ack 2 2d2f05984ecd5c2376b2d478f75763b8
+witness-rx 3 netbsd 2bd919faf4361a6d710891538d0ae2afed603458451144acb5be6b7484db28ca
+witness-tx ack 3 5382dd9465dddc62a31686b9bbdb2476
+witness-rx 4 linux cb679f5bee3f7684c69ebc03f6740c937ee777e8082f31fe44510742c5db8284
+witness-tx ack 4 899b0d557ce2622edba53d238a6aa3d1
+witness-rx 5 netbsd 415f8c7a5324362fd04d859e456a6fbf211f989eace9bf85b62801e7e18f3718
+witness-tx ack 5 3ad36e478d3c951ff23574544c7ccd6c
+witness-rx 6 linux 05e76e849f9506547cd3ae33c24e6883e7bd4ecbe0f3bbb178b4365ec93b7d04
+witness-tx ack 6 6910c9edb021836c36170f5ec304f0e0
+witness-wire syn=1 synack=1 rst=0 fin=0
+witness-pass 6
