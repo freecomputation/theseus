@@ -1,24 +1,42 @@
 # theseus
 
-[![A computation can outlive the operating system that started it.](downloads/theseus-quote.png)](downloads/theseus-quote.png)
+[watch the live terminal recording · 2 min 13 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-capstone-720p.mp4) · [raw terminal session](demo/results/theseus.cast) · [reproduce both trials](demo/README.md)
 
-[download the quote card (png)](https://freecomputation.org/downloads/theseus-quote.png)
+a native compression job survived 100 direct switches between two
+builds of a research operating system. one linux client connection
+stayed open through all 101 reports, eight deliberate packet drops
+and three failed transfers. the final 131,118 compressed bytes matched
+a separate linux run exactly.
 
-can a computation keep running as the systems beneath it change?
+in a second experiment, one tcp connection and a portable computation
+crossed **linux → theseus → netbsd** in a single server vm. linux used
+kexec, a software kernel restart. the 100 direct switches used neither
+kexec nor a machine reset. the physical host stayed in place throughout.
 
-theseus tests that question with two sibling projects.
+theseus uses two sibling projects.
 [theseus-ccm](https://github.com/freecomputation/theseus-ccm) provides
 the checkpointed reference computation.
 [theseus-csm](https://github.com/freecomputation/theseus-csm) provides
 the virtual machines, checkpoint records and swappable block driver.
 
-run `make check-continuity` from the repository root for the saved
-vm trials, transcript checks and mock serial tests. this requires
-python 3.10+, make, gcc and cksum. it launches no vm.
+## milestones 11–17
+
+| milestone | demonstrated scope |
+| --- | --- |
+| 11 · native execution | [one unchanged static elf](native/) runs on linux and both research kernels. timer interrupts suspend it inside native instructions |
+| 12 · live tcp | [both queues](flight/) move at every switch. the receiver gets each application record once, despite retransmissions |
+| 13 · linux departure | [linux hands control to theseus](bridge/) through kexec without another firmware boot. a fully restart-free linux exit remains open |
+| 14 · three kernels | [ccm runs on all three](bridge/README.md#one-tcp-connection-through-all-three-kernels). a stock netbsd cksum frame travels suspended through the middle stage. the client stays connected |
+| 15 · automatic recovery | [three pre-commit failures](capstone/README.md#rollback-before-commit) return control to the previous kernel for a clean retry |
+| 16 · physical hardware | [standalone bios cd](bare/) tested on three emulated cpu models. a physical run remains open |
+| 17 · replace the coordinator | [each incoming kernel](capstone/README.md#what-moves) takes over the transfer state and erases the outgoing coordinator, stack and mailbox. trusted templates and a common protocol remain |
+
+run `make check-all` from the repository root to replay the captures
+and run the negative controls without starting a vm. this requires
+python 3.10+, make, gcc and cksum. see [the 100th handoff](capstone/)
+for live experiments, packet evidence and timing limits.
 
 ## direct os handoff without a vm reboot
-
-[watch or download the 88-second demonstration (mp4, 720p)](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-host-swap-720p.mp4)
 
 [experiment and build](host/README.md) · [timed capture](host/results.json) ·
 [image rejection](host/rejected.log) · [render the demo](host/README.md#render-the-demonstration)
@@ -134,9 +152,9 @@ decompresses the final stream to verify every input byte.
 [results and logs](docs/results.md) · [run the tests](docs/run.md) ·
 [how state moves](docs/design.md)
 
-## scope
+## scope of the earlier experiments
 
-the compression experiment removes application-defined checkpoints from the
+the original compression experiment removes application-defined checkpoints from the
 [previous native task](https://github.com/freecomputation/theseus-csm/tree/main/integration/continuation).
 it still requires a custom link step, fixed addresses and a supported
 input boundary. the old process exits, both kernels remain up and a
@@ -147,7 +165,17 @@ a specific profile for each binary, fixed addresses and a supported
 input boundary. the later tcp experiments above cover one controlled
 connection. arbitrary software and physical host replacement are untested.
 
+## quote card
+
+[![A computation can outlive the operating system that started it.](downloads/theseus-quote.png)](downloads/theseus-quote.png)
+
+[download the quote card (png)](https://freecomputation.org/downloads/theseus-quote.png)
+
 ## license
 
 [gnu affero general public license v3](LICENSE). upstream inputs retain
 their own licensing terms and are supplied separately.
+
+> “The operating system is a temporary condition of a computation’s existence.”
+>
+> — freecomputation
