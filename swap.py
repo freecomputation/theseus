@@ -18,31 +18,7 @@ from handoff import require
 from vm import Lines
 
 
-class Machine(Guest):
-    def __init__(self, root, cores, monitor, peer):
-        self.root = root
-        self.buffer = b""
-        self.log = bytearray()
-        self.resets = []
-        self.versions = {}
-        self.loads = 0
-        self.monitor = Lines(monitor.fileno())
-        self.name = "firmware"
-        self.sock = monitor
-        with peer:
-            fd = peer.fileno()
-            cmd = [os.environ.get("QEMU","qemu-system-x86_64"), "-accel","tcg",
-                   "-cpu","max","-smp",str(cores),"-m","512","-display","none",
-                   "-nic","none","-monitor","none","-serial","stdio",
-                   "-chardev",f"socket,id=qmp,fd={fd}","-mon","chardev=qmp,mode=control",
-                   "-cdrom",str(root/"boot.iso"),"-boot","d","-device","usb-ehci,id=ehci",
-                   "-drive",f"file={root}/root.img,if=none,id=stick,format=raw,snapshot=on",
-                   "-device","usb-storage,bus=ehci.0,drive=stick",
-                   "-drive",f"file={root}/disk,if=none,id=data,format=raw",
-                   "-device","virtio-blk-pci,drive=data,serial=theseus"]
-            self.p = subprocess.Popen(cmd, pass_fds=(fd,), stdin=subprocess.PIPE,
-                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-
+class Snapshots:
     def qmp(self, command, **args):
         self.sock.sendall(json.dumps(dict(execute=command, arguments=args)).encode()+b"\n")
         deadline = time.monotonic()+60
@@ -69,6 +45,32 @@ class Machine(Guest):
                 return
             time.sleep(.02)
         raise TimeoutError(action)
+
+
+class Machine(Guest, Snapshots):
+    def __init__(self, root, cores, monitor, peer):
+        self.root = root
+        self.buffer = b""
+        self.log = bytearray()
+        self.resets = []
+        self.versions = {}
+        self.loads = 0
+        self.monitor = Lines(monitor.fileno())
+        self.name = "firmware"
+        self.sock = monitor
+        with peer:
+            fd = peer.fileno()
+            cmd = [os.environ.get("QEMU","qemu-system-x86_64"), "-accel","tcg",
+                   "-cpu","max","-smp",str(cores),"-m","512","-display","none",
+                   "-nic","none","-monitor","none","-serial","stdio",
+                   "-chardev",f"socket,id=qmp,fd={fd}","-mon","chardev=qmp,mode=control",
+                   "-cdrom",str(root/"boot.iso"),"-boot","d","-device","usb-ehci,id=ehci",
+                   "-drive",f"file={root}/root.img,if=none,id=stick,format=raw,snapshot=on",
+                   "-device","usb-storage,bus=ehci.0,drive=stick",
+                   "-drive",f"file={root}/disk,if=none,id=data,format=raw",
+                   "-device","virtio-blk-pci,drive=data,serial=theseus"]
+            self.p = subprocess.Popen(cmd, pass_fds=(fd,), stdin=subprocess.PIPE,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
     def probe(self):
         path = "bin/sh" if self.name=="netbsd" else "bin/busybox"

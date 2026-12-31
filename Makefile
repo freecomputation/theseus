@@ -34,3 +34,20 @@ swap: stock
 .PHONY: swap-stream
 swap-stream: test
 	python3 -u swap.py --stream
+
+.PHONY: preempt relay relay-warm replay
+preempt: stock
+	sh preempt/build.sh
+	python3 preempt/test.py
+	go test -tags relay -buildvcs=false -count=1 ./...
+	go vet -tags relay -buildvcs=false ./...
+	GOOS=netbsd GOARCH=amd64 go vet -tags relay -buildvcs=false ./...
+
+relay: preempt
+	python3 -u -m relay.run
+
+relay-warm: preempt
+	python3 -u -m relay.run --warm
+
+replay:
+	python3 -m relay.evidence relay/results/*/

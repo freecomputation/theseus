@@ -110,7 +110,7 @@ func execute(app fixture, g int, image, input []byte) ([]byte, []byte, error) {
 	return next, output, nil
 }
 
-func run(program ccm.Program, g int, digest string) error {
+func run(program ccm.Program, g int, digest string, challenge []byte) error {
 	if g < 0 || g >= 6 {
 		return link.ErrStale
 	}
@@ -177,6 +177,15 @@ func run(program ccm.Program, g int, digest string) error {
 	if e != nil {
 		return e
 	}
+	// The independent client supplies fresh data after each commit.
+	// Bind it into the successor and make the actual native result depend on it.
+	if challenge != nil {
+		if len(challenge) != 16 || len(input) < 16 {
+			return bad
+		}
+		copy(input, challenge)
+		copy(meta[384+16*g:], challenge)
+	}
 	next, output, e := execute(app, g, image, input)
 	if e != nil {
 		return e
@@ -236,6 +245,8 @@ func run(program ccm.Program, g int, digest string) error {
 	return e
 }
 
+var autonomous func(ccm.Program) error
+
 func main() {
 	if os.Getenv("CSM_BRIDGE") != "isolated" {
 		panic("guest only")
@@ -247,6 +258,15 @@ func main() {
 	program, e := ccm.Decode(code)
 	if e != nil {
 		panic(e)
+	}
+	if autonomous != nil {
+		if e := autonomous(program); e != nil {
+			fmt.Println("relay-error", e)
+		}
+		// Stay in the disposable guest until the observer collects the log.
+		for {
+			time.Sleep(time.Hour)
+		}
 	}
 	fmt.Println("csm-ready", runtime.GOOS)
 	s := bufio.NewScanner(os.Stdin)
@@ -282,7 +302,7 @@ func main() {
 		}
 		g, e := strconv.Atoi(fields[0])
 		if e == nil {
-			e = run(program, g, fields[1])
+			e = run(program, g, fields[1], nil)
 		}
 		if e != nil {
 			fmt.Println("csm-error", e)
