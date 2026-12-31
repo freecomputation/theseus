@@ -1,5 +1,6 @@
 """Run a trusted Linux -> theseus -> NetBSD boot chain in one disposable VM."""
 import argparse
+from contextlib import ExitStack
 import base64
 import gzip
 from hashlib import sha256
@@ -31,7 +32,7 @@ def source(nonce):
     return b"".join(sha256(nonce+struct.pack(">I", i)).digest() for i in range(2048))
 
 
-def prepare(d, n, native=False):
+def prepare(d, n, native=False, tcp=False):
     binary = Path(os.environ["NETBSD_KERNEL"]).read_bytes()
     check(sha256(binary).hexdigest() == NETBSD, "use the pinned NetBSD 11.1 GENERIC kernel")
     image = bytearray(24 << 20)
@@ -44,6 +45,8 @@ def prepare(d, n, native=False):
     (d/"linux"/"netbsd.raw").write_bytes(image)
     (d/"program").write_bytes(program(n))
     (d/"nonce").write_bytes(os.urandom(16))
+    if tcp:
+        (d/"linux"/"tcp").touch()
     if native:
         data = source((d/"nonce").read_bytes())
         (d/"netbsd").mkdir()
@@ -70,8 +73,16 @@ def boot(d, n, fault):
            "-drive", f"file={d/'root.img'},format=raw,if=none,id=stick,snapshot=on",
            "-device", "usb-storage,bus=ehci.0,drive=stick"]
     console = d/"console"
-    with console.open("wb") as log:
-        vm = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+    peer = None
+    with ExitStack() as stack:
+        log = stack.enter_context(console.open("wb"))
+        fds = ()
+        if (d/"linux"/"tcp").exists():
+            from .peer import Peer
+            peer = Peer(stack,d)
+            fds = (peer.fd,)
+            cmd += ["-chardev", f"socket,id=line,fd={peer.fd}", "-serial", "chardev:line"]
+        vm = subprocess.Popen(cmd, pass_fds=fds, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
         try:
             limit = time.monotonic()+300
             seen = 0
@@ -79,6 +90,8 @@ def boot(d, n, fault):
                 output = console.read_text(errors="replace")
                 lines = output.split("\n")[:-1]
                 for line in lines[seen:]:
+                    if peer and line.startswith("bridge-cksum linux "):
+                        peer.begin()
                     if line.startswith("bridge-") or "NetBSD 11.1 (GENERIC)" in line:
                         print(line[:84], flush=True)
                 seen = len(lines)
@@ -86,6 +99,9 @@ def boot(d, n, fault):
                 check(not any(x in output for x in ["panic:", "--db_more--", "db{0}"]),
                       output[-1600:])
                 if any(s.startswith(("bridge-pass", "bridge-fail")) for s in lines):
+                    if peer:
+                        check("bridge-pass" in output, output[-1300:])
+                        peer_data = peer.finish()
                     break
                 time.sleep(.1)
         finally:
@@ -96,23 +112,29 @@ def boot(d, n, fault):
     limit = 512 + ((512 << 10) if native and not fault else 0)
     check(len(raw) == DISK and raw[limit:] == bytes(DISK-limit), "unexpected disk write")
     frame = base64.b64encode(gzip.compress(raw[512:limit], mtime=0)).decode() if limit > 512 else ""
-    return dict(initial=n, nonce=nonce.hex(), fault=fault, frame=frame,
+    data = dict(initial=n, nonce=nonce.hex(), fault=fault, frame=frame,
                 linux=sha256(linux.read_bytes()).hexdigest(), netbsd=NETBSD,
                 theseus=sha256((d/"linux"/"theseus.bin").read_bytes()).hexdigest(),
                 serial=lines, sector=raw[:512].hex())
+    if peer:
+        data["peer"] = peer_data
+    return data
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--initial", type=int, default=1000)
     parser.add_argument("--native", action="store_true", help="carry a suspended amd64 cksum frame too")
+    parser.add_argument("--tcp", action="store_true", help="one Linux peer socket across both changes")
     parser.add_argument("--save", type=Path, help="new file for the positive capture")
     parser.add_argument("--reject", type=Path, help="also run a bad checkpoint and save to a new file")
     opt = parser.parse_args()
+    if opt.tcp and (not opt.native or opt.reject):
+        parser.error("--tcp requires --native and cannot be combined with --reject")
     from .verify import verify, controls
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        prepare(root, opt.initial, opt.native)
+        prepare(root, opt.initial, opt.native, opt.tcp)
         for fault, path in [(False, opt.save), (True, opt.reject)]:
             if fault and not path:
                 break

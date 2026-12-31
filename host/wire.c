@@ -7,7 +7,11 @@
 #define CLIENT 0xc0000202u  /* 192.0.2.2 */
 enum { SERVICE = 9070, MTU = 576, END = 192, ESC = 219, ESC_END, ESC_ESC };
 enum { FIN = 1, SYN = 2, RST = 4, PSH = 8, ACK = 16 };
+#ifdef BRIDGE
+enum { TIMEOUT = 450, RETRY = 10, REPORT_MAX = 75 };
+#else
 enum { TIMEOUT = 450, RETRY = 10, REPORT_MAX = 73 };
+#endif
 enum { BAD_STATE = -1, NO_SYN = -2, DISCONNECTED = -3, RECONNECT = -4,
        BAD_REPLY = -5, NO_REPLY = -6 };
 
@@ -241,7 +245,11 @@ int tcp_report(struct tcp *c, unsigned generation, const char *name,
     if (!c->port || !lower_hex(c->challenge,32) ||
         generation != c->completed+1u || generation > 6 ||
         !lower_hex(digest,64)) return BAD_STATE;
+#ifdef BRIDGE
+    if (generation != 2 || !same(name,"theseus",8)) return BAD_STATE;
+#else
     if (!same(name,"alpha",6) && !same(name,"beta",5)) return BAD_STATE;
+#endif
     char report[REPORT_MAX], prefix[] = "ack 0 ";
     unsigned length = 0;
     report[length++] = prefix[4] = '0' + generation;

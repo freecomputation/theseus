@@ -28,6 +28,22 @@ func check(line string, gen int, osName string) error {
 	return nil
 }
 
+func sequence(cmd string) ([]string, error) {
+	a, b := "linux", "netbsd"
+	switch strings.TrimSpace(cmd) {
+	case "start", "start linux":
+	case "start netbsd":
+		a, b = b, a
+	case "start host":
+		a, b = "alpha", "beta"
+	case "start bridge":
+		return []string{"linux", "theseus", "netbsd"}, nil
+	default:
+		return nil, errors.New("expected start")
+	}
+	return []string{a, b, a, b, a, b}, nil
+}
+
 func run() error {
 	var wire traffic
 	if err := link(&wire); err != nil {
@@ -38,15 +54,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	order := []string{"linux", "netbsd"}
-	switch strings.TrimSpace(cmd) {
-	case "start", "start linux":
-	case "start host":
-		order = []string{"alpha", "beta"}
-	case "start netbsd":
-		order[0], order[1] = order[1], order[0]
-	default:
-		return errors.New("expected start")
+	order, err := sequence(cmd)
+	if err != nil {
+		return err
 	}
 	local := &net.TCPAddr{IP: net.IPv4(192, 0, 2, 2)}
 	remote := &net.TCPAddr{IP: net.IPv4(192, 0, 2, 1), Port: 9070}
@@ -59,7 +69,8 @@ func run() error {
 		return err
 	}
 	in := bufio.NewReaderSize(c, 256)
-	for gen := 1; gen <= 6; gen++ {
+	for index, name := range order {
+		gen := index + 1
 		if err = c.SetDeadline(time.Now().Add(5 * time.Minute)); err != nil {
 			return err
 		}
@@ -67,7 +78,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		if err = check(string(line), gen, order[(gen-1)%2]); err != nil {
+		if err = check(string(line), gen, name); err != nil {
 			return err
 		}
 		fmt.Print("witness-rx ", string(line))
@@ -82,14 +93,14 @@ func run() error {
 		return err
 	}
 	if _, err = in.ReadByte(); !errors.Is(err, os.ErrDeadlineExceeded) {
-		return fmt.Errorf("unexpected data or close after sixth report (%v)", err)
+		return fmt.Errorf("unexpected data or close after last report (%v)", err)
 	}
 	line, err := wire.summary()
 	fmt.Println(line)
 	if err != nil {
 		return err
 	}
-	fmt.Println("witness-pass 6")
+	fmt.Println("witness-pass", len(order))
 	// Keep the connection open for the host to inspect the final reports.
 	for {
 		time.Sleep(time.Minute)

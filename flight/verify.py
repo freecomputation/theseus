@@ -71,6 +71,22 @@ def checksum(data):
     return sum(struct.unpack(f">{len(data)//2}H",data))%65535 == 0
 
 
+def checked_packet(hexdata, direction, port):
+    """Validate the common point-to-point test link before parsing TCP."""
+    packet = bytes.fromhex(hexdata)
+    check(40<=len(packet)<=576 and packet[0]==0x45 and packet[9]==6 and
+          int.from_bytes(packet[2:4],"big")==len(packet) and
+          not int.from_bytes(packet[6:8],"big")&0x3fff and
+          20<=4*(packet[32]>>4)<=len(packet)-20, "packet shape")
+    client,server = (0xc0000202,port),(0xc0000201,9070)
+    src,dst,sp,dp = struct.unpack_from(">IIHH",packet,12)
+    check(((src,sp),(dst,dp))==((client,server) if direction=="c" else (server,client)),
+          "wire endpoint")
+    pseudo = packet[12:20]+struct.pack(">HH",6,len(packet)-20)
+    check(checksum(packet[:20]) and checksum(pseudo+packet[20:]), "packet checksum")
+    return parts(packet)
+
+
 def wire(obs,port,requests,reports):
     streams = {"c":("hello "+requests[0]+"\n"+"".join(requests[1:])).encode(),
                "s":("\n".join(reports)+"\n").encode()}
@@ -85,18 +101,7 @@ def wire(obs,port,requests,reports):
     for i,(us,direction,action,hexdata) in enumerate(obs["packets"]):
         check(previous<=us<=obs["duration_us"] and direction in streams, "packet event")
         previous = us
-        packet = bytes.fromhex(hexdata)
-        check(40<=len(packet)<=576 and packet[0]==0x45 and packet[9]==6 and
-              int.from_bytes(packet[2:4],"big")==len(packet) and
-              not int.from_bytes(packet[6:8],"big")&0x3fff and
-              20<=4*(packet[32]>>4)<=len(packet)-20, "packet shape")
-        client,server = (0xc0000202,port),(0xc0000201,9070)
-        src,dst,sp,dp = struct.unpack_from(">IIHH",packet,12)
-        check(((src,sp),(dst,dp))==((client,server) if direction=="c" else (server,client)),
-              "wire endpoint")
-        pseudo = packet[12:20]+struct.pack(">HH",6,len(packet)-20)
-        check(checksum(packet[:20]) and checksum(pseudo+packet[20:]), "packet checksum")
-        flags,seq,ack,payload = parts(packet)
+        flags,seq,ack,payload = checked_packet(hexdata,direction,port)
         other = "c" if direction=="s" else "s"
         if i<2:
             check((direction,flags)==(("c",2),("s",18))[i] and not payload and action=="pass",

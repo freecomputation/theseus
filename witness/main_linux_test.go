@@ -59,3 +59,28 @@ func TestReports(t *testing.T) {
 		}
 	}
 }
+
+func TestSequence(t *testing.T) {
+	for cmd, want := range map[string]string{
+		"start":        "linux netbsd linux netbsd linux netbsd",
+		"start linux":  "linux netbsd linux netbsd linux netbsd",
+		"start netbsd": "netbsd linux netbsd linux netbsd linux",
+		"start host":   "alpha beta alpha beta alpha beta",
+		"start bridge": "linux theseus netbsd",
+	} {
+		got, err := sequence(cmd + "\n")
+		if err != nil || strings.Join(got, " ") != want {
+			t.Fatalf("%q: got %v (%v)", cmd, got, err)
+		}
+	}
+	if _, err := sequence("start unknown"); err == nil {
+		t.Fatal("unknown mode accepted")
+	}
+	digest := strings.Repeat("a0", 32)
+	if err := check("2 theseus "+digest+"\n", 2, "theseus"); err != nil {
+		t.Fatal(err)
+	}
+	if err := check("2 netbsd "+digest+"\n", 2, "theseus"); err == nil {
+		t.Fatal("wrong owner accepted")
+	}
+}

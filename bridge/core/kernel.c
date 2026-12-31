@@ -9,6 +9,9 @@ static u32 big(const u8 *p) {
 static void encode(u8 *p,u32 v){
     p[0]=v>>24; p[1]=v>>16; p[2]=v>>8; p[3]=v;
 }
+#ifdef BRIDGE
+#include "tcp.h"
+#endif
 /* One sector per command, on the disposable QEMU IDE primary master. */
 static void wait_ata(int data) {
     for (unsigned i=0;i<5000000;i++) {
@@ -87,6 +90,9 @@ void kernel(void){
         hex(line,hash,32);
         print("bridge-cksum theseus carried="); print(line); print("\n");
     }
+#ifdef BRIDGE
+    report(s,raw+205);
+#endif
     sector(raw,1,0);
     print("bridge-theseus netbsd\n");
     ((start)0x20e000)(0,0,info,0,507*1024,639);

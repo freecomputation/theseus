@@ -14,9 +14,16 @@ objcopy -j .text -O binary tasks.o task.bin
 test "$(wc -c <task.bin)" -le 4096
 # entry.S carries an unused root image. The bridge needs only the task ABI.
 dd if=/dev/zero of=beta.root bs=4096 count=1 2>/dev/null
-cc32 "$src/host/entry.S" "$src/host/digest.c" "$src/bridge/core/start.S" "$src/bridge/core/kernel.c"
+wire=
+flags=
+if [ -f linux/tcp ]; then
+    cc32 -DBRIDGE "$src/host/wire.c"
+    wire=wire.o
+    flags=-DBRIDGE
+fi
+cc32 $flags "$src/host/entry.S" "$src/host/digest.c" "$src/bridge/core/start.S" "$src/bridge/core/kernel.c"
 ld --gc-sections -m elf_i386 -z noexecstack -T "$src/bridge/core/kernel.ld" \
-    -o theseus.elf start.o entry.o kernel.o digest.o
+    -o theseus.elf start.o entry.o kernel.o digest.o $wire
 objcopy -O binary theseus.elf linux/theseus.bin
 )
 if [ -f "$d/linux/chunk" ]; then
@@ -33,6 +40,7 @@ for GOOS in linux netbsd; do
         cp "$d/build/preempt/$GOOS" "$root/runtime"
         cp "$BASE/usr/bin/cksum" "$root/cksum"
     fi
+    if [ -f "$d/linux/tcp" ]; then touch "$root/tcp"; fi
     cp "$d/program" "$d/nonce" "$root/"
     go build -buildvcs=false -ldflags="-s -w" -o "$root/bridge" ./bridge
 done
@@ -68,4 +76,7 @@ cat >"$d/spec" <<'SPEC'
 ./dev/tty type=char device=netbsd,1,0 mode=600 gid=0 uid=0
 ./dev/rwd0d type=char device=netbsd,3,3 mode=400 gid=0 uid=0
 SPEC
+if [ -f "$d/linux/tcp" ]; then
+    echo './dev/dty00 type=char device=netbsd,8,524288 mode=600 gid=0 uid=0' >>"$d/spec"
+fi
 "$MAKEFS" -t ffs -B little -F "$d/spec" -o version=1 -s 64m "$d/root.img" "$root"

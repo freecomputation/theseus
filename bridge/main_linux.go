@@ -44,6 +44,13 @@ func run(p ccm.Program, b []byte) {
 		h := sha256.Sum256(frame)
 		copy(input[165:], h[:])
 	}
+	if _, err := os.Stat("/tcp"); err == nil {
+		saved, h := report(1, nil, make([]byte, 32), state[:])
+		input = append(input, saved...)
+		input = append(input, h[:]...)
+	} else {
+		input = append(input, make([]byte, 87)...)
+	}
 	if _, err := os.Stat("/corrupt"); err == nil {
 		input[95] ^= 1
 		fmt.Println("bridge-test corrupt")

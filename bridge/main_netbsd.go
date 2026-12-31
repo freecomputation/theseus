@@ -39,6 +39,10 @@ func run(p ccm.Program, b []byte) {
 	must(e)
 	check(s.Halted())
 	fmt.Printf("bridge-state netbsd %x\n", s.Snapshot())
+	if _, err := os.Stat("/tcp"); err == nil {
+		snapshot := s.Snapshot()
+		report(3, sector[205:260], sector[260:292], snapshot[:])
+	}
 	fmt.Printf("bridge-pass steps=%d sum=%d\n", s.Steps(), s.Registers()[2])
 	for {
 		time.Sleep(time.Minute)
