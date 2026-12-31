@@ -8,9 +8,33 @@ the checkpointed reference computation.
 [theseus-csm](https://github.com/freecomputation/theseus-csm) provides
 the virtual machines, checkpoint records and swappable block driver.
 
+## milestone 8 · stock netbsd executables
+
+[results and guest logs](stock/results.md) · [reproduce the experiment](stock/README.md)
+
+two prebuilt amd64 utilities from the netbsd 11.1 base set,
+`wc` and `cksum`, run across linux and netbsd without changes to their
+executable files. each job crosses kernels five times. the controller
+checks the result against a normal run under netbsd and a separate
+host calculation.
+
+the compatibility runtime provides a narrow set of library calls for
+each pinned binary. it saves the stack, live registers and writable
+state when a read needs more input. a fresh process on the receiving
+guest resumes that read. execution pauses during the transfer.
+
+```sh
+make stock-vm
+make retire
+```
+
+the retirement test goes further. it stops and removes each sending
+vm and its scratch disk before booting the next guest. a host
+controller retains the verified checkpoint between guests.
+
 ## milestone 8 · native compression across linux and netbsd
 
-the first experiment moves a running compression job between linux
+the original experiment moves a running compression job between linux
 and netbsd on amd64. it uses mark adler’s
 [zpipe](https://github.com/madler/zlib/blob/v1.3.1/examples/zpipe.c)
 and zlib 1.3.1 with unchanged source. the application calls ordinary
@@ -29,14 +53,16 @@ decompresses the final stream to verify every input byte.
 
 ## scope
 
-this experiment removes application-defined checkpoints from the
+the compression experiment removes application-defined checkpoints from the
 [previous native task](https://github.com/freecomputation/theseus-csm/tree/main/integration/continuation).
 it still requires a custom link step, fixed addresses and a supported
 input boundary. the old process exits, both kernels remain up and a
 new local process resumes the suspended call. execution pauses.
 
-the next research question is whether a separately built, unchanged
-executable can make the same crossing without the special runtime.
+the stock tests remove the application relink step. they still need
+a specific profile for each binary, fixed addresses and a supported
+input boundary. no test here migrates arbitrary software, swaps a
+physical host kernel or preserves an active network connection.
 
 ## license
 
