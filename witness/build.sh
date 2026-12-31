@@ -7,7 +7,7 @@ mkdir "$root"
 mkdir "$root"/bin "$root"/dev "$root"/proc "$root"/sys "$root"/tmp
 cp "$BUSYBOX" "$root/bin/busybox"
 xz -dc "$MODULES/kernel/drivers/net/tun.ko.xz" >"$root/tun.ko"
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -ldflags="-s -w" -o "$root/peer" ./witness
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -ldflags="-s -w" -o "$root/peer" "${WITNESS_SRC:-./witness}"
 cat >"$root/init" <<'INIT'
 #!/bin/busybox sh
 set -e

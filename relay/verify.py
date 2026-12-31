@@ -35,7 +35,7 @@ def digest(data):
     return sha256(data).digest()
 
 
-def portable_states():
+def portable_states(budgets=(0, 777, 777, 777, 777, 777, 10000)):
     """Independent evaluation of the fixed seven-instruction ccm workload."""
     program = bytes.fromhex("010003e8 01010001 02020000 04030200 03000100 05000002 07000000")
     ident = bytes.fromhex("00112233445566778899aabbccddeeff")
@@ -44,7 +44,7 @@ def portable_states():
     pc = steps = 0
     halted = False
     reg = [0]*4
-    for budget in (0, 777, 777, 777, 777, 777, 10000):
+    for budget in budgets:
         for _ in range(budget):
             steps += 1
             if pc == 0:

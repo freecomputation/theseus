@@ -5,7 +5,11 @@
 /* Interpret the same 28-byte program as the Go reference, within the
    bounded 32-bit values of that one fixture. ESI=PC, EDI=step count. */
 start:
+#if defined(FLIGHT) || defined(STANDALONE)
+    mov $40,%ebp
+#else
     mov $777,%ebp
+#endif
 again:
     movzbl 64(,%esi,4),%eax
     movzbl 65(,%esi,4),%ecx

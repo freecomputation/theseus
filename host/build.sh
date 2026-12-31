@@ -2,13 +2,40 @@
 set -eu
 src=$(pwd)/host
 d=$1
+opts=
+if [ "${EXPERIMENT:-0}" = 1 ]; then
+    opts="-DEXPERIMENT"
+    if [ "${INJECT:-0}" = 1 ]; then opts="$opts -DINJECT"; fi
+fi
+if [ "${NATIVE:-0}" = 1 ]; then
+    test "${EXPERIMENT:-0}" = 1
+    sh native/build.sh "$d"
+    opts="$opts -DNATIVE"
+fi
+wire="$src/wire.c"
+peer=witness/build.sh
+if [ "${FLIGHT:-0}" = 1 ]; then
+    opts="$opts -DFLIGHT"
+    wire="$src/../flight/wire.c"
+    peer=flight/build.sh
+fi
+if [ "${STANDALONE:-0}" = 1 ]; then
+    test "${FLIGHT:-0}" = 0
+    test "${NATIVE:-0}" = 1
+    opts="$opts -DSTANDALONE"
+fi
 (
 cd "$d"
 cc32() {
-    gcc -m32 -ffreestanding -fno-stack-protector -fno-pie -fno-builtin \
+    gcc $opts -m32 -ffreestanding -fno-stack-protector -fno-pie -fno-builtin \
         -O2 -Wall -Wextra -Werror -mno-sse -mno-mmx -c "$@"
 }
-cc32 "$src/digest.c" "$src/wire.c"
+if [ "${STANDALONE:-0}" = 1 ]; then
+    cc32 "$src/digest.c"
+    cc32 -x c /dev/null -o wire.o
+else
+    cc32 "$src/digest.c" "$wire"
+fi
 for name in alpha beta; do
     if [ "$name" = alpha ]; then role=0; else role=1; fi
     cc32 -DROLE="$role" "$src/init.S" -o "$name-init.o"
@@ -43,4 +70,4 @@ PY
 cc32 "$src/boot.S"
 ld -m elf_i386 -T "$src/boot.ld" -o host.elf boot.o
 )
-sh witness/build.sh "$d"
+if [ "${STANDALONE:-0}" = 0 ]; then sh "$peer" "$d"; fi

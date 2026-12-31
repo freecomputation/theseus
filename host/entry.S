@@ -15,6 +15,10 @@ entry:
     mov %eax,%cr3
 #endif
     mov $(BASE+0x20000),%esp
+#ifdef EXPERIMENT
+    sub $12,%esp
+    push %edx
+#endif
     call kernel
     ud2
 
@@ -51,8 +55,21 @@ launch:
     mov %ax,%gs
     popal
     iret
+#ifdef NATIVE
+.global preempt_gate,irq
+.bss
+irq: .long 0
+.text
+preempt_gate:
+    pushal
+    mov $16,%ax
+    mov %ax,%ds
+    movl $32,irq
+    jmp save_task
+#endif
 yield_gate:
     pushal
+save_task:
     cld
     mov $16,%ax
     mov %ax,%ds
@@ -79,4 +96,8 @@ rootfs:
     .incbin "alpha.root"
 #else
     .incbin "beta.root"
+#endif
+
+#ifdef EXPERIMENT
+#include "../capstone/transfer.S"
 #endif

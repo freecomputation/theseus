@@ -11,6 +11,7 @@ static inline u8 in(u16 port) {
 static inline void out(u16 port,u8 v) {
     __asm__ volatile("outb %0,%1"::"a"(v),"Nd"(port));
 }
+#ifndef STANDALONE
 static void serial(u16 p) {
     out(p+1,0); out(p+3,0x80); out(p,1); out(p+1,0);
     out(p+3,3); out(p+2,7); out(p+4,3);
@@ -20,6 +21,9 @@ static void put(u16 p,u8 v) {
     out(p,v);
 }
 void uart_write(u8 c) { put(0x2f8,c); }
+#else
+#include "../bare/console.h"
+#endif
 /* 1193182 Hz PIT channel 2. Leave the RTC and channel 0 alone. */
 static void timer(void) {
     out(0x61,in(0x61)&~3);
@@ -48,6 +52,9 @@ static void hex(char *s,const u8 *b,unsigned n) {
 }
 static void stop(const char *why) __attribute__((noreturn));
 static void stop(const char *why) {
+#ifdef STANDALONE
+    console_end(why);
+#endif
     print(why); print("\n");
     for(;;) __asm__ volatile("cli; hlt");
 }
