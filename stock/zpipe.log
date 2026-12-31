@@ -1,0 +1,30 @@
+Linux 6.12.107+deb13-cloud-amd64
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+start linux vcpus 1
+commit 1 linux consumed 32771 emitted 16406 state 524288 driver v1 -> v2
+commit 2 netbsd consumed 54616 emitted 32802 state 524288 driver v1 -> v2
+commit 3 linux consumed 103769 emitted 81984 state 524288 driver v1 -> v2
+commit 4 netbsd consumed 120152 emitted 98380 state 524288 driver v1 -> v2
+commit 5 linux consumed 165219 emitted 147566 state 524288 driver v1 -> v2
+commit 6 netbsd consumed 196232 emitted 196298 state 0 driver v1 -> v2
+pass: uninterrupted output matched, decompressed all 196232 bytes
+pass: wrong owner, wrong parent and replays rejected, ccm 136/136
+stream sha256 a77209b05265ad350e6d990689bb17e7f0c53426ca22293448458e421511e3a4
+Linux 6.12.107+deb13-cloud-amd64
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+start netbsd vcpus 2
+commit 1 netbsd consumed 32771 emitted 2 state 524288 driver v1 -> v2
+commit 2 linux consumed 54616 emitted 2 state 524288 driver v1 -> v2
+commit 3 netbsd consumed 103769 emitted 2 state 524288 driver v1 -> v2
+commit 4 linux consumed 120152 emitted 16903 state 524288 driver v1 -> v2
+commit 5 netbsd consumed 165219 emitted 16903 state 524288 driver v1 -> v2
+commit 6 linux consumed 196232 emitted 26154 state 0 driver v1 -> v2
+pass: uninterrupted output matched, decompressed all 196232 bytes
+pass: wrong owner, wrong parent and replays rejected, ccm 136/136
+stream sha256 514b0dd6fa2108f618822ec9f0784005776583e2ba7b1e78e1d10cff370ab267
+Linux 6.12.107+deb13-cloud-amd64
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+netbsd rejected wrong input generation 0
+linux rejected invalid checkpoint generation 3
+linux rejected record mismatch generation 5
+pass: all 8388608 disk bytes unchanged
