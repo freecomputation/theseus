@@ -18,6 +18,8 @@ python 3.10+, make, gcc and cksum. it launches no vm.
 
 ## direct os handoff without a vm reboot
 
+[watch or download the 88-second demonstration (mp4, 720p)](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-host-swap-720p.mp4)
+
 [experiment and build](host/README.md) · [timed capture](host/results.json) ·
 [image rejection](host/rejected.log) · [render the demo](host/README.md#render-the-demonstration)
 

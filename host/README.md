@@ -122,6 +122,11 @@ performs a fresh positive run and requires a new filename.
 
 ## render the demonstration
 
+[download the compact video](../downloads/theseus-host-swap-720p.mp4)
+(88 seconds, silent h.264, 1280 × 720, 1,940,066 bytes).
+the walkthrough begins at 0:12, the original-speed event replay at
+0:46 and the separate linux trial at 1:12.
+
 the [video renderer](film.py) validates the [timed trace](results.json)
 and [linux log](../userspace/run-a.log) before composing the film. it
 uses ffmpeg with libass and libx264 and the inter, dm mono and liberation
@@ -137,3 +142,12 @@ abbreviated for legibility. the linux pivot is a separate log excerpt.
 the film ends with the commands to inspect the capture or repeat the
 experiment. the recorded build used gcc 14.2.0, binutils 2.44, go
 1.24.4 and qemu 10.0.13. compiler changes can alter image digests.
+
+
+to make a smaller copy of a fresh render, run
+
+```sh
+ffmpeg -i theseus-host-swap.mp4 -vf "fps=12,scale=1280:720:flags=lanczos" \
+  -c:v libx264 -threads 4 -crf 19 -preset veryfast -pix_fmt yuv420p \
+  -movflags +faststart theseus-host-swap-720p.mp4
+```
