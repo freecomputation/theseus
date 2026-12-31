@@ -52,7 +52,37 @@ register operands, partial crc and pending bytes against that input.
 the published frame is compressed data for inspection. replay never
 executes it. use only fresh, locally built images for live trials.
 
-## results
+## one tcp connection through all three kernels
+
+the two network trials use a second linux vm as an independent client.
+it opens one standard tcp socket. the server side is a small transferable
+endpoint. linux and netbsd use the [go implementation](../internal/wire/).
+the middle kernel uses a [c implementation](core/tcp.h) with the same
+55-byte checkpoint. theseus transfers that checkpoint and the second
+report digest in sector zero. the client sends a new challenge after
+every report. each report binds its predecessor, the next 136-byte ccm
+snapshot and the challenge. each transfer waits for acknowledgment.
+the [100-switch test](../capstone/) separately exercises queued bytes.
+
+| server kernel at start | peer port | ccm steps at halt | cksum | first gap, ms | second gap, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [linux 6.12.107](results/tcp-107.json) | 51017 | 4003 | 3049838533 | 2005.744 | 9452.828 |
+| [linux 6.12.117](results/tcp-117.json) | 48405 | 8199 | 2466236298 | 1309.186 | 8022.573 |
+
+the gaps measure elapsed time between complete reports on the serial
+link. they include software startup, computation, storage and emulation.
+the long pause before the third report includes booting netbsd. in each
+trial the client observed one syn, one syn-ack and no fin or reset. the
+[packet verifier](wire_verify.py) checks both directions, ack numbers,
+byte ranges, packet checksums, all three endpoint states and client
+receipts. each trace also rejected 57 changed copies.
+
+an initial pilot started the client before the linux uart was ready.
+five syn packets appeared and the capture was rejected. starting the
+client after suspending cksum eliminated the retries. the original
+single-handshake check remains in force.
+
+## earlier runs without tcp
 
 | trial | linux | theseus | netbsd | final sum |
 | --- | ---: | ---: | ---: | ---: |
@@ -75,8 +105,8 @@ pilot without those flags reached a protection fault when netbsd first
 enabled interrupts. the captured netbsd boots log a missing symbol
 table and a failed virtual machine tools probe. neither stopped these
 runs. the fixed boot layout targets one qemu pc cpu with 512 mib of
-ram. no tcp session, arbitrary process, untrusted image or physical
-host upgrade is covered by this chain.
+ram. the tests use one trusted application profile. arbitrary processes,
+untrusted images and physical host upgrades are outside their scope.
 
 ## reproduce
 
@@ -104,7 +134,16 @@ python3 -u -m bridge.run --native --initial 2049 --save combined.json
 python3 -m bridge.verify first.json corrupt.json combined.json
 ```
 
+to include the separate client, also set `MODULES` as in the
+[host setup](../host/README.md#reproduce). the guest needs the matching
+linux tun module. run the following from the repository root.
+
+```sh
+python3 -u -m bridge.run --native --tcp --save connection.json
+python3 -m bridge.verify connection.json
+```
+
 save paths must be new. the first command starts a fresh vm for the
 fault injection. the harness creates temporary drives and connects
-no physical disk, network or monitor. run only the python harness.
+no physical disk or external network. run only the python harness.
 the guest-only startup programs control guest boot and raw guest media.

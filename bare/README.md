@@ -49,3 +49,29 @@ retired runtime slot, and the full compressed output. a vm reset,
 shutdown or stop fails the trial. offline verification checks
 transcript consistency and rejects 14 altered copies. it cannot
 repeat the physical memory observations.
+
+## cpu models
+
+the matrix boots the same recorded bios cd under qemu tcg with one
+virtual cpu per run. the three models are `core2duo-v1`,
+`SandyBridge-v1` and `max`. each run rebuilds the reference binaries
+in a fresh directory, checks the kernel manifest, then boots a copy
+of the supplied iso. the iso must match the sha256 in
+`bare/results/trial.json`. a fresh cd build can have different
+timestamps even with identical kernel binaries.
+
+```sh
+python3 -m bare.matrix --iso /path/to/boot.iso --save matrix.json
+python3 -m bare.matrix --check bare/results/matrix.json
+```
+
+the live run checks each compressed byte and the intermediate prefix
+in memory. the saved json includes the qemu version, iso digest,
+observations and per-model digests of the transcript, exported vga
+text and output. the offline command checks these against the recorded
+trial and replays the transcript for each model. this measures cpu
+model variation within one emulator. physical machines can differ.
+
+on qemu 10.0.13, tcg warns that the requested sandy bridge
+`CPUID.01H:ECX.tsc-deadline` bit is unavailable. the standalone
+scheduler uses debug traps and does not depend on this timer.

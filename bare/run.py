@@ -24,7 +24,7 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def observe(root):
+def observe(root,cpu="max"):
     with ExitStack() as stack:
         a,b = socket.socketpair()
         for s in a,b:
@@ -32,7 +32,7 @@ def observe(root):
         fd = b.fileno()
         proc = subprocess.Popen([
             os.environ.get("QEMU","qemu-system-x86_64"),
-            "-machine","pc","-accel","tcg","-cpu","max","-smp","1","-m","64",
+            "-machine","pc","-accel","tcg","-cpu",cpu,"-smp","1","-m","64",
             "-no-reboot","-nodefaults","-display","none","-device","VGA",
             "-nic","none","-serial","none","-monitor","none","-boot","order=d,strict=on",
             "-drive","id=disc,file=boot.iso,format=raw,if=none,media=cdrom,readonly=on",

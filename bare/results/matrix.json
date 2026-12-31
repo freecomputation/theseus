@@ -1,0 +1,50 @@
+{
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "machine": "pc",
+  "accelerator": "tcg",
+  "iso": "9decb8822d304b8f100750643fcd198448b4db24274f8a32ea9f9824fc9afb31",
+  "trials": [
+    {
+      "cpu": "core2duo-v1",
+      "log": "9d6d4899f945d30e4fe80ec247b2504585d8d80c6750e547b428e51c0cf92a3c",
+      "vga": "0271dc96c327933a21659c5689ec48a6046d6d9cfdd3e15042b5bca0d447c4e2",
+      "output": "f9ddaae8900e3d73908f48a51e8da8fbc604edee29a2dc55b30e117a795d75f5",
+      "prefix": [
+        16386,
+        1,
+        "721ff98b5c56110051209df20967eada1e46ea224f0cb134c4e2f71aa22583cf"
+      ],
+      "sample": "sample 101 pc=002002a2 cpl=0 cr0=00010011 cr3=00000000 active=match init=match other=zero",
+      "status": "running",
+      "events": []
+    },
+    {
+      "cpu": "SandyBridge-v1",
+      "log": "9d6d4899f945d30e4fe80ec247b2504585d8d80c6750e547b428e51c0cf92a3c",
+      "vga": "0271dc96c327933a21659c5689ec48a6046d6d9cfdd3e15042b5bca0d447c4e2",
+      "output": "f9ddaae8900e3d73908f48a51e8da8fbc604edee29a2dc55b30e117a795d75f5",
+      "prefix": [
+        16386,
+        2,
+        "721ff98b5c56110051209df20967eada1e46ea224f0cb134c4e2f71aa22583cf"
+      ],
+      "sample": "sample 101 pc=002002a2 cpl=0 cr0=00010011 cr3=00000000 active=match init=match other=zero",
+      "status": "running",
+      "events": []
+    },
+    {
+      "cpu": "max",
+      "log": "9d6d4899f945d30e4fe80ec247b2504585d8d80c6750e547b428e51c0cf92a3c",
+      "vga": "0271dc96c327933a21659c5689ec48a6046d6d9cfdd3e15042b5bca0d447c4e2",
+      "output": "f9ddaae8900e3d73908f48a51e8da8fbc604edee29a2dc55b30e117a795d75f5",
+      "prefix": [
+        16386,
+        1,
+        "721ff98b5c56110051209df20967eada1e46ea224f0cb134c4e2f71aa22583cf"
+      ],
+      "sample": "sample 101 pc=002002a2 cpl=0 cr0=00010011 cr3=00000000 active=match init=match other=zero",
+      "status": "running",
+      "events": []
+    }
+  ]
+}
