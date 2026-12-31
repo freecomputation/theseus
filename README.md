@@ -1,5 +1,9 @@
 # theseus
 
+[![A computation can outlive the operating system that started it.](downloads/theseus-quote.png)](downloads/theseus-quote.png)
+
+[download the quote card (png)](https://freecomputation.org/downloads/theseus-quote.png)
+
 can a computation keep running as the systems beneath it change?
 
 theseus tests that question with two sibling projects.
