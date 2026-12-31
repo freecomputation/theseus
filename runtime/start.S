@@ -11,7 +11,11 @@
 _start:
     mov (%rsp),%rdi
     dec %rdi
+#ifdef STOCK
+    call stock_prepare
+#else
     call prepare
+#endif
     test %eax,%eax
     jnz resume
     mov $arena+524288,%esp

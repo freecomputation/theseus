@@ -4,7 +4,13 @@
 #include <stdint.h>
 #include <string.h>
 
-enum { SIZE = 512*1024, HEAP_END = 384*1024 };
+#ifdef STOCK
+/* wc uses a large automatic buffer. Reserve the upper 384 KiB. */
+#define HEAP_END (128*1024)
+#else
+#define HEAP_END (384*1024)
+#endif
+enum { SIZE = 512*1024 };
 struct saved {
     char magic[8];
     uintptr_t sp, regs[6];
@@ -14,7 +20,12 @@ struct saved {
 union image {
     struct saved state;
     unsigned char bytes[SIZE];
-} arena __attribute__((aligned(4096)));
+};
+#ifdef STOCK
+extern union image arena;
+#else
+union image arena __attribute__((aligned(4096)));
+#endif
 unsigned char scratch[16384] __attribute__((aligned(16)));
 static int last;
 #define S arena.state
