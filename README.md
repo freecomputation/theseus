@@ -8,6 +8,30 @@ the checkpointed reference computation.
 [theseus-csm](https://github.com/freecomputation/theseus-csm) provides
 the virtual machines, checkpoint records and swappable block driver.
 
+## milestone 9 · replace the guest os in one vm
+
+[how it works and how to run it](docs/swap.md) ·
+[utility runs](docs/swap-stock.log) · [compression run](docs/swap-stream.log)
+
+one amd64 vm switches between linux and netbsd during a computation.
+each switch replaces the guest kernel, memory, root environment and
+userspace with a prepared image. qemu pauses execution during the swap.
+the new guest verifies the checkpoint on a separate work disk and
+resumes the application at its next read.
+
+in the compression run, the first linux guest produced 16,392 bytes
+before the first switch. netbsd continued the same stream. after five
+handoffs and an extra round trip to test replay rejection, the compressed
+bytes matched an uninterrupted run exactly.
+
+this requires a host controller and a supported application runtime.
+it does not replace the host os or preserve arbitrary guest processes.
+
+```sh
+make swap
+make swap-stream
+```
+
 ## milestone 8 · stock netbsd executables
 
 [results and guest logs](stock/results.md) · [reproduce the experiment](stock/README.md)

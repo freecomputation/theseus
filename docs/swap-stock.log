@@ -1,0 +1,45 @@
+fixture wc sha256 dc5db107be75013cb01068d59cf6060e1092f71f030915becec3cde5cca56f4a
+saved linux 6.12.107+deb13-cloud-amd64 pid 1633 setup resets []
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+saved netbsd 11.1 pid 1633 setup resets ['host-qmp-system-reset', 'guest-reset']
+start linux vcpus 1
+direct netbsd reference matched host b'    6875   23643  196232\n'
+restored linux 6.12.107+deb13-cloud-amd64 pid 1633 probe ok 2.042 seconds, disk unchanged
+commit 1 linux consumed 32771 emitted 0 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1633 probe ok 2.032 seconds, disk unchanged
+commit 2 netbsd consumed 54616 emitted 0 state 524288 driver v1 -> v2
+restored linux 6.12.107+deb13-cloud-amd64 pid 1633 probe ok 2.341 seconds, disk unchanged
+commit 3 linux consumed 103769 emitted 0 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1633 probe ok 0.765 seconds, disk unchanged
+commit 4 netbsd consumed 120152 emitted 0 state 524288 driver v1 -> v2
+restored linux 6.12.107+deb13-cloud-amd64 pid 1633 probe ok 2.832 seconds, disk unchanged
+commit 5 linux consumed 165219 emitted 0 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1633 probe ok 2.473 seconds, disk unchanged
+commit 6 netbsd consumed 196232 emitted 25 state 0 driver v1 -> v2
+pass: 6 restores, one qemu pid, zero workload resets
+pass: wc migrated result b'    6875   23643  196232\n' matches both references
+pass: wrong owner, wrong parent and replays rejected, ccm 136/136
+stream sha256 0333c645052910aff5d6985f03265d02bb599b3a9f3179823c8bf6b4f26a9840
+fixture cksum sha256 0fb0aac2abeff0d01dfc65dc632ed2b17525c817e540b012b9d304502a5ed063
+saved linux 6.12.107+deb13-cloud-amd64 pid 1692 setup resets []
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+saved netbsd 11.1 pid 1692 setup resets ['host-qmp-system-reset', 'guest-reset']
+start netbsd vcpus 2
+direct netbsd reference matched host b'4072382984 196232\n'
+restored linux 6.12.107+deb13-cloud-amd64 pid 1692 probe ok 2.219 seconds, disk unchanged
+restored netbsd 11.1 pid 1692 probe ok 1.911 seconds, disk unchanged
+commit 1 netbsd consumed 32771 emitted 0 state 524288 driver v1 -> v2
+restored linux 6.12.107+deb13-cloud-amd64 pid 1692 probe ok 1.6 seconds, disk unchanged
+commit 2 linux consumed 54616 emitted 0 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1692 probe ok 1.647 seconds, disk unchanged
+commit 3 netbsd consumed 103769 emitted 0 state 524288 driver v1 -> v2
+restored linux 6.12.107+deb13-cloud-amd64 pid 1692 probe ok 1.56 seconds, disk unchanged
+commit 4 linux consumed 120152 emitted 0 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1692 probe ok 1.644 seconds, disk unchanged
+commit 5 netbsd consumed 165219 emitted 0 state 524288 driver v1 -> v2
+restored linux 6.12.107+deb13-cloud-amd64 pid 1692 probe ok 1.873 seconds, disk unchanged
+commit 6 linux consumed 196232 emitted 18 state 0 driver v1 -> v2
+pass: 7 restores, one qemu pid, zero workload resets
+pass: cksum migrated result b'4072382984 196232\n' matches both references
+pass: wrong owner, wrong parent and replays rejected, ccm 136/136
+stream sha256 a30849fcb9aca70fd3183a151173d96b6bbd8b5262fb219c82a1cbf0424e21f7

@@ -62,3 +62,29 @@ resumes at a read through the compatibility runtime. no arbitrary
 processes, sockets, guest clocks or pending device transactions are
 transferred. qemu, the host controller and the work disk remain
 necessary. the host os stays in place.
+
+## reading the logs
+
+the [utility log](swap-stock.log) and [compression log](swap-stream.log)
+start after image construction. the test host used qemu 10.0.13 with
+tcg, 512 mib ram and no guest network. times use the host monotonic
+clock from the stop request to the guest reply, excluding disk comparison,
+grant processing and application resumption. they include the userspace
+challenge. trials overlapped on a shared host. these are observed restore
+times, not latency guarantees.
+
+count changes between consecutive commit lines to measure application
+handoffs. each run has five. count restored lines to include initial
+owner checks and deliberate extra switches. each driver replacement
+takes place inside a generation before the next os swap. the reset
+events printed during setup precede application execution.
+
+| workload | first owner | vcpus | restores | result |
+| --- | --- | ---: | ---: | --- |
+| wc | linux | 1 | 6 | 6,875 lines, 23,643 words, 196,232 bytes |
+| cksum | netbsd | 2 | 7 | 4072382984 over 196,232 bytes |
+| zpipe | linux | 1 | 8 | 196,298 compressed bytes, exact round trip |
+
+all 21 restores passed the disk and guest checks. median time to a
+verified reply was 1.647 seconds, ranging from 0.765 to 2.832 seconds.
+all three runs matched all 136 bytes of their uninterrupted ccm state.

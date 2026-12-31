@@ -1,0 +1,23 @@
+saved linux 6.12.107+deb13-cloud-amd64 pid 1541 setup resets []
+[   1.0000000] NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026
+saved netbsd 11.1 pid 1541 setup resets ['host-qmp-system-reset', 'guest-reset']
+start linux vcpus 1
+restored linux 6.12.107+deb13-cloud-amd64 pid 1541 probe ok 2.186 seconds, disk unchanged
+commit 1 linux consumed 32771 emitted 16392 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1541 probe ok 1.596 seconds, disk unchanged
+commit 2 netbsd consumed 54616 emitted 32788 state 524288 driver v1 -> v2
+restored linux 6.12.107+deb13-cloud-amd64 pid 1541 probe ok 1.466 seconds, disk unchanged
+restored netbsd 11.1 pid 1541 probe ok 1.142 seconds, disk unchanged
+restored linux 6.12.107+deb13-cloud-amd64 pid 1541 probe ok 1.121 seconds, disk unchanged
+both idle images restored before generation 2 replay
+commit 3 linux consumed 103769 emitted 81968 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1541 probe ok 0.907 seconds, disk unchanged
+commit 4 netbsd consumed 120152 emitted 98364 state 524288 driver v1 -> v2
+restored linux 6.12.107+deb13-cloud-amd64 pid 1541 probe ok 1.606 seconds, disk unchanged
+commit 5 linux consumed 165219 emitted 147550 state 524288 driver v1 -> v2
+restored netbsd 11.1 pid 1541 probe ok 2.724 seconds, disk unchanged
+commit 6 netbsd consumed 196232 emitted 196298 state 0 driver v1 -> v2
+pass: 8 restores, one qemu pid, zero workload resets
+pass: uninterrupted output matched, decompressed all 196232 bytes
+pass: wrong owner, wrong parent and replays rejected, ccm 136/136
+stream sha256 c6af0a7665d815663d60f64b287c04edc12f0d22d2a5252e984ed45ffeea2b1f
