@@ -9,12 +9,15 @@ import time
 
 from flight.run import decode
 from witness.launch import start
+from .wire_verify import ROLES
 
 
 class Peer:
     """An independently booted Linux guest. The relay only copies UART bytes."""
 
-    def __init__(self, stack, root):
+    def __init__(self, stack, root, *, mode="bridge"):
+        self.mode = mode
+        self.rounds = len(ROLES[mode])
         self.root = Path(root)/"tcp-client"
         self.root.mkdir()
         subprocess.run(["sh","witness/build.sh",self.root], check=True)
@@ -75,7 +78,7 @@ class Peer:
     def begin(self):
         self.begin_ns = time.monotonic_ns()
         self.thread.start()
-        self.proc.stdin.write(b"start bridge\n")
+        self.proc.stdin.write(f"start {self.mode}\n".encode())
         self.proc.stdin.close()
 
     def close(self):
@@ -86,7 +89,7 @@ class Peer:
                 raise TimeoutError("serial link shutdown")
 
     def finish(self):
-        lines = self.wait("witness-pass 3",90)
+        lines = self.wait(f"witness-pass {self.rounds}",90)
         self.close()
         if self.error:
             raise self.error

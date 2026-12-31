@@ -38,6 +38,8 @@ func sequence(cmd string) ([]string, error) {
 		a, b = "alpha", "beta"
 	case "start bridge":
 		return []string{"linux", "theseus", "netbsd"}, nil
+	case "start retirecpu":
+		return []string{"linux", "theseus"}, nil
 	default:
 		return nil, errors.New("expected start")
 	}

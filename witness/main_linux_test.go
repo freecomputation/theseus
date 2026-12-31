@@ -62,11 +62,12 @@ func TestReports(t *testing.T) {
 
 func TestSequence(t *testing.T) {
 	for cmd, want := range map[string]string{
-		"start":        "linux netbsd linux netbsd linux netbsd",
-		"start linux":  "linux netbsd linux netbsd linux netbsd",
-		"start netbsd": "netbsd linux netbsd linux netbsd linux",
-		"start host":   "alpha beta alpha beta alpha beta",
-		"start bridge": "linux theseus netbsd",
+		"start":           "linux netbsd linux netbsd linux netbsd",
+		"start linux":     "linux netbsd linux netbsd linux netbsd",
+		"start netbsd":    "netbsd linux netbsd linux netbsd linux",
+		"start host":      "alpha beta alpha beta alpha beta",
+		"start bridge":    "linux theseus netbsd",
+		"start retirecpu": "linux theseus",
 	} {
 		got, err := sequence(cmd + "\n")
 		if err != nil || strings.Join(got, " ") != want {

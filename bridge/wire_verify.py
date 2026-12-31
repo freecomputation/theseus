@@ -1,4 +1,4 @@
-"""Compare one established TCP stream against three independently computed CCM reports."""
+"""Compare one established TCP stream against independently computed CCM reports."""
 from hashlib import sha256
 import re
 import struct
@@ -6,6 +6,8 @@ from zlib import crc32
 
 from flight.verify import checked_packet, MASK
 from .run import check
+
+ROLES = {"bridge": ("linux", "theseus", "netbsd"), "retirecpu": ("linux", "theseus")}
 
 
 def traffic(frames, port, client, server):
@@ -46,29 +48,32 @@ def traffic(frames, port, client, server):
             received[side] = end
     check(received == acknowledged == {s: len(b) for s, b in streams.items()},
           "incomplete acknowledged stream")
-    check(len(completed_at) == 3, "missing report completion")
+    check(len(completed_at) == len(server), "missing report completion")
     return origins, [b-a for a, b in zip(completed_at, completed_at[1:])]
 
 
-def verify_stream(peer, states):
+def verify_stream(peer, states, *, mode="bridge"):
+    roles = ROLES[mode]
+    rounds = len(roles)
+    check(len(states) == rounds, "wrong number of snapshots")
     lines = list(peer["client"])
-    if lines[1:2] == ["start bridge"]:
+    if lines[1:2] == [f"start {mode}"]:
         del lines[1]
-    check(len(lines) == 11 and lines[0] == "witness-ready", "peer length")
+    check(len(lines) == 2*rounds+5 and lines[0] == "witness-ready", "peer length")
     match = re.fullmatch(r"witness-connected 192\.0\.2\.2:(\d+) 192\.0\.2\.1:9070", lines[1])
     check(match and 0 < int(match[1]) <= 65535, "connection")
     port = int(match[1])
-    check(lines[-2:] == ["witness-wire syn=1 synack=1 rst=0 fin=0", "witness-pass 3"], "close or reconnect")
-    roles = ("linux","theseus","netbsd")
+    check(lines[-2:] == ["witness-wire syn=1 synack=1 rst=0 fin=0", f"witness-pass {rounds}"],
+          "close or reconnect")
     requests, reports, tokens = [], [], []
     previous = bytes(32)
-    for i in range(4):
+    for i in range(rounds+1):
         label = "hello" if i == 0 else f"ack {i}"
         m = re.fullmatch(rf"witness-tx {label} ([0-9a-f]{{32}})", lines[2+2*i])
         check(m and m[1] not in tokens, "challenge")
         tokens.append(m[1])
         requests.append(f"{label} {m[1]}\n".encode())
-        if i < 3:
+        if i < rounds:
             previous = sha256(b"BRIDGET1"+previous+states[i]+m[1].encode()).digest()
             report = f"{i+1} {roles[i]} {previous.hex()}"
             check(lines[3+2*i] == "witness-rx "+report, "unbound report")
@@ -84,5 +89,5 @@ def verify_stream(peer, states):
         block += struct.pack(">I", crc32(block))
         if i == 2:
             journal = block + middle
-        expected.append(f"bridge-wire {role} {block.hex()}")
+        expected.append(f"{mode}-wire {role} {block.hex()}")
     return expected, journal, port, gaps
