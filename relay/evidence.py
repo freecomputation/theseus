@@ -101,7 +101,7 @@ def save(root, dest, first, warm):
     (dest/"case.json").write_text(json.dumps(data,indent=2)+"\n")
 
 
-def replay(path):
+def replay(path, controls=False):
     from .verify import portable_states
     meta = json.loads((path/"case.json").read_text())
     server,client = [(path/(name+".log")).read_text() for name in ("server","client")]
@@ -112,12 +112,18 @@ def replay(path):
     challenges,digests,port = transcript(server,client,first,warm,raw=raw)
     seed = b"".join(raw[i:i+BLOCK] for i in ((g<<20)+(800<<10) for g in range(1,7)))
     check(sha256(seed).hexdigest()==meta["seed_sha256"],"seed hash")
-    out,client_port,receipt = inspect(raw,seed,portable_states(),first,challenges,digests,port)
+    args = (raw,seed,portable_states(),first,challenges,digests,port)
+    out,client_port,receipt = inspect(*args)
+    if controls:
+        from .verify_test import reject_changes
+        reject_changes(*args)
     print(path, "verified, cksum",out,"port",client_port,"tip",receipt)
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("paths",type=Path,nargs="+")
-    for path in parser.parse_args().paths:
-        replay(path)
+    parser.add_argument("--controls", action="store_true", help="reject altered journal and peer records")
+    args = parser.parse_args()
+    for path in args.paths:
+        replay(path, controls=args.controls)

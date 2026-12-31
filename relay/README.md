@@ -48,7 +48,9 @@ python3 -m unittest relay.evidence_test
 replay checks the boot sequence, both logs and the compressed journal.
 it reconstructs inputs, checks live checksum operands, evaluates the
 ccm program and compares the final output with the local utility. it
-does not boot guests or execute saved frames. these checks establish
+also tests 22 altered copies per trial, including rewritten port and
+sequence numbers with recomputed checksums. replay never boots guests
+or executes saved frames. these checks establish
 consistency of the recorded evidence, not independent replication.
 
 ## run fresh trials

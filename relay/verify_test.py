@@ -10,6 +10,11 @@ def verify_faults(root, first, challenges, digests, port=None):
     seed = (root/"seed").read_bytes()
     states = reference_states(root)
     inspect(raw, seed, states, first, challenges, digests, port)
+    reject_changes(raw, seed, states, first, challenges, digests, port)
+
+
+def reject_changes(raw, seed, states, first, challenges, digests, port):
+    """Use an already validated journal, online or in a clean checkout."""
     rejected = []
 
     def reject(label, disk=raw, nonces=challenges, reports=digests):

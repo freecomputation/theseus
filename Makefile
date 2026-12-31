@@ -50,7 +50,7 @@ relay-warm: preempt
 	python3 -u -m relay.run --warm
 
 replay:
-	python3 -m relay.evidence relay/results/*/
+	python3 -m relay.evidence --controls relay/results/*/
 
 .PHONY: host-swap host-replay
 host-replay:
