@@ -1,311 +1,345 @@
 {
   "images": [
-    "e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c",
-    "ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+    "68d5c8527e56abf11913b012c2f8445b4a9548242ff1ab4728926d49e2191a5f",
+    "e08858533595de61b45b74f03b0484f2de72a43e948274c03a0caa31856d894e"
+  ],
+  "roots": [
+    "56c3956ff8d66638639df666b7be25925ec5926b2c190fbc052a55554fc6182b",
+    "a92c0a23d4b111ec12b1f7d983f7e0b4c2345c8cfbe2a089b8007d3629a7c8a2"
   ],
   "events": [
     [
-      272908,
+      436977,
       "linux",
       "witness-ready"
     ],
     [
-      469141,
+      785857,
       "host",
-      "kernel alpha base 2097152 sha256 e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c"
+      "kernel alpha base 2097152 sha256 68d5c8527e56abf11913b012c2f8445b4a9548242ff1ab4728926d49e2191a5f"
     ],
     [
-      469201,
+      796448,
       "host",
       "host-ready"
     ],
     [
-      479507,
+      869394,
       "linux",
       "start host"
     ],
     [
-      612972,
+      2045541,
       "linux",
-      "witness-connected 192.0.2.2:50133 192.0.2.1:9070"
+      "witness-connected 192.0.2.2:60381 192.0.2.1:9070"
     ],
     [
-      643788,
+      2121253,
       "linux",
-      "witness-tx hello f74ee39cacf02751fba3395644b08e17"
+      "witness-tx hello 0a8de2cbecf250533e9e0a945483f70a"
     ],
     [
-      715538,
+      2304547,
       "host",
-      "tasks ring3 step 777 stream 1774097104 port 50133"
+      "init alpha order 01 root 56c3956ff8d66638639df666b7be25925ec5926b2c190fbc052a55554fc6182b"
     ],
     [
-      715571,
+      2304586,
+      "host",
+      "tasks ring3 step 777 stream 3467244113 port 60381"
+    ],
+    [
+      2304591,
       "host",
       "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000309000000050000000000000000000003260000000000000001000000000002acaf00000000000162e7cc949263810106bf19a30f9047bc8529622629bc21456e75c6263f29a5ca6610"
     ],
     [
-      725839,
+      2351635,
       "linux",
-      "witness-rx 1 alpha f864dc2c8c649c7162576fbb800ff1b00c4a9b775798c0f7c6ceed34c3883ab7"
+      "witness-rx 1 alpha f0cdd03d94a1b4ecf804d3d15aeb82a91be287ffc49e082ffc518cbf2d56b496"
     ],
     [
-      736147,
+      2367779,
       "linux",
-      "witness-tx ack 1 b06d6b6b8e3545490a6c19b5781aa5f4"
+      "witness-tx ack 1 80ab07eb4f799e7057b9992802d0d569"
     ],
     [
-      797645,
+      2579448,
       "host",
-      "ack 1 alpha f864dc2c8c649c7162576fbb800ff1b00c4a9b775798c0f7c6ceed34c3883ab7"
+      "ack 1 alpha f0cdd03d94a1b4ecf804d3d15aeb82a91be287ffc49e082ffc518cbf2d56b496"
     ],
     [
-      804639,
+      2617238,
       "qmp",
-      "sample 1 pc=00200c82 cpl=0 cr0=00000011 cr3=00000000 active=match other=zero"
+      "sample 1 pc=00200eed cpl=0 cr0=00000011 cr3=00000000 active=match init=match other=zero"
     ],
     [
-      2880408,
+      4612036,
       "host",
       "jump 4194304"
     ],
     [
-      2911631,
+      4625477,
       "host",
-      "kernel beta base 4194304 sha256 ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+      "kernel beta base 4194304 sha256 e08858533595de61b45b74f03b0484f2de72a43e948274c03a0caa31856d894e"
     ],
     [
-      3005631,
+      4671853,
       "host",
       "retired 2097152 bytes 131072"
     ],
     [
-      3005661,
+      4671896,
       "host",
-      "tasks ring3 step 1554 stream 3295473169 port 50133"
+      "init beta order 10 root a92c0a23d4b111ec12b1f7d983f7e0b4c2345c8cfbe2a089b8007d3629a7c8a2"
     ],
     [
-      3005666,
+      4671902,
+      "host",
+      "tasks ring3 step 1554 stream 3758409610 port 60381"
+    ],
+    [
+      4671906,
       "host",
       "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000612000000020000000000000000000002640000000000000001000000000004c65a000000000001c58843ad15a5212a1800c6910c40a52faf248283631bc668ead6ba6d55797da65c82"
     ],
     [
-      3026193,
+      4720077,
       "linux",
-      "witness-rx 2 beta 05d6c877e7b207aa381b8c22ca098d1ce6adcf4fb8a00619258207bdf802edc4"
+      "witness-rx 2 beta 10dbdc7af2e52c0f75519f60660dde9bd58f345b9825c0c9e6d38066f01efc67"
     ],
     [
-      3026251,
+      4731008,
       "linux",
-      "witness-tx ack 2 d8ab5429d5c400996d2eda2ce9c04162"
+      "witness-tx ack 2 0702f520f85d7a8cb7504ecb95b32392"
     ],
     [
-      3150855,
+      4851056,
       "host",
-      "ack 2 beta 05d6c877e7b207aa381b8c22ca098d1ce6adcf4fb8a00619258207bdf802edc4"
+      "ack 2 beta 10dbdc7af2e52c0f75519f60660dde9bd58f345b9825c0c9e6d38066f01efc67"
     ],
     [
-      3164493,
+      4873775,
       "qmp",
-      "sample 2 pc=00400bcc cpl=0 cr0=80010011 cr3=00407000 active=match other=zero"
+      "sample 2 pc=00400e6a cpl=0 cr0=80010011 cr3=00409000 active=match init=match other=zero"
     ],
     [
-      5196344,
+      6915561,
       "host",
       "jump 2097152"
     ],
     [
-      5206635,
+      6936768,
       "host",
-      "kernel alpha base 2097152 sha256 e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c"
+      "kernel alpha base 2097152 sha256 68d5c8527e56abf11913b012c2f8445b4a9548242ff1ab4728926d49e2191a5f"
     ],
     [
-      5237510,
+      6983594,
       "host",
       "retired 4194304 bytes 131072"
     ],
     [
-      5237538,
+      6983637,
       "host",
-      "tasks ring3 step 2331 stream 29540381 port 50133"
+      "init alpha order 01 root 56c3956ff8d66638639df666b7be25925ec5926b2c190fbc052a55554fc6182b"
     ],
     [
-      5237544,
+      6983645,
+      "host",
+      "tasks ring3 step 2331 stream 2160935429 port 60381"
+    ],
+    [
+      6983652,
       "host",
       "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff000000000000091b000000030000000000000000000001a200000000000000010000000000064ea3000000000002ea97b3f988a17b901623060de2bebf42eab2b53e5e78cd2da513f09f9ea43b9c93b5"
     ],
     [
-      5258303,
+      7029901,
       "linux",
-      "witness-rx 3 alpha ed642d055004f26ab3ec632d1dd235b91f3599a933369b0d226960e1837c52ad"
+      "witness-rx 3 alpha a32a0dba94701b580d0cb7c537205fd3e2d867e00f7f439c3c62a65816fc94cf"
     ],
     [
-      5258330,
+      7077628,
       "linux",
-      "witness-tx ack 3 973e2f37b5ec223807415bdb4b71891d"
+      "witness-tx ack 3 f427616b3849d77d2e91575b3de270c0"
     ],
     [
-      5299409,
+      7789914,
       "host",
-      "ack 3 alpha ed642d055004f26ab3ec632d1dd235b91f3599a933369b0d226960e1837c52ad"
+      "ack 3 alpha a32a0dba94701b580d0cb7c537205fd3e2d867e00f7f439c3c62a65816fc94cf"
     ],
     [
-      5305683,
+      7827625,
       "qmp",
-      "sample 3 pc=00200c82 cpl=0 cr0=00010011 cr3=00000000 active=match other=zero"
+      "sample 3 pc=00200eed cpl=0 cr0=00010011 cr3=00000000 active=match init=match other=zero"
     ],
     [
-      7364204,
+      9833302,
       "host",
       "jump 4194304"
     ],
     [
-      7374572,
+      9843635,
       "host",
-      "kernel beta base 4194304 sha256 ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+      "kernel beta base 4194304 sha256 e08858533595de61b45b74f03b0484f2de72a43e948274c03a0caa31856d894e"
     ],
     [
-      7405634,
+      9888607,
       "host",
       "retired 2097152 bytes 131072"
     ],
     [
-      7405666,
+      9888642,
       "host",
-      "tasks ring3 step 3108 stream 951906858 port 50133"
+      "init beta order 10 root a92c0a23d4b111ec12b1f7d983f7e0b4c2345c8cfbe2a089b8007d3629a7c8a2"
     ],
     [
-      7405673,
+      9888661,
+      "host",
+      "tasks ring3 step 3108 stream 3127841823 port 60381"
+    ],
+    [
+      9921995,
       "host",
       "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000c24000000040000000000000000000000e0000000000000000100000000000741840000000000044ef4cdd5c76b44eb68f6555754edf6b1ef20655716e8c0c36bd16e886bf8279e4ac7"
     ],
     [
-      7426294,
+      9938583,
       "linux",
-      "witness-rx 4 beta 93748986a6d44acbbc21f565daea82eabe01680016c754f3f37a836a4c61ce2a"
+      "witness-rx 4 beta 99e751b8982da3898b8bfe63f783e42614a5f16226b920ad13c700b84e40f706"
     ],
     [
-      7426318,
+      9960871,
       "linux",
-      "witness-tx ack 4 48b2ef53c2311c51a48452f3a56b0ab5"
+      "witness-tx ack 4 4a040077af1e43d1ac096b8131e14a10"
     ],
     [
-      7508821,
+      10154039,
       "host",
-      "ack 4 beta 93748986a6d44acbbc21f565daea82eabe01680016c754f3f37a836a4c61ce2a"
+      "ack 4 beta 99e751b8982da3898b8bfe63f783e42614a5f16226b920ad13c700b84e40f706"
     ],
     [
-      7524279,
+      10189274,
       "qmp",
-      "sample 4 pc=00400bcc cpl=0 cr0=80010011 cr3=00407000 active=match other=zero"
+      "sample 4 pc=00400e6a cpl=0 cr0=80010011 cr3=00409000 active=match init=match other=zero"
     ],
     [
-      9555935,
+      12309751,
       "host",
       "jump 2097152"
     ],
     [
-      9566354,
+      12331887,
       "host",
-      "kernel alpha base 2097152 sha256 e9bb6c09142aae94200d757a9316a4d5fe918baa8edd788594d5f8f9dd28789c"
+      "kernel alpha base 2097152 sha256 68d5c8527e56abf11913b012c2f8445b4a9548242ff1ab4728926d49e2191a5f"
     ],
     [
-      9577995,
+      12364307,
       "host",
       "retired 4194304 bytes 131072"
     ],
     [
-      9578017,
+      12364371,
       "host",
-      "tasks ring3 step 3885 stream 880570735 port 50133"
+      "init alpha order 01 root 56c3956ff8d66638639df666b7be25925ec5926b2c190fbc052a55554fc6182b"
     ],
     [
-      9578023,
+      12364377,
+      "host",
+      "tasks ring3 step 3885 stream 2244785837 port 60381"
+    ],
+    [
+      12364382,
       "host",
       "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000f2d0000000500000000000000000000001d0000000000000001000000000007a1610000000000048976462e6af0eec6b0bdf3aa4902621063d06a5cd1d2393ffb8ed74220b87756b436"
     ],
     [
-      9611005,
+      12401149,
       "linux",
-      "witness-rx 5 alpha a1a13d00f5df94f2a73d535fa1ee8cfe0137968d4ceb774d7b6764845c78024e"
+      "witness-rx 5 alpha edce42a6f3a5202a4038a431bf5cb726881992bb83cc9a17244060f31554af98"
     ],
     [
-      9611033,
+      12405168,
       "linux",
-      "witness-tx ack 5 afff6abcae3c678b95a89b1e9e2da51c"
+      "witness-tx ack 5 12cc95e868c630204136e7e38ed903cf"
     ],
     [
-      9633270,
+      12429368,
       "host",
-      "ack 5 alpha a1a13d00f5df94f2a73d535fa1ee8cfe0137968d4ceb774d7b6764845c78024e"
+      "ack 5 alpha edce42a6f3a5202a4038a431bf5cb726881992bb83cc9a17244060f31554af98"
     ],
     [
-      9643174,
+      12449613,
       "qmp",
-      "sample 5 pc=00200c82 cpl=0 cr0=00010011 cr3=00000000 active=match other=zero"
+      "sample 5 pc=00200eed cpl=0 cr0=00010011 cr3=00000000 active=match init=match other=zero"
     ],
     [
-      11730814,
+      14461378,
       "host",
       "jump 4194304"
     ],
     [
-      11730960,
+      14474513,
       "host",
-      "kernel beta base 4194304 sha256 ba4d536cd3e07a24b553d234251313f30cb0cf85592ead564e7b010986e1ba93"
+      "kernel beta base 4194304 sha256 e08858533595de61b45b74f03b0484f2de72a43e948274c03a0caa31856d894e"
     ],
     [
-      11751423,
+      14521516,
       "host",
       "retired 2097152 bytes 131072"
     ],
     [
-      11751451,
+      14521551,
       "host",
-      "tasks ring3 step 4003 stream 4124193615 port 50133"
+      "init beta order 10 root a92c0a23d4b111ec12b1f7d983f7e0b4c2345c8cfbe2a089b8007d3629a7c8a2"
     ],
     [
-      11751456,
+      14521556,
+      "host",
+      "tasks ring3 step 4003 stream 821292187 port 60381"
+    ],
+    [
+      14521560,
       "host",
       "ccm 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b300112233445566778899aabbccddeeff0000000000000fa3000000060000000100000000000000000000000000000001000000000007a31400000000000328f07bfa3a9297e215fe6c66dfe9efb11567f557c146ef2af936c490dc89f783202a"
     ],
     [
-      11772579,
+      14602776,
       "linux",
-      "witness-rx 6 beta bda54b3b6ea52cf5f57a7405f901f2cee2dac0ae061fd7fb2f13c7364c654f3d"
+      "witness-rx 6 beta 2be4cb7adcf810fe5a7da3b67eb09e441f4c3a5f60762411fda27a69d84e71e8"
     ],
     [
-      11772606,
+      14659791,
       "linux",
-      "witness-tx ack 6 fdf566a8d7b7a6c519689b7a3c5c7206"
+      "witness-tx ack 6 c620e014b6c8f55b6126a63535ccde9a"
     ],
     [
-      11782883,
+      14692429,
       "host",
-      "ack 6 beta bda54b3b6ea52cf5f57a7405f901f2cee2dac0ae061fd7fb2f13c7364c654f3d"
+      "ack 6 beta 2be4cb7adcf810fe5a7da3b67eb09e441f4c3a5f60762411fda27a69d84e71e8"
     ],
     [
-      11790646,
+      14713972,
       "qmp",
-      "sample 6 pc=00400152 cpl=0 cr0=80010011 cr3=00407000 active=match other=zero"
+      "sample 6 pc=00400152 cpl=0 cr0=80010011 cr3=00409000 active=match init=match other=zero"
     ],
     [
-      11790667,
+      14714012,
       "host",
       "host-complete"
     ],
     [
-      12204319,
+      15265520,
       "linux",
       "witness-wire syn=1 synack=1 rst=0 fin=0"
     ],
     [
-      12204351,
+      15413554,
       "linux",
       "witness-pass 6"
     ],
     [
-      12204743,
+      15425741,
       "qmp",
       "status running resets=0 stops=0"
     ]

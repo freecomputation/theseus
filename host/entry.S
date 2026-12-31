@@ -70,3 +70,13 @@ yield_gate:
 ksp: .long 0
 frame: .long 0
 .section .note.GNU-stack,"",@progbits
+
+.section .rodata.root,"a"
+.align 4
+.global rootfs
+rootfs:
+#if BASE == 0x200000
+    .incbin "alpha.root"
+#else
+    .incbin "beta.root"
+#endif

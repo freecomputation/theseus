@@ -55,7 +55,14 @@ replay:
 .PHONY: host-swap host-replay
 host-replay:
 	python3 -m host.verify host/results.json
+	python3 -m host.verify host/results-117.json
 
 host-swap:
 	python3 host/wire_test.py
 	python3 -u -m host.run --fault
+
+.PHONY: check-continuity
+check-continuity: replay host-replay
+	python3 -m unittest relay.evidence_test
+	python3 -m userspace.run --check userspace/run-a.log userspace/run-b.log
+	python3 host/wire_test.py

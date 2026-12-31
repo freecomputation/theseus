@@ -11,6 +11,7 @@
 #endif
 #define TARGET (0x600000-BASE)
 #define IMAGE 65536
+#define INIT (BASE+IMAGE)
 #define TASK(i) (0x800000u+(i)*0x10000u)
 #define DATA(i) ((u8 *)(TASK(i)+4096))
 #define EXPECT(i) ((u8 *)(0x150000u+32*(i)))
@@ -82,6 +83,8 @@ static void paging(void) {
     for(unsigned i=0;i<2;i++)
         for(unsigned j=0;j<5;j++)
             pages[3][i*16+j]=(TASK(i)+(j<<12))|(j?7:5);
+    for(unsigned j=0;j<5;j++)
+        pages[3][32+j]=(INIT+(j<<12))|(j?7:5);
     u32 cr0;
     __asm__ volatile("mov %0,%%cr3"::"r"(directory):"memory");
     __asm__ volatile("mov %%cr0,%0":"=r"(cr0));
@@ -89,6 +92,54 @@ static void paging(void) {
 }
 #endif
 #define LINEAR(i) (TASK(i)+(ROLE?0x800000u:0))
+
+/* Each installed image supplies its own read-only root and user-mode
+   init. Init chooses which runnable task to dispatch. Its pages belong
+   to the runtime slot and are destroyed with the old kernel. */
+struct file { char name[24]; u32 offset, size; };
+extern const struct { char magic[8]; struct file files[2]; u8 rest[4024]; } rootfs;
+_Static_assert(sizeof(rootfs)==4096,"root page");
+static const u8 *lookup(const char *name, unsigned length, unsigned *size) {
+    for(unsigned i=0;i<2;i++) {
+        const struct file *f=&rootfs.files[i];
+        if(!same(f->name,name,length)) continue;
+        if(f->offset<72 || f->offset>=sizeof(rootfs) || !f->size ||
+           f->size>sizeof(rootfs)-f->offset) stop("fail file bounds");
+        *size=f->size;
+        return (const u8 *)&rootfs+f->offset;
+    }
+    stop("fail missing file");
+}
+static void run_init(u8 *root_digest) {
+    unsigned n;
+    static const char release[]="ID=" NAME "\n";
+    if(!same(rootfs.magic,"TROOT001",8)) stop("fail root");
+    const u8 *id=lookup("etc/os-release",sizeof("etc/os-release"),&n);
+    if(n!=sizeof(release)-1 || !same(id,release,n)) stop("fail release");
+    const u8 *code=lookup("sbin/init",sizeof("sbin/init"),&n);
+    clear((void *)INIT,20480);
+    copy((void *)INIT,code,n);
+    struct cpu init={.cs=27,.ss=35,.flags=2,.sp=16384};
+    unsigned done=0;
+    char order[3]={0},text[65];
+    for(unsigned i=0;i<3;i++) {
+        init.eax=done;
+        dispatch(&init,ROLE?LINEAR(2):INIT);
+        unsigned request=init.eax;
+        if(i==2) {
+            if(request || done!=3) stop("fail init completion");
+            break;
+        }
+        if((request!=1 && request!=2) || (done&request)) stop("fail init dispatch");
+        unsigned task=request-1;
+        order[i]='0'+task;
+        dispatch(&h->user[task],LINEAR(task));
+        done|=request;
+    }
+    digest(&rootfs,sizeof(rootfs),root_digest);
+    hex(text,root_digest,32);
+    print("init " NAME " order "); print(order); print(" root "); print(text); print("\n");
+}
 
 void kernel(void) {
     char line[273];
@@ -118,9 +169,8 @@ void kernel(void) {
         print("retired "); number(TARGET); print(" bytes 131072\n");
     }
     copy(DATA(1),h->conn.challenge,32);
-    // Alpha dispatches the machine first. Beta prioritizes the input task.
-    dispatch(&h->user[ROLE],LINEAR(ROLE));
-    dispatch(&h->user[1-ROLE],LINEAR(1-ROLE));
+    u8 root_digest[32];
+    run_init(root_digest);
     g++;
     if (h->user[1].edi!=g || h->user[1].sp!=16380 ||
         h->user[0].edi!=(g==6 ? 4003u : 777*g)) stop("fail task progress");
@@ -129,14 +179,15 @@ void kernel(void) {
     print(" stream "); number(accumulator); print(" port "); number(h->conn.port); print("\n");
 
     /* Bind native execution and the live TCP input into one peer report. */
-    u8 b[248];
-    copy(b,"THOST001",8);
+    u8 b[280];
+    copy(b,"THOST002",8);
     big(b+8,g);
     copy(b+12,h->report,32);
     copy(b+44,EXPECT(ROLE),32);
     snapshot(b+76);
     copy(b+212,h->conn.challenge,32);
     big(b+244,accumulator);
+    copy(b+248,root_digest,32);
     digest(b,sizeof(b),h->report);
     hex(line,b+76,136);
     print("ccm "); print(line); print("\n");

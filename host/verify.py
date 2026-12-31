@@ -13,6 +13,9 @@ def verify(data):
     images, events = data["images"], data["events"]
     check(len(images) == 2 and len(set(images)) == 2 and
           all(re.fullmatch("[0-9a-f]{64}", h) for h in images), "image hashes")
+    roots = data["roots"]
+    check(len(roots) == 2 and len(set(roots)) == 2 and
+          all(re.fullmatch("[0-9a-f]{64}", h) for h in roots), "root hashes")
     last = -1
     streams = {"host": [], "linux": [], "qmp": []}
     for us, source, line in events:
@@ -39,6 +42,8 @@ def verify(data):
         other = (6 << 20) - base
         expected.append(f"kernel {name} base {base} sha256 {images[r]}")
         expected.append("host-ready" if g == 1 else f"retired {other} bytes 131072")
+        order = "10" if r else "01"
+        expected.append(f"init {name} order {order} root {roots[r]}")
         request = client[g*2]
         prefix = "hello" if g == 1 else f"ack {g-1}"
         m = re.fullmatch(f"witness-tx {prefix} ([0-9a-f]{{32}})", request)
@@ -49,13 +54,13 @@ def verify(data):
             acc = (acc ^ c) * 16777619 & 0xffffffff
         steps = struct.unpack_from(">Q", states[g], 56)[0]
         expected.extend([f"tasks ring3 step {steps} stream {acc} port {port}", "ccm "+states[g].hex()])
-        prev = sha256(b"THOST001" + struct.pack(">I",g) + prev + bytes.fromhex(images[r])
-                      + states[g] + payload + struct.pack(">I",acc)).digest()
+        prev = sha256(b"THOST002" + struct.pack(">I",g) + prev + bytes.fromhex(images[r])
+                      + states[g] + payload + struct.pack(">I",acc) + bytes.fromhex(roots[r])).digest()
         report = f"{g} {name} {prev.hex()}"
         check(client[2*g+1] == "witness-rx "+report, "receipt mismatch")
         expected.extend(["ack "+report, "host-complete" if g == 6 else f"jump {other}"])
         match = re.fullmatch(rf"sample {g} pc=([0-9a-f]{{8}}) cpl=0 cr0=([0-9a-f]{{8}}) "
-                             r"cr3=([0-9a-f]{8}) active=match other=zero", monitor[g-1])
+                             r"cr3=([0-9a-f]{8}) active=match init=match other=zero", monitor[g-1])
         check(match, "sample format or memory mismatch")
         pc, cr0, cr3 = (int(v,16) for v in match.groups())
         check(base <= pc < base+65536 and cr0 & 1 and cr0 >> 31 == r, "wrong CPU mode or PC")
@@ -78,6 +83,8 @@ def controls(data):
     # Alter one field at a time. A saved capture is consistency evidence,
     # never a substitute for observing the memory reads during a fresh run.
     changes = [
+        ("init alpha", "order 01", "order 10"), ("init beta", "root ", "root 0"),
+        ("sample 2", "init=match", "init=changed"),
         ("kernel beta", "beta", "alpha"), ("retired ", "131072", "0"),
         ("tasks ", "port ", "port 9"), ("tasks ", "stream ", "stream 0"),
         ("ccm ", "5443", "0043"), ("jump ", "4194304", "2097152"),

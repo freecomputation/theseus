@@ -12,20 +12,26 @@ the checkpointed reference computation.
 [theseus-csm](https://github.com/freecomputation/theseus-csm) provides
 the virtual machines, checkpoint records and swappable block driver.
 
-## direct kernel handoff without a vm reboot
+run `make check-continuity` from the repository root for the saved
+vm trials, transcript checks and mock serial tests. this requires
+python 3.10+, make, gcc and cksum. it launches no vm.
+
+## direct os handoff without a vm reboot
 
 [experiment and build](host/README.md) · [timed capture](host/results.json) ·
-[image rejection](host/rejected.log)
+[image rejection](host/rejected.log) · [render the demo](host/README.md#render-the-demonstration)
 
-two builds of a small x86 kernel exchanged control five times on one
-emulated machine. alpha uses segmentation and beta enables paging.
+two builds of a minimal x86 os exchanged control five times on one
+emulated machine. each change installed a new kernel, a two-file
+read-only root and its init. alpha uses segmentation and beta enables
+paging. each init chooses a different task order.
 two ring 3 tasks retained their execution state. a separate linux vm
 kept one tcp connection open through all six reports. theseus-ccm
 finished at step 4,003. the monitor checked the cpu, active image and
 empty alternate slot after each report. the handoffs used direct jumps
 with no firmware restart, snapshot restore or qemu reset.
 
-this replaces the kernel **inside the emulated machine**. the physical
+this replaces the os **inside the emulated machine**. the physical
 host os stays in place. the builds share a handoff format and pause the
 tasks at defined points. the experiment does not install over an
 existing general-purpose kernel.

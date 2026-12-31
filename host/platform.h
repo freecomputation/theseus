@@ -60,7 +60,8 @@ static void copy(void *dst,const void *src,u32 n) {
     const u8 *s=src;
     while(n--) *d++=*s++;
 }
-static int same(const u8 *a,const u8 *b,u32 n) {
+static int same(const void *left,const void *right,u32 n) {
+    const u8 *a=left,*b=right;
     while(n--) if (*a++!=*b++) return 0;
     return 1;
 }

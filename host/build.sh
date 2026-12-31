@@ -10,6 +10,12 @@ cc32() {
 }
 cc32 "$src/digest.c" "$src/wire.c"
 for name in alpha beta; do
+    if [ "$name" = alpha ]; then role=0; else role=1; fi
+    cc32 -DROLE="$role" "$src/init.S" -o "$name-init.o"
+    objcopy -j .text -O binary "$name-init.o" "$name-init.bin"
+done
+python3 "$src/root.py"
+for name in alpha beta; do
     if [ "$name" = alpha ]; then base=0x200000; else base=0x400000; fi
     cc32 -DBASE="$base" -DHOLD="${HOLD:-40}" "$src/kernel.c" "$src/entry.S"
     ld -m elf_i386 -z noexecstack --defsym=origin="$base" -T "$src/kernel.ld" \

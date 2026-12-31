@@ -1,6 +1,7 @@
 """Observe a direct i386 kernel handoff in disposable QEMU machines."""
 import argparse
 from contextlib import ExitStack
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -59,9 +60,14 @@ class Observer:
                 check(data==bytes(SLOT),"retired slot is not empty")
             else:
                 # Compare the read-only text/rodata portion loaded from the image.
-                image = (root/("alpha.bin" if g%2 else "beta.bin")).read_bytes()
+                name = "alpha" if g%2 else "beta"
+                image = (root/(name+".bin")).read_bytes()
+                init = (root/(name+"-init.bin")).read_bytes()
+                page = (root/(name+".root")).read_bytes()
+                check(data[65536:69632]==init.ljust(4096,b"\0"),"wrong init text")
+                check(len(page)==4096 and image.count(page)==1,"wrong root image")
                 check(len(data)==SLOT and data.startswith(image),"kernel bytes changed")
-        return f"sample {g} pc={pc:08x} cpl=0 cr0={cr0:08x} cr3={cr3:08x} active=match other=zero"
+        return f"sample {g} pc={pc:08x} cpl=0 cr0={cr0:08x} cr3={cr3:08x} active=match init=match other=zero"
 
 
 def observe(root, fault=False):
@@ -142,7 +148,8 @@ if __name__ == "__main__":
         root = Path(tmp).resolve()
         subprocess.run(["sh","host/build.sh",root],check=True)
         m = (root/"manifest").read_bytes()
-        capture = dict(images=[m[:32].hex(),m[32:].hex()], events=observe(root))
+        roots = [sha256((root/(name+".root")).read_bytes()).hexdigest() for name in ("alpha","beta")]
+        capture = dict(images=[m[:32].hex(),m[32:].hex()], roots=roots, events=observe(root))
         print(verify(capture))
         print(controls(capture))
         if args.fault:
