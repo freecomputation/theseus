@@ -1,9 +1,16 @@
 package main
 
-import "os"
+import (
+	"os"
+	"syscall"
+)
 
 const disk = "/dev/rld0d"
 const role = 2
 
 // The raw character device bypasses the block cache.
 func refresh(*os.File) error { return nil }
+
+func release() (string, error) {
+	return syscall.Sysctl("kern.osrelease")
+}

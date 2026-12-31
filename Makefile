@@ -25,3 +25,12 @@ stock-vm: stock
 .PHONY: retire
 retire: stock
 	python3 -u retire.py
+
+.PHONY: swap
+swap: stock
+	python3 swap_test.py
+	python3 -u swap.py
+
+.PHONY: swap-stream
+swap-stream: test
+	python3 -u swap.py --stream

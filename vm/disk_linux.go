@@ -2,10 +2,12 @@ package main
 
 import (
 	"os"
+	"strings"
 	"syscall"
 )
 
-const disk = "/dev/nvme0n1"
+var disk = "/dev/nvme0n1"
+
 const role = 1
 
 func refresh(f *os.File) error {
@@ -15,4 +17,9 @@ func refresh(f *os.File) error {
 		return errno
 	}
 	return nil
+}
+
+func release() (string, error) {
+	data, err := os.ReadFile("/proc/sys/kernel/osrelease")
+	return strings.TrimSpace(string(data)), err
 }

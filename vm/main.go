@@ -265,7 +265,11 @@ func main() {
 			if err != nil {
 				panic(err)
 			}
-			fmt.Printf("csm-proof %s %x\n", runtime.GOOS, sha256.Sum256(append([]byte(fields[1]), b...)))
+			version, err := release()
+			if err != nil {
+				panic(err)
+			}
+			fmt.Printf("csm-proof %s %s %x\n", runtime.GOOS, version, sha256.Sum256(append([]byte(fields[1]), b...)))
 			continue
 		}
 		if _, ok := fixtures[fields[0]]; ok {
