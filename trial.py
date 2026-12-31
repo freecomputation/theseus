@@ -1,6 +1,8 @@
 """Paired-guest test. Run from the repository root."""
 from hashlib import sha256
 from pathlib import Path
+import argparse
+import stock_cases as stock
 import os
 import struct
 import subprocess
@@ -39,7 +41,7 @@ def session(root, name):
     return path
 
 
-def trial(root,first):
+def trial(root,first,app=None):
     disk = root/"disk"
     with disk.open("wb") as f:
         f.truncate(8<<20)
@@ -47,22 +49,29 @@ def trial(root,first):
     continuous = session(root,f"continuous{first}")
     subprocess.run([root/"ccm","run",continuous,"10000"],check=True)
     meta = bytearray(PAGE)
-    meta[:8] = b"ZPIPE001"
+    meta[:8] = stock.TAGS[app] if app else b"ZPIPE001"
+    if app:
+        meta[352:384] = stock.PINS[app]
+        print("fixture",app,"sha256",stock.PINS[app].hex())
+        inputs = stock.data_for(app,CUTS)
     meta[8:40] = hash_bytes(bytes(SIZE))
     chunks = []
     for g,n in enumerate(CUTS):
-        chunk = os.urandom(n) if first==0 else (os.urandom(4093)*17)[:n]
+        chunk = inputs[g] if app else (os.urandom(n) if first==0 else (os.urandom(4093)*17)[:n])
         chunks.append(chunk)
         write(disk,slot(g)+(800<<10),chunk)
         struct.pack_into(">I",meta,128+4*g,n)
         meta[160+32*g:192+32*g] = hash_bytes(chunk)
     source = b"".join(chunks)
-    expected = reference(Path("build"),source)
+    expected = stock.expected_for(app,source) if app else reference(Path("build"),source)
     p = checkpoint(0,bytes(32),meta,(paced/"state").read_bytes(),first)
     write(disk,slot(0),p+p+meta)
     result = bytearray()
     with boot(root,1+first) as guests:
         print("start",guests[first].name,"vcpus",1+first)
+        if app:
+            guests[1].send(stock.TAGS[app].decode(),hash_bytes(expected).hex(),"csm-reference ok")
+            print("direct netbsd reference matched host",repr(expected))
         for g,n in enumerate(CUTS):
             actor = guests[(first+g)%2]
             parent = hash_bytes(p)
@@ -86,6 +95,8 @@ def trial(root,first):
             require(expected.startswith(result),"output prefix changed")
             consumed = sum(CUTS[:g+1])
             if g<5:
+                if app:
+                    stock.check_trace(app,image)
                 require(image[:8]==b"THESEUS1" and
                         struct.unpack_from("<QQQ",image,72)==(consumed,len(result),g+1),"bad frame")
             meta[8:40] = hash_bytes(image)
@@ -95,9 +106,12 @@ def trial(root,first):
             require(raw==p+p+meta,"checkpoint mismatch")
             print("commit",g+1,actor.name,"consumed",consumed,"emitted",len(result),
                   "state",len(image),"driver v1 -> v2")
-    require(result==expected and zlib.decompress(result)==source,"compression mismatch")
+    require(result==expected and (app or zlib.decompress(result)==source),"result mismatch")
     require(p[88:224]==(continuous/"state").read_bytes() and p[159]==1,"ccm mismatch")
-    print("pass: uninterrupted output matched, decompressed all",len(source),"bytes")
+    if app:
+        print("pass:",app,"migrated result",repr(bytes(result)),"matches both references")
+    else:
+        print("pass: uninterrupted output matched, decompressed all",len(source),"bytes")
     print("pass: wrong owner, wrong parent and replays rejected, ccm 136/136")
     print("stream sha256",hash_bytes(result).hex())
 
@@ -125,10 +139,13 @@ def faults(root):
 
 
 if __name__=="__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--stock",action="store_true")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         (root/"program").write_bytes(PROGRAM)
-        subprocess.run(["sh","vm/build.sh",root],check=True)
+        subprocess.run(["sh","vm/build.sh",root,"stock" if args.stock else "zpipe"],check=True)
         for first in range(2):
-            trial(root,first)
+            trial(root,first,("wc","cksum")[first] if args.stock else None)
         faults(root)

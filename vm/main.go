@@ -53,7 +53,7 @@ func checkFrame(image, meta []byte, g int) error {
 	return nil
 }
 
-func execute(g int, image, input []byte) ([]byte, []byte, error) {
+func execute(app fixture, g int, image, input []byte) ([]byte, []byte, error) {
 	src, e := os.CreateTemp("/tmp", "in")
 	if e != nil {
 		return nil, nil, e
@@ -76,9 +76,20 @@ func execute(g int, image, input []byte) ([]byte, []byte, error) {
 	if g == 5 {
 		flags += 2
 	}
-	cmd := exec.Command("/app", make([]string, flags)...)
+	path := "/app"
+	files := []*os.File{src, dst}
+	if app.name != "" {
+		executable, e := os.Open(app.path())
+		if e != nil {
+			return nil, nil, e
+		}
+		defer executable.Close()
+		files = append(files, executable)
+		path = "/runtime-" + app.name
+	}
+	cmd := exec.Command(path, make([]string, flags)...)
 	cmd.Stdin = bytes.NewReader(input)
-	cmd.ExtraFiles = []*os.File{src, dst}
+	cmd.ExtraFiles = files
 	cmd.WaitDelay = 5 * time.Second
 	output, e := cmd.Output()
 	if g < 5 {
@@ -135,8 +146,9 @@ func run(program ccm.Program, g int, digest string) error {
 	if (int(p[224])+g)%2 != role-1 {
 		return errors.New("wrong owner")
 	}
-	if string(meta[:8]) != "ZPIPE001" {
-		return bad
+	app, e := checkApp(meta)
+	if e != nil {
+		return e
 	}
 	n := be.Uint32(meta[128+4*g:])
 	if n > 65536 {
@@ -165,7 +177,7 @@ func run(program ccm.Program, g int, digest string) error {
 	if e != nil {
 		return e
 	}
-	next, output, e := execute(g, image, input)
+	next, output, e := execute(app, g, image, input)
 	if e != nil {
 		return e
 	}
@@ -242,6 +254,14 @@ func main() {
 		fields := strings.Fields(s.Text())
 		if len(fields) != 2 {
 			fmt.Println("csm-error syntax")
+			continue
+		}
+		if _, ok := fixtures[fields[0]]; ok {
+			if e := reference(fields[0], fields[1]); e != nil {
+				fmt.Println("csm-error", e)
+			} else {
+				fmt.Println("csm-reference ok")
+			}
 			continue
 		}
 		g, e := strconv.Atoi(fields[0])

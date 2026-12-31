@@ -10,3 +10,18 @@ test: build
 
 vm: test
 	python3 -u trial.py
+
+.PHONY: stock stock-vm
+stock:
+	sh stock/build.sh
+	python3 stock_test.py
+	go test -buildvcs=false -count=1 ./...
+	go vet -buildvcs=false ./...
+	GOOS=netbsd GOARCH=amd64 go vet -buildvcs=false ./...
+
+stock-vm: stock
+	python3 -u trial.py --stock
+
+.PHONY: retire
+retire: stock
+	python3 -u retire.py
