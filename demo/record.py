@@ -23,10 +23,13 @@ WIDTH, HEIGHT = 88, 22
 PROMPT = "freecomputation / theseus $ "
 
 
-def record(path, status, test=False):
+def record(path, status, test=False, retirecpu=False):
     commands = ['"$QEMU" --version | head -1', "time python3 -u -m demo.bridge",
                 "clear", "time python3 -u -m demo.swap",
                 "clear", "cat demo/quote.txt"]
+    if retirecpu:
+        commands = [commands[0], "python3 -um retirecpu.run --native --tcp -o build/cpu.json",
+                    "clear", "cat demo/quote.txt"]
     if test:
         commands = ["tty", "stty size", "clear", "cat demo/quote.txt"]
     with path.open("x",encoding="utf-8") as output:
@@ -90,7 +93,7 @@ def record(path, status, test=False):
                 pause(.35 if cmd=="clear" else 1.1)
                 os.write(fd,b"\r")
                 prompt()
-                pause(.65 if cmd=="clear" else 1 if cmd.startswith('"') else 6 if cmd.startswith("cat ") else 5)
+                pause(.65 if cmd=="clear" else 1 if cmd.startswith('"') else 6 if cmd.startswith("cat ") else 9 if retirecpu else 5)
             os.write(fd,b"\x04")
             _,code = os.waitpid(pid,0)
             if code:
@@ -109,6 +112,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("dest",type=Path,help="new .cast file")
     p.add_argument("--test",action="store_true",help="test just the terminal, without QEMU")
+    p.add_argument("--retirecpu",action="store_true",help="record the two-vcpu linux handoff")
     args=p.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        record(args.dest,Path(folder)/"status",args.test)
+        record(args.dest,Path(folder)/"status",args.test,args.retirecpu)
