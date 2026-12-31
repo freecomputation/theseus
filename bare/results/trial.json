@@ -1,0 +1,21 @@
+{
+  "prefix": [
+    16386,
+    1,
+    "721ff98b5c56110051209df20967eada1e46ea224f0cb134c4e2f71aa22583cf"
+  ],
+  "status": "running",
+  "events": [],
+  "sample": "sample 101 pc=002002a2 cpl=0 cr0=00010011 cr3=00000000 active=match init=match other=zero",
+  "iso": "9decb8822d304b8f100750643fcd198448b4db24274f8a32ea9f9824fc9afb31",
+  "elf": "87b97e9142ae5305f20d788df87050f4f20835f5f8b28af65c407bf943462180",
+  "output": "f9ddaae8900e3d73908f48a51e8da8fbc604edee29a2dc55b30e117a795d75f5",
+  "images": [
+    "2d6a817914109893aa09fe5f19ca15c9b96b63c08e850e5ebd79ce1a06c631c4",
+    "375f2a47eac74e75092a4981674253753e9194f8f4803e1dd3e05f2a84c37dc2"
+  ],
+  "roots": [
+    "56c3956ff8d66638639df666b7be25925ec5926b2c190fbc052a55554fc6182b",
+    "a92c0a23d4b111ec12b1f7d983f7e0b4c2345c8cfbe2a089b8007d3629a7c8a2"
+  ]
+}
