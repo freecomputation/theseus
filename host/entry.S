@@ -64,7 +64,11 @@ preempt_gate:
     pushal
     mov $16,%ax
     mov %ax,%ds
+#ifdef STANDALONE
+    movl $1,irq
+#else
     movl $32,irq
+#endif
     jmp save_task
 #endif
 yield_gate:

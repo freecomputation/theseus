@@ -55,6 +55,12 @@ class FlightTests(unittest.TestCase):
             next(e for e in bad["packets"] if e[2]=="drop")[2]="pass"
             reject("drop removed",o=bad)
             bad = deepcopy(obs)
+            if obs["gated"]:
+                next(e for e in bad["packets"] if e[2]=="hold")[2]="pass"
+            else:
+                bad["packets"][3][2]="hold"
+            reject("return path gate",o=bad)
+            bad = deepcopy(obs)
             bad["packets"][3][3] = bad["packets"][3][3][:-2] + "ff"
             reject("wire corruption",o=bad)
             bad = deepcopy(obs)

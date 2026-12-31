@@ -114,6 +114,11 @@ def wire(obs,port,requests,reports):
         check(start<=ceiling and finish<=len(streams[direction]),"sequence gap")
         check(acked[other]<=confirms<=delivered[other],"acknowledged unseen bytes")
         check(action in ("pass","drop","hold"),"link action")
+        # The serial relay releases the return path only after its
+        # synchronous inspection of the successor. A frame observed
+        # before the sample must have been held or intentionally lost.
+        if action=="pass" and direction=="c" and obs["gated"] and 0<latest<ROUNDS:
+            check(us>=obs["samples"][latest][-1],"premature release")
         if action=="hold":
             check(direction=="c" and obs["gated"] and 0<latest<ROUNDS
                   and us<=obs["samples"][latest][0], "unexpected hold")

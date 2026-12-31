@@ -11,6 +11,7 @@ if [ "${NATIVE:-0}" = 1 ]; then
     test "${EXPERIMENT:-0}" = 1
     sh native/build.sh "$d"
     opts="$opts -DNATIVE"
+    if [ "${PAYLOAD:-0}" = 1 ]; then opts="$opts -DPAYLOAD"; fi
 fi
 wire="$src/wire.c"
 peer=witness/build.sh

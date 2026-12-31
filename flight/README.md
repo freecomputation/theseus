@@ -66,7 +66,7 @@ python3 -m unittest flight.verify_test
 the [verifier](verify.py) checks the handshake and four-tuple,
 checksums, tcp byte sequences, acknowledgments, repeats, link faults,
 queued data lengths, monitor samples, ccm instructions, rolling stream
-and chained reports. the tests reject 21 altered copies per trial.
+and chained reports. the tests reject 22 altered copies per trial.
 
 for live tests use the [host prerequisites](../host/README.md#reproduce)
 and choose fresh paths. each invocation builds and launches a new pair
