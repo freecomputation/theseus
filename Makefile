@@ -78,6 +78,7 @@ check-capstone:
 	python3 -m capstone.verify --payload capstone/payload
 	python3 -m bare.run --check bare/results
 	python3 -m bare.matrix --check bare/results/matrix.json
+	python3 -m demo.verify
 
 check-all: check-continuity check-capstone
 

@@ -32,7 +32,7 @@ def source(nonce):
     return b"".join(sha256(nonce+struct.pack(">I", i)).digest() for i in range(2048))
 
 
-def prepare(d, n, native=False, tcp=False):
+def prepare(d, n, native=False, tcp=False, *, build_log=None):
     binary = Path(os.environ["NETBSD_KERNEL"]).read_bytes()
     check(sha256(binary).hexdigest() == NETBSD, "use the pinned NetBSD 11.1 GENERIC kernel")
     image = bytearray(24 << 20)
@@ -52,10 +52,10 @@ def prepare(d, n, native=False, tcp=False):
         (d/"netbsd").mkdir()
         (d/"linux"/"chunk").write_bytes(data[:32768])
         (d/"netbsd"/"chunk").write_bytes(data[32768:])
-    subprocess.run(["sh", "bridge/build.sh", d], check=True)
+    subprocess.run(["sh", "bridge/build.sh", d], check=True, stdout=build_log, stderr=build_log)
 
 
-def boot(d, n, fault):
+def boot(d, n, fault, *, progress=None):
     if fault:
         (d/"linux"/"corrupt").touch()
         subprocess.run(["sh", "-ec", 'find . -print | "$BUSYBOX" cpio -o -H newc > ../initrd'],
@@ -84,6 +84,8 @@ def boot(d, n, fault):
             cmd += ["-chardev", f"socket,id=line,fd={peer.fd}", "-serial", "chardev:line"]
         vm = subprocess.Popen(cmd, pass_fds=fds, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
         try:
+            if progress:
+                progress(f"server qemu pid {vm.pid}", peer)
             limit = time.monotonic()+300
             seen = 0
             while True:
@@ -93,7 +95,10 @@ def boot(d, n, fault):
                     if peer and line.startswith("bridge-cksum linux "):
                         peer.begin()
                     if line.startswith("bridge-") or "NetBSD 11.1 (GENERIC)" in line:
-                        print(line[:84], flush=True)
+                        if progress:
+                            progress(line, peer)
+                        else:
+                            print(line[:84], flush=True)
                 seen = len(lines)
                 check(vm.poll() is None and time.monotonic() < limit, output[-1600:])
                 check(not any(x in output for x in ["panic:", "--db_more--", "db{0}"]),

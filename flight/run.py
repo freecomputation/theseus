@@ -110,7 +110,7 @@ def sample(qmp, root, g, name):
     return [g,name,pc,fields["CPL"],fields["CR0"],fields["CR3"],*identity]
 
 
-def observe(root, gated=True, losses=True, inspect=None):
+def observe(root, gated=True, losses=True, inspect=None, *, progress=None):
     with ExitStack() as stack:
         def pair():
             a,b = socket.socketpair()
@@ -160,7 +160,9 @@ def observe(root, gated=True, losses=True, inspect=None):
                         peer.stdin.close()
                     else:
                         link.release()
-                    if n%10 == 1:
+                    if progress and (gated or n==1):
+                        progress(samples[-1], lines)
+                    elif not progress and n%10 == 1:
                         print(f"{now()/1e6:8.3f} generation {n} {current}",flush=True)
             cursor = len(lines)
             if "host-complete\n" in log and "witness-pass 101\n" in peerlog:

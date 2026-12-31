@@ -64,14 +64,17 @@ class Inspector:
             self.frames.append([n-1,owner,state.hex()])
 
 
-def trial(root, path, payload=False):
+def build(root, payload=False, *, quiet=False):
     env = dict(os.environ, FLIGHT="1", EXPERIMENT="1", NATIVE="1", INJECT="1", HOLD="0",
                STANDALONE="0", PAYLOAD=str(int(payload)))
-    subprocess.run(["sh","host/build.sh",root], env=env, check=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        expected = linux(root,Path(tmp))
+    subprocess.run(["sh","host/build.sh",root], env=env, check=True, capture_output=quiet)
+
+
+def record(root, path, expected, payload=False, *, progress=None):
     inspector = Inspector(expected, payload)
-    observation = observe(root,inspect=inspector)
+    def report(sample, lines):
+        progress(sample, lines, inspector.frames)
+    observation = observe(root, inspect=inspector, progress=report if progress else None)
     check(len(inspector.frames)==100 and inspector.output,"incomplete observation")
     save(root,observation,path)
     record = dict(elf=sha256((root/"zpipe.elf").read_bytes()).hexdigest(),
@@ -80,6 +83,13 @@ def trial(root, path, payload=False):
     if payload:
         record["prefixes"] = inspector.prefixes
     (path/"native.json").write_text(json.dumps(record,separators=(",",":"))+"\n")
+
+
+def trial(root, path, payload=False):
+    build(root, payload)
+    with tempfile.TemporaryDirectory() as tmp:
+        expected = linux(root,Path(tmp))
+    record(root, path, expected, payload)
 
 
 if __name__=="__main__":
