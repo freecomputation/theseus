@@ -5,6 +5,7 @@ use core::arch::{asm, global_asm};
 use core::ptr::{read_volatile as read, write_volatile as write};
 #[path = "../equivalence/model.rs"]
 mod model;
+mod residual;
 mod rotor;
 const B: bool = cfg!(beta);
 const BASE: u32 = if B { 0x400000 } else { 0x200000 };
@@ -331,7 +332,7 @@ fn receive() -> Option<([u32; 9], usize)> {
     Some((s, rotor::decode(code as usize)?))
 }
 
-fn handoff() -> ! {
+fn handoff(request: u32, cmd: u32) -> ! {
     let mut s = snapshot(LIVE);
     let code = rotor::encode(load(LIVE + 36) as usize).unwrap() as u32;
     // Separate negative-control builds perturb the sender before sealing.
@@ -351,6 +352,10 @@ fn handoff() -> ! {
     // installs backward. Both publish the accept tag last.
     let offset = if cfg!(compact) { 8 } else { 40 };
     let stage = || {
+        if cfg!(residual) {
+            residual::stage(dest, request, cmd);
+            return;
+        }
         if cfg!(compact) {
             for (j, v) in restore(s[0], load(LIVE + 32)).iter().enumerate() {
                 assert_eq!(*v, load(LIVE + 4 * j as u32))
@@ -378,7 +383,11 @@ fn handoff() -> ! {
     for j in (0..CODE).step_by(4) {
         assert_eq!(load(OTHER + j), load(TARGET_IMAGE + j))
     }
-    store(dest + offset + 4, MAGIC);
+    if cfg!(residual) {
+        store(dest + 8, residual::TAG);
+    } else {
+        store(dest + offset + 4, MAGIC);
+    }
     unsafe { asm!("jmp {}",in(reg) OTHER+4096,in("eax")BASE,options(noreturn)) }
 }
 
@@ -393,7 +402,13 @@ pub extern "C" fn start(origin: u32) -> ! {
     if origin == BOOT {
         persist(&model::START, rotor::decode(rotor::START_CODE).unwrap());
     } else {
-        if let Some((s, raw)) = receive() {
+        let result = if cfg!(residual) {
+            wipe(OTHER, SLOT);
+            residual::recover()
+        } else {
+            receive()
+        };
+        if let Some((s, raw)) = result {
             persist(&s, raw);
         } else {
             say("reject");
@@ -403,11 +418,16 @@ pub extern "C" fn start(origin: u32) -> ! {
         }
     }
     wipe(MAIL, 4096);
-    wipe(OTHER, SLOT);
+    if origin == BOOT || !cfg!(residual) {
+        wipe(OTHER, SLOT);
+    }
     loop {
         let mut s = snapshot(LIVE);
         let raw = load(LIVE + 36) as usize;
         let code = rotor::encode(raw).unwrap();
+        if cfg!(residual) {
+            residual::save(&s, code as u32);
+        }
         say("ready");
         field(B as u32);
         field(s[0]);
@@ -444,7 +464,10 @@ pub extern "C" fn start(origin: u32) -> ! {
             exit(16)
         }
         if !cfg!(steady) {
-            handoff()
+            if cfg!(spoiled) {
+                transfer(&s, request ^ 1, first as u32, 1, true);
+            }
+            handoff(request, cmd)
         }
     }
 }

@@ -10,16 +10,18 @@ qemu=${QEMU:-qemu-system-x86_64}
 "$qemu" --version
 rustc --version
 go version
-for name in a b ab ba shortab shortba fault wrongword wrongcursor; do
+for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba flip spoiled; do
     set --
     case $name in
-        b|ba|shortba) base=0x400000; limit=0x410000; set -- --cfg beta ;;
+        b|ba|shortba|diskba) base=0x400000; limit=0x410000; set -- --cfg beta ;;
         *) base=0x200000; limit=0x210000 ;;
     esac
     case $name in
         a|b) set -- "$@" --cfg steady ;;
         wrong*) set -- "$@" --cfg compact --cfg "$name" ;;
         short*) set -- "$@" --cfg compact ;;
+        disk*) set -- "$@" --cfg residual ;;
+        flip|spoiled) set -- "$@" --cfg residual --cfg "$name" ;;
         fault) set -- "$@" --cfg fault ;;
     esac
     sed "s/ORIGIN_ADDR/$base/g" exchange/core.ld > "$tmp/core.ld"
