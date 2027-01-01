@@ -2,6 +2,13 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 21 · repeated processor ownership](repeat/) · [first traces](repeat/results/) · [replication](repeat/replicate/)
+
+eight two-processor qemu boots completed 800 slices of the ccm sum
+program. two delayed trials rejected 198 obsolete attempts while a
+new generation was open. run `make check-repeat` with rust and go
+to verify both series.
+
 [experiment 20 · startup failure and late arrival](fence/)
 
 [experiment 19 · recovery on the restarted processor](quorum/) · [engineering paper](quorum/Theseus.pdf)

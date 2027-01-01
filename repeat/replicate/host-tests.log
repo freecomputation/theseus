@@ -1,0 +1,14 @@
+running 4 tests
+
+thread 'tests::no_takeover_after_claim' (2180) panicked at repeat/owner.rs:128:70:
+interrupted winner
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::never_reopen_at_wrap ... ok
+test tests::no_takeover_after_claim ... ok
+test tests::one_winner_under_contention ... 100 races, AP wins 90, BSP wins 10, 100 commits
+ok
+test tests::stale_claim_controls ... generation 1: stale wins in 6 orders, untagged/1-bit/full [2, 0, 0]
+generation 2: stale wins in 6 orders, untagged/1-bit/full [2, 2, 0]
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,36 @@
+name: Theseus repeated ownership
+on:
+  push:
+    branches: [main]
+    paths: ['repeat/**', '.github/workflows/theseus-repeat.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Test the gate and verify archived trials
+        run: |
+          rustc --version
+          go version
+          make check-repeat
+          go vet repeat/verify.go
+          test -z "$(gofmt -l repeat/verify.go)"
+          rustfmt --edition 2021 --check repeat/guest.rs repeat/owner.rs
+          sha256sum -c repeat/SHA256SUMS
+      - name: Install the i686 Rust libraries and QEMU
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+      - name: Run four two-processor trials
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          make repeat-vm RUN="$RUNNER_TEMP/theseus-repeat"
+          sha256sum "$RUNNER_TEMP"/theseus-repeat/repeat/*.log
