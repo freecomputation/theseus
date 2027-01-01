@@ -8,6 +8,8 @@ cpu 1 finished the computation and resumed a suspended amd64 checksum
 program. the server vm stayed up throughout. **the guest made all three
 decisions that previously required [permission from the host](../rejoin/).**
 
+the [next experiment](../reclaim/) also reuses the former linux ram.
+
 ## two runs in the recording
 
 - **0:00 · monitor disabled.** the server runs alone with qmp disabled,

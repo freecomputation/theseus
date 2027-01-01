@@ -68,7 +68,7 @@ check-continuity: replay host-replay
 	python3 host/wire_test.py
 
 .PHONY: check-capstone check-all capstone bare
-check-capstone: check-retirecpu check-rejoin check-autonomous
+check-capstone: check-retirecpu check-rejoin check-autonomous check-reclaim
 	python3 -m native.reference --check
 	python3 -m flight.verify flight/results flight/ungated
 	python3 -m unittest flight.verify_test
@@ -112,3 +112,11 @@ check-autonomous:
 
 autonomous:
 	python3 -um autonomous.run -o "$(RUN)/autonomous.json"
+
+.PHONY: check-reclaim reclaim
+check-reclaim:
+	python3 -m unittest reclaim.test_memory
+	python3 -m reclaim.archive
+
+reclaim:
+	python3 -um reclaim.run -o "$(RUN)/reclaim.json"

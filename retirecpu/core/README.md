@@ -62,3 +62,9 @@ locally built application profile. never load external checkpoints.
 | `0x120f0000` | ready flag for the bootstrap |
 | `0x12100000` | working frame at user virtual address `0x608000` |
 | `0x121f0000` | second half of the input |
+
+the [memory reclamation variant](../../reclaim/) keeps the private
+ccm task on cpu 0 until step 1,554. after restart, cpu 1 places the
+task at `0x01000000` and the native working arena at `0x00400000`.
+these addresses replace the task and working-frame rows above for
+that processor only.

@@ -1,22 +1,31 @@
 # theseus
 
-[watch the handoff · 1 min 51 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-autonomous-720p.mp4) · [raw terminal](autonomous/theseus-autonomous.cast) · [measurements and reproduction](autonomous/)
+[watch memory reuse · 1 min 20 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-ram-reuse-720p.mp4) · [raw terminal](reclaim/theseus-ram-reuse.cast) · [measurements and reproduction](reclaim/)
 
-**the processor that ran linux finished the computation under theseus.**
-the server vm now coordinates the transfer itself. linux halted on
-cpu 1 at step 777. theseus on cpu 0 continued to step 1,554, detected
-a deliberately damaged checkpoint copy and retried from live state.
-it then restarted cpu 1 under theseus. cpu 1 finished at step 4,003,
-answered the same tcp client and resumed an interrupted amd64 checksum
-program. the recorded interval between tcp reports was 1.589 seconds.
+**theseus reused the linux processor and reclaimed 255 MiB of guest
+ram. the computation continued on the same tcp connection.**
 
-the first run in the video has no monitor or peer. the second uses
-qmp to observe recovery and tcp continuity. neither requires host
-permission to advance. the receiver was already running. the vm
-stayed up without kexec or a machine reset. physical hardware and
-general-purpose host replacement remain open.
+linux halted on cpu 1 at step 777. theseus on cpu 0 continued to
+step 1,554, rejected a damaged checkpoint copy and retried from live
+state. it restarted cpu 1 under theseus. cpu 1 cleared and verified
+65,280 pages, used five for the computation and mapped 160 for the
+suspended amd64 checksum program. the recording shows the final
+result at step 4,003 and the [memory readback](reclaim/results/recorded.json).
+the interval between tcp reports was 4.230 seconds.
+
+the two-processor server vm stayed up without kexec or a machine
+reset. theseus was running before linux halted. the guest made the
+handoff decisions. a separate observer checked cpu registers and
+memory. physical hardware and general-purpose host replacement
+remain open.
 
 ## additional terminal demonstrations
+
+[watch the handoff · 1 min 51 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-autonomous-720p.mp4) · [raw terminal](autonomous/theseus-autonomous.cast) · [measurements and reproduction](autonomous/)
+
+the first demonstration of guest-controlled processor reuse includes
+a monitor-free run without a peer and an observed tcp run. it leaves
+the former linux memory in place.
 
 [watch cpu reuse · 63 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-cpu-reuse-720p.mp4) · [raw terminal](rejoin/results/theseus-cpu-reuse.cast) · [measurements and reproduction](rejoin/)
 
@@ -47,7 +56,7 @@ the checkpointed reference computation.
 [theseus-csm](https://github.com/freecomputation/theseus-csm) provides
 the virtual machines, checkpoint records and swappable block driver.
 
-## milestones 11–17
+## milestones 11–18
 
 | milestone | demonstrated scope |
 | --- | --- |
@@ -58,6 +67,7 @@ the virtual machines, checkpoint records and swappable block driver.
 | 15 · automatic recovery | [three pre-commit failures](capstone/README.md#rollback-before-commit) return control to the previous kernel for a clean retry. [after linux halts](autonomous/results/recorded.json), cpu 0 repairs a damaged staged copy before restarting cpu 1 |
 | 16 · physical hardware | [standalone bios cd](bare/) tested on three emulated cpu models. a physical run remains open |
 | 17 · replace the coordinator | [each incoming kernel](capstone/README.md#what-moves) takes over the transfer state and erases the outgoing coordinator, stack and mailbox. trusted templates and a common protocol remain. in a separate [linux handoff](autonomous/), the guest makes all three transfer decisions |
+| 18 · reclaim guest memory | [theseus clears the 255 MiB high ram region](reclaim/), reuses 165 pages for ccm and the native program, and stops if readback fails |
 
 run `make check-all` from the repository root to replay the captures
 and run the negative controls without starting a vm. this requires
