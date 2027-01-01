@@ -15,6 +15,9 @@ kernel's memory remained allocated. this experiment does not establish
 in-place replacement of a general-purpose host, transparent migration
 of arbitrary processes or physical hardware operation.
 
+the [follow-up experiment](../autonomous/) moves the three handoff
+decisions inside the server vm and tests recovery from a damaged copy.
+
 ## what to watch
 
 the [recording](results/theseus-cpu-reuse.cast) comes from a bash
