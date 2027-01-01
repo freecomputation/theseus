@@ -1,0 +1,44 @@
+name: Theseus pending writes
+on:
+  push:
+    branches: [experiment-22]
+    paths: ['pending/**', '.github/workflows/theseus-pending.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pending:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: theseus
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: freecomputation/theseus-csm
+          ref: fcd319578a068da66b57a42c2ddef87a1318efef
+          path: theseus-csm
+          persist-credentials: false
+      - name: Run stock, compact and one-bit controls
+        working-directory: theseus
+        run: |
+          rustc --version
+          go version
+          sh pending/run.sh > "$RUNNER_TEMP/trace.csv"
+          echo "begin data"
+          cat "$RUNNER_TEMP/trace.csv"
+          echo "end data"
+          sha256sum "$RUNNER_TEMP/trace.csv"
+      - name: Format the bridge and controller
+        if: always()
+        working-directory: theseus
+        run: |
+          rustfmt --edition 2021 pending/run.rs
+          gofmt -w pending/bridge.go
+          for f in pending/run.rs pending/bridge.go; do
+            echo "formatted $f"
+            sed 's/^/source|/' "$f"
+            echo "end-of-file $f"
+          done
