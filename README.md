@@ -2,6 +2,13 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 22 · unfinished writes](pending/) · [measurements](pending/results.csv)
+
+after the first 512 bytes of a 4,096-byte write, a fresh process
+finished the request with the remaining 3,584 bytes and the surviving
+disk. clearing one bit made two different requests indistinguishable
+at every tested boundary.
+
 [experiment 21 · repeated processor ownership](repeat/) · [first traces](repeat/results/) · [replication](repeat/replicate/)
 
 eight two-processor qemu boots completed 800 slices of the ccm sum

@@ -1,0 +1,32 @@
+name: Theseus pending writes
+on:
+  push:
+    branches: [main]
+    paths: ['pending/**', '.github/workflows/theseus-pending.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pending:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: theseus
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: freecomputation/theseus-csm
+          ref: fcd319578a068da66b57a42c2ddef87a1318efef
+          path: theseus-csm
+          persist-credentials: false
+      - name: Run stock, compact and one-bit controls
+        working-directory: theseus
+        run: |
+          rustc --version
+          go version
+          rustfmt --edition 2021 --check pending/run.rs
+          test -z "$(gofmt -l pending/bridge.go)"
+          make check-pending
+          sha256sum pending/results.csv

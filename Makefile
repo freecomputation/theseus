@@ -144,3 +144,10 @@ check-repeat:
 
 repeat-vm:
 	sh repeat/run.sh "$(RUN)/repeat"
+
+.PHONY: check-pending
+check-pending:
+	@set -eu; tmp=$$(mktemp); trap 'rm -f "$$tmp"' EXIT; \
+	sh pending/run.sh > "$$tmp"; \
+	cmp pending/results.csv "$$tmp"; \
+	echo "begin data"; cat "$$tmp"; echo "end data"
