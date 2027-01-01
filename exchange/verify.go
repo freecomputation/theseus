@@ -224,6 +224,12 @@ func profile(boot string) frameProfile {
 		return frameProfile{"phase", 47, 48, false}
 	case "pairab", "pairba":
 		return frameProfile{"pair", 47, 48, true}
+	case "sideab", "sideba", "sdouble":
+		return frameProfile{"side", 47, 48, false}
+	case "fixab", "fixba":
+		return frameProfile{"fix", 47, 48, true}
+	case "skewab", "skewba", "joint", "jointpar":
+		return frameProfile{"skew", 47, 48, false}
 	}
 	return frameProfile{}
 }
@@ -275,13 +281,71 @@ func (f frameProfile) encode(rank uint64) uint64 {
 	return word
 }
 
-func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, g, cursor, stream uint32) uint32 {
-	code := f.encode(f.rank(g, cursor, stream))
+func (f frameProfile) side() bool {
+	return f.family == "side" || f.family == "fix" || f.family == "skew"
+}
+
+const low47 = 1<<47 - 1
+const low48 = 1<<48 - 1
+
+// Insert the receiver's configured hint into the omitted data position.
+// The wire uses index 48 for the overall parity bit and 49 denotes a
+// correction to the hint. Both are distinct from their virtual indices.
+func (f frameProfile) checkSide(boot string, wire uint64, sender, start, want uint32) uint32 {
+	receiver := sender ^ 1
+	if f.family == "skew" {
+		start ^= 1
+	}
+	hint := uint64(receiver ^ start)
+	word := wire&low47 | hint<<47 | wire>>47<<48
+	var syndrome uint32
+	for w := word & low48; w != 0; w &= w - 1 {
+		syndrome ^= uint32(bits.TrailingZeros64(w) + 1)
+	}
+	odd := bits.OnesCount64(word)%2 != 0
+	switch boot {
+	case "sdouble", "joint", "jointpar":
+		expected := map[string]uint32{"sdouble": 3, "joint": 51, "jointpar": 48}
+		verify(!odd && syndrome == expected[boot], "wrong double syndrome %s: %d", boot, syndrome)
+		return 0
+	}
+	if odd {
+		switch syndrome {
+		case 0:
+			syndrome = 48
+		case 48:
+			syndrome = 49
+		}
+	}
+	verify(odd == (want != 0) && syndrome == want, "hint/frame syndrome %d want %d", syndrome, want)
+	return want
+}
+
+func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, start, g, cursor, stream uint32) uint32 {
+	rank := f.rank(g, cursor, stream)
+	var code uint64
+	if f.side() {
+		// Encode 42 data bits in the existing extended code, then puncture
+		// virtual position 48. The sender uses the actual generation.
+		word := profile("wideab").encode(rank | uint64(g&1)<<41)
+		verify(word>>47&1 == uint64(g&1), "missing systematic phase bit")
+		code = word&low47 | word>>48<<47
+	} else {
+		code = f.encode(rank)
+	}
 	var position uint32
 	switch {
 	case f.repair:
 		position = (g-1)%f.width + 1
 		code ^= 1 << (position - 1)
+	case boot == "sdouble":
+		code ^= 3
+	case boot == "joint":
+		code ^= 4
+	case boot == "jointpar":
+		code ^= 1 << 47
+	case f.family == "skew":
+		position = 49
 	case boot == "hole":
 		code = f.encode(779 << 32)
 	case boot == "far":
@@ -303,6 +367,9 @@ func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, g, curso
 	n := (f.width + 7) / 8
 	wire := le.Uint64(mail)
 	verify(wire == code && zero(mail[n:]), "shield frame %s cut %d: %x want %x", boot, g, mail[:n], code)
+	if f.side() {
+		return f.checkSide(boot, wire, sender, start, position)
+	}
 	var syndrome uint32
 	mask := uint64(1)<<f.body - 1
 	for w := wire & mask; w != 0; w &= w - 1 {
@@ -406,7 +473,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var s state
 	var cursor, raw, commands, sectors, changes uint32
 	var totalBits, extra, wraps, released uint32
-	var inspected, corrections uint32
+	var inspected, corrections, hints uint32
 	var positions, lastRead, lastWrite uint64
 	if recycle {
 		line(sc, "exercised", 3072)
@@ -511,7 +578,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		line(sc, "done", append(s[:], cursor, next, n, n)...)
 		if shield && g < 100 {
 			line(sc, "sealed")
-			position := m.checkShield(dir, boot, frame, k, g+1, next, s[8])
+			position := m.checkShield(dir, boot, frame, k, start, g+1, next, s[8])
 			inspected++
 			lastRead, lastWrite = m.ioStats()
 			size := uint64(1+cmd) * 512
@@ -524,7 +591,9 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				break
 			}
 			line(sc, "corrected", position)
-			if position != 0 {
+			if frame.side() && position == 49 {
+				hints++
+			} else if position != 0 {
 				corrections++
 				positions |= 1 << (position - 1)
 			}
@@ -672,6 +741,15 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			expected = 99
 		}
 		verify(bad || inspected == expected && changes == expected, "shield handoff count")
+		if frame.side() {
+			wantHints := uint32(0)
+			if frame.family == "skew" && !bad {
+				wantHints = 100
+			}
+			verify(hints == wantHints, "hint coverage")
+			fmt.Printf("SIDE %s inspected=%d accepted=%d frame_corrected=%d hint_corrected=%d positions=%d frame_bits=48 frame_bytes=6 sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, hints, bits.OnesCount64(positions), sectors, commands, commands, status, sha256.Sum256(disk))
+			return trace.String()
+		}
 		if frame.width > frame.body {
 			fmt.Printf("EXTENDED %s inspected=%d accepted=%d corrected=%d positions=%d frame_bits=%d frame_bytes=%d sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, bits.OnesCount64(positions), frame.width, (frame.width+7)/8, sectors, commands, commands, status, sha256.Sum256(disk))
 			return trace.String()
@@ -797,5 +875,11 @@ func main() {
 		verify(strings.HasPrefix(shift[i], fmt.Sprintf("%d,", i+1)), "shift generation %d", i)
 	}
 	fmt.Printf("PHASE-CONTROL requests=%d first_changed_report=%s\n", len(shift)-1, shift[2])
+	for _, family := range []string{"side", "fix", "skew"} {
+		checkFamily(family)
+	}
+	for _, boot := range []string{"sdouble", "joint", "jointpar"} {
+		trial(root, boot, 0, true, true)
+	}
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

@@ -1,4 +1,4 @@
-//! Experiments 32 and 33. The jump authorizes consumption of the mailbox.
+//! Experiments 32 through 34. The jump authorizes consumption of the mailbox.
 //! The receiver needs no length, tag, preceding checkpoint or disk read.
 use super::*;
 
@@ -18,7 +18,10 @@ pub fn stage(dest: u32, s: &[u32; 9], cursor: u32) {
     for (i, word) in restore(g, s[8]).iter().enumerate() {
         assert_eq!(*word, load(LIVE + 4 * i as u32));
     }
-    if cfg!(wide) {
+    if cfg!(side) {
+        // Derive the phase from the live state even for a misconfigured build.
+        send(dest, ready::side_encode(g, cursor, s[8]).unwrap());
+    } else if cfg!(wide) {
         send(dest, ready::wide_encode(g, cursor, s[8]).unwrap());
     } else if cfg!(phase) {
         // The other kernel is about to receive cut g.
@@ -48,6 +51,10 @@ pub fn stage(dest: u32, s: &[u32; 9], cursor: u32) {
     } else if cfg!(mixed) {
         flip(3);
         flip(WIDTH);
+    } else if cfg!(joint) {
+        flip(3);
+    } else if cfg!(jointpar) {
+        flip(48);
     } else if cfg!(padding) {
         flip(50);
     }
@@ -61,7 +68,9 @@ pub fn recover() -> Option<([u32; 9], usize)> {
     // The peer verifies physical bytes and the cleared former slot here.
     say("sealed\n");
     assert_eq!(input(1), 11);
-    let (g, cursor, stream, corrected) = if cfg!(wide) {
+    let (g, cursor, stream, corrected) = if cfg!(side) {
+        ready::side_decode(frame(), B != START_B)?
+    } else if cfg!(wide) {
         ready::wide_decode(frame())?
     } else if cfg!(phase) {
         ready::phase_decode(frame(), B != START_B)?

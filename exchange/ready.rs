@@ -1,11 +1,13 @@
-//! Experiments 32 and 33. Rank the complete ready report without a prior
-//! checkpoint. Only the phase variant assumes trusted generation parity.
+//! Experiments 32-34. Rank the complete ready report without a prior
+//! checkpoint. The side-bit format can repair a wrong parity estimate.
 #[path = "extended.rs"]
 mod extended;
 #[path = "phase.rs"]
 mod phase;
 #[path = "protected.rs"]
 pub mod protected;
+#[path = "side.rs"]
+mod side;
 
 fn width(g: u32) -> u32 {
     (g + 1).min(8)
@@ -57,7 +59,7 @@ pub fn wide_decode(frame: [u8; 7]) -> Option<(u32, u32, u32, u8)> {
     unrank(extended::decode(frame)?)
 }
 
-pub fn phase_encode(g: u32, cursor: u32, stream: u32) -> Option<[u8; 6]> {
+fn phase_rank(g: u32, cursor: u32, stream: u32) -> Option<u64> {
     if !(1..=100).contains(&g) || cursor >= 8 {
         return None;
     }
@@ -71,11 +73,10 @@ pub fn phase_encode(g: u32, cursor: u32, stream: u32) -> Option<[u8; 6]> {
         index += width(i);
         i += 2;
     }
-    phase::encode((u64::from(index) << 32) | u64::from(stream))
+    Some((u64::from(index) << 32) | u64::from(stream))
 }
 
-pub fn phase_decode(frame: [u8; 6], odd: bool) -> Option<(u32, u32, u32, u8)> {
-    let (data, corrected) = phase::decode(frame)?;
+fn phase_unrank(data: u64, odd: bool, corrected: u8) -> Option<(u32, u32, u32, u8)> {
     let mut index = (data >> 32) as u32;
     let mut g = if odd { 1 } else { 2 };
     while g <= 100 {
@@ -86,6 +87,26 @@ pub fn phase_decode(frame: [u8; 6], odd: bool) -> Option<(u32, u32, u32, u8)> {
         g += 2;
     }
     None
+}
+
+pub fn phase_encode(g: u32, cursor: u32, stream: u32) -> Option<[u8; 6]> {
+    phase::encode(phase_rank(g, cursor, stream)?)
+}
+
+pub fn phase_decode(frame: [u8; 6], odd: bool) -> Option<(u32, u32, u32, u8)> {
+    let (data, corrected) = phase::decode(frame)?;
+    phase_unrank(data, odd, corrected)
+}
+
+// Experiment 34. Code the phase from the sender's actual generation.
+// Use the corrected phase for unranking, never the unverified hint.
+pub fn side_encode(g: u32, cursor: u32, stream: u32) -> Option<[u8; 6]> {
+    side::encode(phase_rank(g, cursor, stream)?, g & 1 == 1)
+}
+
+pub fn side_decode(frame: [u8; 6], hint: bool) -> Option<(u32, u32, u32, u8)> {
+    let (data, odd, corrected) = side::decode(frame, hint)?;
+    phase_unrank(data, odd, corrected)
 }
 
 #[cfg(test)]
@@ -209,5 +230,50 @@ mod tests {
         assert_eq!(phase_encode(2, 2, 0), Some(first));
         assert_eq!(phase_decode(first, true), Some((1, 1, 0, 0)));
         assert_eq!(phase_decode(first, false), Some((2, 2, 0, 0)));
+    }
+
+    #[test]
+    fn joint_errors_in_the_frame_and_phase() {
+        let mut counts = [0u64; 2];
+        for g in 1..=100 {
+            let odd = g % 2 == 1;
+            for j in 0..8 {
+                let c = (g + j) % 8;
+                let word = (g * 65536 + c) ^ 0xe2786274;
+                if j > g {
+                    assert!(side_encode(g, c, word).is_none());
+                    continue;
+                }
+                counts[odd as usize] += 1;
+                let frame = side_encode(g, c, word).unwrap();
+                let original = (g, c, word, 0);
+                assert_eq!(side_decode(frame, odd), Some(original));
+                assert_eq!(side_decode(frame, !odd), Some((g, c, word, 49)));
+                for a in 0..48 {
+                    let one = flip(frame, a);
+                    let want = Some((g, c, word, (a + 1) as u8));
+                    assert_eq!(side_decode(one, odd), want);
+                    assert!(side_decode(one, !odd).is_none());
+                    for b in a + 1..48 {
+                        assert!(side_decode(flip(one, b), odd).is_none());
+                    }
+                }
+            }
+        }
+        assert_eq!(counts, [391, 388]);
+        for odd in [false, true] {
+            for i in counts[odd as usize]..512 {
+                let frame = side::encode(i << 32, odd).unwrap();
+                assert!(side_decode(frame, odd).is_none());
+                assert!(side_decode(frame, !odd).is_none());
+            }
+        }
+        // The same two triples collided under the earlier phase code.
+        let first = side_encode(1, 1, 0).unwrap();
+        let second = side_encode(2, 2, 0).unwrap();
+        assert_eq!(first, [0, 0x80, 0, 0x80, 0, 0x80]);
+        assert_eq!(second, [0; 6]);
+        assert_eq!(side_decode(first, false), Some((1, 1, 0, 49)));
+        assert_eq!(side_decode(second, true), Some((2, 2, 0, 49)));
     }
 }
