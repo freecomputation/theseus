@@ -104,6 +104,9 @@ _Static_assert(sizeof(struct header)==512,"transfer header");
 
 #ifdef AUTONOMOUS
 #include "../../autonomous/check.h"
+#ifdef SLOT_FAULT
+#include "../../quorum/slots.h"
+#endif
 #endif
 
 static u32 wire_crc(const u8 *p) {
@@ -197,6 +200,9 @@ static u32 execute(struct header *h,unsigned n) {
             if (next==1554) {
 #ifdef AUTONOMOUS
                 publish(h);
+#ifdef SLOT_FAULT
+                replicate();
+#endif
 #else
                 copy(BACK,h,sizeof(*h));
                 digest((const u8 *)BACK+8,472,BACK->hash);
@@ -223,6 +229,9 @@ void kernel(void) {
 #ifdef REJOIN
     if (processor()==1) {
         u8 hash[32];
+#ifdef SLOT_FAULT
+        recover();
+#endif
         copy(&h,BACK,sizeof(h));
         digest((const u8 *)&h+8,472,hash);
         if (!same(h.magic,"TCPU0001",8) || !same(hash,h.hash,32) ||

@@ -1,5 +1,7 @@
 # theseus
 
+[experiment 19 · recovery on the restarted processor](quorum/) · [engineering paper](quorum/Theseus.pdf)
+
 [watch memory reuse · 1 min 20 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-ram-reuse-720p.mp4) · [raw terminal](reclaim/theseus-ram-reuse.cast) · [measurements and reproduction](reclaim/)
 
 **theseus reused the linux processor and reclaimed 255 MiB of guest
@@ -56,7 +58,7 @@ the checkpointed reference computation.
 [theseus-csm](https://github.com/freecomputation/theseus-csm) provides
 the virtual machines, checkpoint records and swappable block driver.
 
-## milestones 11–18
+## milestones 11–19
 
 | milestone | demonstrated scope |
 | --- | --- |
@@ -68,6 +70,7 @@ the virtual machines, checkpoint records and swappable block driver.
 | 16 · physical hardware | [standalone bios cd](bare/) tested on three emulated cpu models. a physical run remains open |
 | 17 · replace the coordinator | [each incoming kernel](capstone/README.md#what-moves) takes over the transfer state and erases the outgoing coordinator, stack and mailbox. trusted templates and a common protocol remain. in a separate [linux handoff](autonomous/), the guest makes all three transfer decisions |
 | 18 · reclaim guest memory | [theseus clears the 255 MiB high ram region](reclaim/), reuses 165 pages for ccm and the native program, and stops if readback fails |
+| 19 · checkpoint repair | [the restarted processor](quorum/) recovers a damaged header from a matching pair. three different copies stop dispatch |
 
 run `make check-all` from the repository root to replay the captures
 and run the negative controls without starting a vm. this requires

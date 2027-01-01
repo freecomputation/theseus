@@ -216,6 +216,10 @@ def run(root, initial, *, deny=None):
             check(final==samples["finished"][1], "processors moved during memory scan")
             watch.ram["scanned"] = [us(),final]
             record["reclaim"] = watch.ram
+            if (root/"slot").exists():
+                record["vote"] = dict(fault=int((root/"slot").read_text()),
+                    before=read(boot.CORE+0xf6000,1536).hex(),
+                    after=[read(boot.CORE+x,512).hex() for x in (0xf1000,0xf4000,0xf5000)])
         if frame:
             arena = 0x400000 if reclaim else boot.CORE+0x100000
             counters=struct.unpack("<5I",read(boot.CORE+0xc0000+28,20))

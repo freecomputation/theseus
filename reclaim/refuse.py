@@ -15,7 +15,7 @@ from bridge.verify import snapshots
 FAILURE = "retirecpu-fail dirty page"
 
 
-def verify(data):
+def verify(data, *, failure=FAILURE, before_active=False):
     """Check the console transcript. This standalone trial has no RAM observer."""
     check(set(data) == {"initial", "native", "nonce", "args", "timeline"}, "capture fields")
     check(type(data["initial"]) is int and data["initial"] == 1000 and data["native"] is False,
@@ -30,7 +30,7 @@ def verify(data):
         check(type(us) is int and us >= last, "console clock")
         last = us
         events.append((owner, line))
-    check(len(events) == 13, "expected a single refusal and no later result")
+    check(len(events) == (11 if before_active else 13), "expected a single refusal and no later result")
     release, halted = events[1][1], events[5][1]
     check(re.fullmatch(r"retirecpu-release linux [0-9][a-zA-Z0-9.+_-]+", release) and
           re.fullmatch(r"\[ *[0-9]+\.[0-9]{6}\] reboot: System halted", halted), "linux boot or halt")
@@ -45,11 +45,11 @@ def verify(data):
         ("theseus", "retirecpu-adopt theseus"),
         ("theseus", "retirecpu-state theseus " + middle.hex()),
         ("theseus", "autonomous-staged 0"),
-        ("theseus", "autonomous-active 1"),
-        ("theseus", "reclaim-start 65280"),
-        ("theseus", FAILURE),
-    ], "checkpoint, processor order or dirty-page refusal")
-    return "console verified   ccm 777 -> 1554   " + FAILURE
+        *([] if before_active else [("theseus", "autonomous-active 1"),
+        ("theseus", "reclaim-start 65280")]),
+        ("theseus", failure),
+    ], "checkpoint, processor order or refusal")
+    return "console verified   ccm 777 -> 1554   " + failure
 
 
 def controls(data):

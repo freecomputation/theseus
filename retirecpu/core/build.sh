@@ -54,6 +54,10 @@ fi
 if [ -f ../reclaim ]; then
     test -n "$auto"
     auto="$auto -DRECLAIM"
+    if [ -f ../slot ]; then
+        slot=$(cat ../slot)
+        case "$slot" in [0-4]) auto="$auto -DSLOT_FAULT=$slot" ;; *) exit 1 ;; esac
+    fi
     if grep -qx dirty ../reclaim; then auto="$auto -DDIRTY_PAGE"; fi
 fi
 cc32 $auto $rejoin ${native:+-DRESUME} "$src/host/entry.S" "$src/host/digest.c" "$src/retirecpu/core/kernel.c"

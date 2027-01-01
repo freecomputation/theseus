@@ -80,7 +80,7 @@ check-capstone: check-retirecpu check-rejoin check-autonomous check-reclaim
 	python3 -m bare.matrix --check bare/results/matrix.json
 	python3 -m demo.verify
 
-check-all: check-continuity check-capstone
+check-all: check-continuity check-capstone check-quorum
 
 # Each live capture requires a fresh directory. Override RUN on repeat runs.
 RUN ?= build
@@ -120,3 +120,9 @@ check-reclaim:
 
 reclaim:
 	python3 -um reclaim.run -o "$(RUN)/reclaim.json"
+
+.PHONY: check-quorum
+check-quorum:
+	@set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	gcc -std=c11 -O2 -Wall -Wextra -Werror quorum/test.c -o "$$tmp/test"; "$$tmp/test"
+	python3 -m quorum.verify
