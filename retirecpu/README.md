@@ -82,16 +82,40 @@ experiment.
 | [6.12.107, recorded](results/recorded.json) | 4,003 | 500,500 | 2769689231 | 35407 | 2.811355 s |
 | [6.12.107](results/run-107.json) | 5,351 | 894,453 | 4158092533 | 53789 | 2.768868 s |
 | [6.12.117](results/run-117.json) | 8,199 | 2,100,225 | 323247343 | 48477 | 2.791191 s |
+| [6.12.117, ccm + native](results/native-117.json) | 4,007 | 501,501 | 3043945092 | — | — |
+| [6.12.107, ccm + tcp](results/tcp-107.json) | 16,387 | 8,390,656 | — | 57089 | 2.784799 s |
 
-each run uses a fresh identity and input. each packet trace contains
+each run uses a fresh identity. each packet trace contains
 one handshake, two application reports and no fin or reset during
 observation. the gap includes the intentional wait and guest execution.
 it measures time between complete reports at the serial relay.
 
 the [ccm-only run](results/ccm.json) finished at step 4,003. the
 [corruption run](results/run-corrupt.json) changed byte 103 after
-sealing the header. the receiver stopped before dispatch. the offline
-suite also rejects 124 altered copies across the five captures.
+sealing the header. the receiver stopped before dispatch. the
+[replay checks](verify.py) reject 172 altered copies across seven captures.
+
+## where cpu 1 was executing
+
+the [archive check](archive.py) binds each filename to the trial nonce,
+workload, modes and linux release. it compares the recorded sha256
+digests of `boot.elf`, the protected-mode linux payload and the receiver
+with the known builds. the receiver addresses come from
+`objdump -d core.elf` for both builds with gcc 14.2 and binutils 2.44.
+
+| qmp sample | cpu 1 instruction range, inclusive | observed eip |
+| --- | --- | --- |
+| linux running | `0x120004f0–0x12000504` polling the commit marker | `0x120004f2` |
+| linux halted | `0x12000530–0x12000547` waiting on the timestamp counter | `0x12000532` |
+| receiver halted | instruction after `hlt` | `0x12000bc2` for ccm, `0x120012e2` with native resume, `0x12000122` on rejection |
+
+only instruction starts within those loops are accepted. at the halted
+linux sample the receiver was still waiting, before the adoption log
+and dispatch. seven additional controls move this eip to `0x12000548`,
+the first instruction after the wait. all seven fail even though the
+address is inside the receiver image. the address checks apply only to
+the archived builds. use `python3 -m retirecpu.verify` with a new
+capture path for a fresh build.
 
 ## reproduce
 

@@ -93,7 +93,7 @@ bare:
 .PHONY: check-retirecpu retirecpu
 check-retirecpu:
 	python3 -m unittest witness.retirecpu_test
-	python3 -m retirecpu.verify retirecpu/results/*.json
+	python3 -m retirecpu.archive
 	python3 -m retirecpu.session
 
 retirecpu:
