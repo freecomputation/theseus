@@ -57,6 +57,9 @@ static uint64_t ticks(void) {
     __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi) :: "memory");
     return (uint64_t)hi<<32 | lo;
 }
+#ifdef REJOIN
+#include "../../rejoin/cpu.h"
+#endif
 static const u8 *receive(void) {
     if (pci(0)!=0x11101af4) fail("device");
     u32 bar=pci(0x18);
@@ -70,8 +73,13 @@ static const u8 *receive(void) {
        of all ones while the guest enumerates its PCI devices. */
     while (commit[0]!=0x55504354 || commit[1]!=0x31303030)
         __asm__ volatile("pause");
+#ifdef REJOIN
+    serial(GATE);
+    grant("rejoin-wait 0\n",'A');
+#else
     uint64_t start=ticks();
     while (ticks()-start<6000000000ull) __asm__ volatile("pause");
+#endif
     text("retirecpu-adopt theseus\n");
     return (const u8 *)bar;
 }
@@ -164,6 +172,14 @@ static u32 execute(struct header *h,unsigned n) {
             for (unsigned i=0;i<4;i++) encode(s+76+8*i,r[i]);
             digest(s,104,s+104);
             record("retirecpu-state theseus ",s,136);
+#ifdef REJOIN
+            if (next==1554) {
+                copy(BACK,h,sizeof(*h));
+                digest((const u8 *)BACK+8,472,BACK->hash);
+                restart_ap();
+            }
+            copy(FINAL,s,136);
+#endif
         }
     }
     if (user.esi!=6 || r[0] || r[1]!=1 || r[2]!=n*(n+1)/2) fail("sum");
@@ -177,10 +193,23 @@ static u32 execute(struct header *h,unsigned n) {
 void kernel(void) {
     clear(gdt,sizeof(gdt)); clear(idt,sizeof(idt)); clear(tss,sizeof(tss));
     install();
-    const u8 *bar=receive();
     struct header h;
+    unsigned n;
+#ifdef REJOIN
+    if (processor()==1) {
+        u8 hash[32];
+        copy(&h,BACK,sizeof(h));
+        digest((const u8 *)&h+8,472,hash);
+        if (!same(h.magic,"TCPU0001",8) || !same(hash,h.hash,32) ||
+            big(h.snapshot+60)!=1554 || big(h.snapshot+64)!=2) fail("reschedule");
+        n=(h.program[2]<<8)|h.program[3];
+        grant("rejoin-active 1\n",'C');
+        goto resumed;
+    }
+#endif
+    const u8 *bar=receive();
     copy(&h,bar,sizeof(h));
-    unsigned n=validate(&h);
+    n=validate(&h);
     if (h.native) {
         u8 hash[32];
         copy(FRAME,bar+4096,FRAME_SIZE);
@@ -188,11 +217,19 @@ void kernel(void) {
         if (!same(hash,h.frame_hash,32)) fail("frame");
         record("retirecpu-cksum theseus carried=",hash,32);
     }
+#ifdef REJOIN
+resumed:
+    ;
+#endif
     u32 sum=execute(&h,n);
     if (h.tcp) report(&h);
 #ifdef RESUME
     if (!h.native) fail("missing frame");
     resume_cksum();
+#endif
+#ifdef REJOIN
+    if (processor()!=1) fail("wrong finisher");
+    text("rejoin-finished 1\n");
 #endif
     text("retirecpu-pass steps="); decimal(4*n+3);
     text(" sum="); decimal(sum); text("\n");

@@ -4,14 +4,14 @@ import struct
 from .peer import verify_stream
 
 
-def row(t, owner, line):
+def row(t, owner, line, *, linux=0):
     prefix = f"{t/1e6:7.3f}  {owner:7}  "
     words = line.split()
     kind = words[0].removeprefix("retirecpu-")
     if kind == "ready":
-        text = f"cpu 1 waiting   mailbox {int(words[-1]):#x}"
+        text = f"cpu {1-linux} waiting   mailbox {int(words[-1]):#x}"
     elif kind == "release":
-        text = "cpu 0 running   "+words[-1]
+        text = f"cpu {linux} running   "+words[-1]
     elif kind == "wire":
         block = bytes.fromhex(words[2])
         port, snd, rcv, report = struct.unpack_from(">HIIB", block, 8)
@@ -27,9 +27,9 @@ def row(t, owner, line):
         else:
             text = f"cksum  {words[2]}  {words[3]} bytes"
     elif kind == "adopt":
-        text = "cpu 1 reading checkpoint"
+        text = f"cpu {1-linux} reading checkpoint"
     elif kind == "halt":
-        text = "cpu 0 requesting halt"
+        text = f"cpu {linux} requesting halt"
     elif kind == "pass":
         text = " ".join(words[1:])
     elif "System halted" in line:

@@ -13,8 +13,8 @@ CMD = (b"console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 loglevel=6 "
        b"random.trust_cpu=on panic=-1 theseus.disposable=retirecpu\0")
 
 
-def prepare(root, kernel):
-    asm = Path("retirecpu/boot.S").resolve()
+def prepare(root, kernel, *, rejoin=False):
+    asm = Path("rejoin/boot.S" if rejoin else "retirecpu/boot.S").resolve()
     ld = Path("host/boot.ld").resolve()
     subprocess.run(["as","--32",asm,"-o","boot.o"],cwd=root,check=True)
     subprocess.run(["ld","-m","elf_i386","-T",ld,"boot.o","-o","boot.elf"],cwd=root,check=True)
@@ -36,10 +36,15 @@ def prepare(root, kernel):
     struct.pack_into("<III",page,0x214,IMAGE,RAMDISK,size)
     struct.pack_into("<I",page,0x228,0x71000)
     e820 = [(0,639<<10,1),(639<<10,385<<10,2),(1<<20,255<<20,1),(256<<20,64<<20,2)]
+    cmd=CMD
+    if rejoin:
+        e820[:1]=[(0,0x9000,1),(0x9000,4096,2),(0xa000,599<<10,1)]
+        cmd=CMD.replace(b"nosmp noapic nolapic ",b"maxcpus=1 ")
+        cmd=cmd[:-1]+b" theseus.ap=1\0"
     page[0x1e8]=len(e820)
     for i,row in enumerate(e820):
         struct.pack_into("<QQI",page,0x2d0+i*20,*row)
-    (root/"params").write_bytes(page+CMD)
+    (root/"params").write_bytes(page+cmd)
     (root/"linux.bin").write_bytes(blob[offset:])
 
 

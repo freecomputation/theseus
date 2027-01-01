@@ -60,7 +60,11 @@ func guard() {
 	check(slices.Contains(args, "theseus.disposable=retirecpu"), "missing disposable marker")
 	check(text("/sys/devices/system/cpu/online") == "0", "linux must own only cpu 0")
 	_, topology, flags, _ := cpuid(1)
-	check(flags&(1<<31) != 0 && topology>>24 == 0 && byte(topology>>16) == 2, fmt.Sprintf("unexpected cpu topology %08x", topology))
+	var apic uint32
+	if slices.Contains(args, "theseus.ap=1") {
+		apic = 1
+	}
+	check(flags&(1<<31) != 0 && topology>>24 == apic && byte(topology>>16) == 2, fmt.Sprintf("unexpected cpu topology %08x", topology))
 	_, b, c, d := cpuid(0x40000000)
 	vendor := [3]uint32{b, c, d}
 	check(vendor == [3]uint32{0x54474354, 0x43544743, 0x47435447}, fmt.Sprintf("expected tcg, got %x", vendor))

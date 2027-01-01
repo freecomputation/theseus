@@ -39,7 +39,7 @@ def processors(data, halt, adopt):
     check(samples["parked"][1][0] == samples["finished"][1][0], "linux registers changed")
 
 
-def verify(data):
+def verify(data, *, processor_check=processors):
     n = data["initial"]
     nonce = bytes.fromhex(data["nonce"])
     check(len(nonce) == 16 and all(type(data[k]) is bool for k in ("reject", "native", "tcp")),
@@ -104,7 +104,7 @@ def verify(data):
         events += carry + [("theseus", "retirecpu-state theseus "+s.hex()) for s in (b,c)]
         events += network + outcome + [("theseus", f"retirecpu-pass steps={4*n+3} sum={n*(n+1)//2}")]
     check(events == [(owner, line) for _, owner, line in timeline], "guest output or order")
-    processors(data, times[halt], times[halt+2])
+    processor_check(data, times[halt], times[halt+2])
     return ", ".join(["corrupt state rejected" if reject else f"ccm 777 -> 1554 -> {4*n+3}"] + summary)
 
 

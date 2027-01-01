@@ -21,7 +21,10 @@ from .peer import Peer
 from .display import row, conclusions
 
 
-def build(root, initial, native, tcp, reject=False):
+def build(root, initial, native, tcp, reject=False, *, rejoin=False):
+    if rejoin:
+        check(not reject, "incompatible trial modes")
+        (root/"rejoin").touch()
     nonce = os.urandom(16)
     (root/"program").write_bytes(program(initial))
     (root/"nonce").write_bytes(nonce)
@@ -36,18 +39,20 @@ def build(root, initial, native, tcp, reject=False):
         (root/"tcp").touch()
     subprocess.run(["sh","retirecpu/guest.sh",root],check=True)
     subprocess.run(["sh","retirecpu/core/build.sh",root],check=True)
-    boot.prepare(root,Path(os.environ["KERNEL"]))
+    boot.prepare(root,Path(os.environ["KERNEL"]),rejoin=rejoin)
 
 
 def registers(qmp):
     text = qmp.query("human-monitor-command",**{"command-line":"info registers -a"})
-    rows = re.split(r"CPU#\d+\s*",text)[1:]
+    parts = re.split(r"CPU#(\d+)\s*",text)
+    check(parts[1::2]==["0","1"], "processor ordering")
+    rows = parts[2::2]
     check(len(rows)==2, "two CPU samples expected: "+text[:180])
     return [{k:int(v,16) for k,v in re.findall(r"\b(RIP|EIP|RFL|EFL|CPL|HLT|CR0|CR3)=([0-9a-fA-F]+)",row)}
             for row in rows]
 
 
-def run(root, initial):
+def run(root, initial, *, deny=None):
     linux, core = root/"linux.log", root/"core.log"
     with ExitStack() as stack:
         peer = Peer(stack,root) if (root/"tcp").exists() else None
@@ -64,12 +69,21 @@ def run(root, initial):
         else:
             cmd += ["-serial","null"]
         cmd += ["-debugcon",f"file:{core}"]
+        watch = None
+        if (root/"rejoin").exists():
+            from rejoin.watch import Monitor, mapping
+            watch = Monitor(root,initial,stack,fds,cmd,deny)
+        if deny:
+            check(watch and not peer and not (root/"chunk").exists(), "deny uses ccm rejoin")
+        lid = 1 if watch else 0
         vm = subprocess.Popen(cmd,stdin=subprocess.DEVNULL,pass_fds=fds)
         print("server qemu pid",vm.pid,flush=True)
         stack.callback(vm.wait)
         stack.callback(vm.kill)
         ctl.close()
         qmp = Observer(mon,stack)
+        if watch:
+            watch.maps.append(mapping(qmp))
         start = time.monotonic_ns()
 
         def read(addr,n):
@@ -98,9 +112,12 @@ def run(root, initial):
                         print(f"{us()/1e6:7.3f}  qmp      linux and theseus both executing",flush=True)
                     if "panic" in line.lower() and "panic=" not in line:
                         raise RuntimeError("\n".join(lines[-15:]))
+                    if watch and owner=="theseus" and line.startswith("rejoin-"):
+                        watch.event(us(),line)
                     if line.startswith("retirecpu-") or "System halted" in line:
                         now=us()
-                        print(row(now, owner, line),flush=True)
+                        if not watch or line not in watch.quiet:
+                            print(row(now, owner, line, linux=lid),flush=True)
                         timeline.append([now, owner, line])
                         if line.startswith("retirecpu-ready "):
                             bar = int(line.split()[-1])
@@ -115,26 +132,35 @@ def run(root, initial):
                 cursor[owner]=len(lines)
             if ready and "parked" not in samples:
                 cpus=registers(qmp)
-                if cpus[0]["HLT"]==1 and cpus[0]["CPL"]==0 and not (cpus[0]["RFL"]&512):
+                if cpus[lid]["HLT"]==1 and cpus[lid]["CPL"]==0 and not (cpus[lid]["RFL"]&512):
                     samples["parked"]=[us(),cpus]
-                    print(f"{us()/1e6:7.3f}  qmp      cpu 0  hlt=1  if=0  rip={cpus[0]['RIP']:#x}",flush=True)
-                    check(cpus[1]["HLT"]==0, "receiver already stopped")
+                    print(f"{us()/1e6:7.3f}  qmp      cpu {lid}  hlt=1  if=0  rip={cpus[lid]['RIP']:#x}",flush=True)
+                    check(cpus[1-lid]["HLT"]==0, "receiver already stopped")
                     frozen=read(bar,512)
                     check(b"retirecpu-adopt" not in core.read_bytes(), "missed halt window")
                     samples["handoff"]=[us(),frozen.hex()]
+            if watch:
+                watch.poll(samples,qmp,registers,read,us)
             if done:
                 break
             check(vm.poll() is None, "VM exited")
             time.sleep(.015)
         else:
             raise TimeoutError((registers(qmp),linux.read_text()[-500:]))
-        if not (root/"reject").exists():
+        if deny:
+            check(timeline[-1][2]=="retirecpu-fail grant", "expected refusal")
+        elif not (root/"reject").exists():
             check(timeline[-1][2].startswith("retirecpu-pass"),timeline[-1][2])
         peer_data = peer.finish() if peer else None
         time.sleep(.15)
         samples["finished"]=[us(),registers(qmp)]
-        check(samples["parked"][1][0]==samples["finished"][1][0], "Linux CPU changed after halt")
-        print(f"{us()/1e6:7.3f}  qmp      cpu 0  hlt=1  if=0  rip unchanged", flush=True)
+        if watch:
+            extra = watch.finish(samples,qmp,read,peer,start)
+            if not deny:
+                print(f"{us()/1e6:7.3f}  qmp      both processors parked in theseus",flush=True)
+        else:
+            check(samples["parked"][1][0]==samples["finished"][1][0], "Linux CPU changed after halt")
+            print(f"{us()/1e6:7.3f}  qmp      cpu 0  hlt=1  if=0  rip unchanged", flush=True)
         check(bar is not None, "unknown BAR")
         header=read(bar,512)
         image=(root/"core.bin").read_bytes()
@@ -151,6 +177,8 @@ def run(root, initial):
                     samples=samples,timeline=timeline,qmp_events=qmp.events,status=status["status"],
                     images={p:sha256((root/p).read_bytes()).hexdigest() for p in
                             ("core.bin","boot.elf","params","linux.bin","initrd")})
+        if watch:
+            record["rejoin"] = extra
         if frame:
             counters=struct.unpack("<5I",read(boot.CORE+0xc0000+28,20))
             check(8<=counters[2]<=17, "native output size")
