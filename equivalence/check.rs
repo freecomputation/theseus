@@ -157,6 +157,43 @@ fn private_channel() {
     println!("private channel: {detected} single-bit omission witnesses at generations 7..100");
 }
 
+// Enumerate all generation/sector slots, check a representative set of
+// complete private words per slot, and verify that the rank has no gaps.
+fn dense() {
+    let mut slots = BTreeSet::new();
+    let mut checked = 0;
+    for g in 1..LAST {
+        let start: u32 = (1..g).map(|prior| (prior + 1).min(8)).sum();
+        for cursor in 0..8u32 {
+            let k = (cursor + 8 - g % 8) % 8;
+            if k > g {
+                continue;
+            }
+            let rank = start + k;
+            assert!(slots.insert(rank));
+            for word in WORDS {
+                let number = (u64::from(rank) << 32) | u64::from(word);
+                assert!(number < (1 << 42));
+                let mut j = (number >> 32) as u32;
+                let mut decoded = 1u32;
+                while j > decoded.min(7) {
+                    j -= (decoded + 1).min(8);
+                    decoded += 1;
+                }
+                let got = ((decoded + j) % 8) as usize;
+                let code = (u64::from(word) << 3) | u64::from(cursor);
+                assert_eq!(decoded, g);
+                assert_eq!(witness(g, code), (number as u32, got));
+                checked += 1;
+            }
+        }
+    }
+    assert!(slots.into_iter().eq(0..779));
+    let count = 779u64 << 32;
+    assert!((1 << 41) < count && count <= (1 << 42));
+    println!("dense code: 779 consecutive slots, {count} reports, {checked} witness paths");
+}
+
 fn sector(s: Body, request: u32, index: usize) -> Sector {
     let seed = s[0].wrapping_mul(0x0101_0101)
         ^ s[6]
@@ -271,6 +308,7 @@ fn controls() {
 fn main() {
     closure();
     private_channel();
+    dense();
     traces();
     controls();
 }

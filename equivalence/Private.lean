@@ -17,6 +17,39 @@ abbrev Mix := Nat → Word → Word → Word
 def Steerable (mix : Mix) : Prop :=
   ∀ (g : Nat) (old target : Word), ∃ input, mix g old input = target
 
+
+-- Rotate the low 27 bits up by five positions and move the other five
+-- to the bottom. The choice of input in 'steer' undoes both XOR and +g.
+def rotate (old : Word) : Nat :=
+  32 * (old.val % 134217728) + old.val / 134217728
+
+private theorem xor_bound (a b : Nat) (ha : a < 4294967296) (hb : b < 4294967296) :
+    a ^^^ b < 4294967296 :=
+  Nat.xor_lt_two_pow (n := 32) ha hb
+
+def rolling : Mix := fun g old i =>
+  ⟨rotate old ^^^ ((i.val + g) % 4294967296), by
+    apply xor_bound
+    · unfold rotate; omega
+    · omega⟩
+
+private theorem cancel (a b : Nat) : a ^^^ (a ^^^ b) = b := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  rw [Nat.testBit_xor, Nat.testBit_xor]
+  cases a.testBit i <;> cases b.testBit i <;> rfl
+
+theorem steer : Steerable rolling := by
+  intro g old target
+  let t := rotate old ^^^ target.val
+  have ht : t < 4294967296 := xor_bound _ _ (by unfold rotate; omega) target.isLt
+  let i : Word := ⟨(t + 4294967296 - g % 4294967296) % 4294967296, by omega⟩
+  have hi : (i.val + g) % 4294967296 = t := by dsimp only [i]; omega
+  refine ⟨i, Fin.ext ?_⟩
+  change rotate old ^^^ ((i.val + g) % 4294967296) = target.val
+  rw [hi]
+  exact cancel _ _
+
 inductive Reach (mix : Mix) : Nat → Register → Prop where
   | start : Reach mix 0 ⟨0, 0⟩
   | step {g : Nat} {w : Word} {c : Nat}
@@ -184,7 +217,7 @@ private theorem remainder {g : Nat} {s : Register} (hr : Reach mix g s) :
     ∃ k : Nat, k ≤ g ∧ k < 8 ∧ s.cursor = (g+k)%8 := by
   induction hr with
   | start => exact ⟨0, by decide⟩
-  | @step g w c prior i extra h ih =>
+  | @step g w c _prior i extra h ih =>
     obtain ⟨k, a, b, hc⟩ := ih
     change c = (g+k)%8 at hc
     refine ⟨(k + extra)%8, ?_, ?_, ?_⟩
@@ -212,6 +245,7 @@ theorem dense_upper (g : Nat) (h : 1 ≤ g) (e : g ≤ 100)
   · omega
   · change recover x = _
     simp [recover, slot, hg, word]
+    omega
 
 -- The encoder can use arbitrary additional history. For each reachable
 -- report it suffices that *some* code elicits it from the same decoder.
@@ -238,6 +272,7 @@ theorem dense_lower {n : Nat} (hs : Steerable mix) (reply : Fin n → Report)
 
 theorem bits : 2^41 < (3345779523584 : Nat) ∧ (3345779523584 : Nat) ≤ 2^42 := by decide
 
+#print axioms steer
 #print axioms dense_upper
 #print axioms dense_lower
 #print axioms bits

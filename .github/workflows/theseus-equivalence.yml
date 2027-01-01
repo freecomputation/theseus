@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Exercise Rust checks
+        run: |
+          rustfmt --edition 2021 --check equivalence/check.rs
+          rustc --edition=2021 -D warnings -C overflow-checks=yes -O equivalence/check.rs -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check"
       - name: Install Lean 4.8.0
         run: |
           cd "$RUNNER_TEMP"
@@ -28,6 +33,6 @@ jobs:
       - name: Check the induction
         run: |
           lean --version
-          grep -E '(theorem|lemma) .*xor' "$RUNNER_TEMP/lean-4.8.0-linux/src/lean/Init/Data/Nat/Bitwise/Lemmas.lean" || true
+          grep -E '(theorem|lemma) .*(testBit|xor)' "$RUNNER_TEMP/lean-4.8.0-linux/src/lean/Init/Data/Nat/Bitwise/Lemmas.lean" || true
           lean -DwarningAsError=true equivalence/Simulation.lean
           lean -DwarningAsError=true equivalence/Private.lean
