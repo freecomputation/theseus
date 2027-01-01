@@ -10,7 +10,7 @@ qemu=${QEMU:-qemu-system-x86_64}
 "$qemu" --version
 rustc --version
 go version
-for name in a b ab ba shortab shortba fault; do
+for name in a b ab ba shortab shortba fault wrongword wrongcursor; do
     set --
     case $name in
         b|ba|shortba) base=0x400000; limit=0x410000; set -- --cfg beta ;;
@@ -18,6 +18,7 @@ for name in a b ab ba shortab shortba fault; do
     esac
     case $name in
         a|b) set -- "$@" --cfg steady ;;
+        wrong*) set -- "$@" --cfg compact --cfg "$name" ;;
         short*) set -- "$@" --cfg compact ;;
         fault) set -- "$@" --cfg fault ;;
     esac
