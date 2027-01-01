@@ -36,3 +36,4 @@ for mode in alternate missing delayed race; do
     test "$(grep -c '^slice ' "$trace")" = 100
     grep -q '^pass .* 4003 6 1 0 1 500500 207088$' "$trace"
 done
+go run repeat/verify.go "$out"

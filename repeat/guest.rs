@@ -10,7 +10,8 @@ use owner::{Cpu, Gate, Result as Claim, Ticket};
 
 // Both paths in the existing startup code jump with 16-byte-aligned
 // separate stacks. Enable SSE for the i686 Rust ABI before the first call.
-global_asm!(r#"
+global_asm!(
+    r#"
     .section .entry,"ax"
     .global repeat_entry
 repeat_entry:
@@ -23,19 +24,26 @@ repeat_entry:
     mov cr4, eax
     call repeat_main
     ud2
-"#);
+"#
+);
 
 fn print(s: &str) {
     for c in s.bytes() {
         // QEMU debugcon, with no shared UART state.
-        unsafe { asm!("out 0xe9, al", in("al") c, options(nostack, nomem)); }
+        unsafe {
+            asm!("out 0xe9, al", in("al") c, options(nostack, nomem));
+        }
     }
 }
 
 fn digits(n: u32) {
-    if n >= 10 { digits(n / 10); }
+    if n >= 10 {
+        digits(n / 10);
+    }
     let c = b'0' + (n % 10) as u8;
-    unsafe { asm!("out 0xe9, al", in("al") c, options(nostack, nomem)); }
+    unsafe {
+        asm!("out 0xe9, al", in("al") c, options(nostack, nomem));
+    }
 }
 
 fn field(n: u32) {
@@ -44,8 +52,12 @@ fn field(n: u32) {
 }
 
 fn exit(code: u32) -> ! {
-    unsafe { asm!("out dx, eax", in("dx") 0xf4u16, in("eax") code, options(nostack)); }
-    loop { core::hint::spin_loop(); }
+    unsafe {
+        asm!("out dx, eax", in("dx") 0xf4u16, in("eax") code, options(nostack));
+    }
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 // Prebuilt i686 core retains this reference even for panic=abort.
@@ -81,7 +93,9 @@ fn state() {
     field(STEPS.load(SeqCst));
     field(PC.load(SeqCst));
     field(HALTED.load(SeqCst));
-    for r in &R { field(r.load(SeqCst)); }
+    for r in &R {
+        field(r.load(SeqCst));
+    }
     print("\n");
 }
 
@@ -101,7 +115,10 @@ fn advance(count: u32) {
             2 => c += a,
             3 => d ^= c,
             4 => a -= b,
-            5 if a != 0 => { pc = 2; continue; }
+            5 if a != 0 => {
+                pc = 2;
+                continue;
+            }
             5 => (),
             6 => {
                 assert_eq!(i + 1, count);
@@ -112,7 +129,9 @@ fn advance(count: u32) {
         }
         pc += 1;
     }
-    for (cell, value) in R.iter().zip([a, b, c, d]) { cell.store(value, SeqCst); }
+    for (cell, value) in R.iter().zip([a, b, c, d]) {
+        cell.store(value, SeqCst);
+    }
     PC.store(pc, SeqCst);
     STEPS.fetch_add(count, SeqCst);
 }
@@ -146,7 +165,9 @@ fn attempt(ticket: Ticket, cpu: Cpu, id: u32) -> bool {
 }
 
 fn wait(cell: &Word, want: u32) {
-    while cell.load(SeqCst) < want { core::hint::spin_loop(); }
+    while cell.load(SeqCst) < want {
+        core::hint::spin_loop();
+    }
 }
 
 #[no_mangle]
@@ -171,12 +192,16 @@ pub extern "C" fn repeat_main() -> ! {
         MAIL.store(INITIAL.1.generation(), SeqCst);
     } else {
         AP_ONLINE.store(1, SeqCst);
-        while MAIL.load(SeqCst) == u32::MAX { core::hint::spin_loop(); }
+        while MAIL.load(SeqCst) == u32::MAX {
+            core::hint::spin_loop();
+        }
     }
 
     if id == 1 && cfg!(missing) {
         AP_DONE.store(1, SeqCst);
-        loop { core::hint::spin_loop(); }
+        loop {
+            core::hint::spin_loop();
+        }
     }
 
     for g in 0..ROUNDS {
@@ -197,7 +222,9 @@ pub extern "C" fn repeat_main() -> ! {
             wait(&MAIL, g + 1);
             assert_eq!(MAIL.load(SeqCst), g + 1);
             reject(t, cpu);
-            if g != 0 { reject(INITIAL.1, cpu); }
+            if g != 0 {
+                reject(INITIAL.1, cpu);
+            }
             print("late");
             field(g);
             field(g + 1);
@@ -212,7 +239,9 @@ pub extern "C" fn repeat_main() -> ! {
     }
     if id == 1 {
         AP_DONE.store(1, SeqCst);
-        loop { core::hint::spin_loop(); }
+        loop {
+            core::hint::spin_loop();
+        }
     }
     wait(&AP_DONE, 1);
     reject(INITIAL.1, cpu);

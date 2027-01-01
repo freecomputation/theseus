@@ -1,7 +1,7 @@
 name: Theseus repeated ownership
 on:
   push:
-    branches: [experiment-21]
+    branches: [main, experiment-21]
     paths: ['repeat/**', '.github/workflows/theseus-repeat.yml']
   workflow_dispatch:
 permissions:
@@ -14,27 +14,19 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Test the 32-bit ownership gate
+      - name: Test the gate and verify archived trials
         run: |
           rustc --version
-          rustc --edition=2021 -D warnings -O -C overflow-checks=yes --test repeat/owner.rs -o "$RUNNER_TEMP/owner"
-          "$RUNNER_TEMP/owner" --nocapture --test-threads=1
+          go version
+          sh repeat/check.sh
       - name: Install the i686 Rust libraries and QEMU
+        if: github.ref == 'refs/heads/experiment-21' || github.event_name == 'workflow_dispatch'
         run: |
           rustup target add i686-unknown-linux-gnu
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86
       - name: Run four two-processor trials
-        run: sh repeat/run.sh "$RUNNER_TEMP/theseus-repeat"
-      - name: Verify the observed arithmetic, CPU order and negative controls
-        run: go run repeat/verify.go "$RUNNER_TEMP/theseus-repeat"
-      - name: Check source formatting on the build host
-        if: always()
+        if: github.ref == 'refs/heads/experiment-21' || github.event_name == 'workflow_dispatch'
         run: |
-          rustfmt --edition 2021 repeat/guest.rs repeat/owner.rs
-          gofmt -w repeat/verify.go
-          for f in repeat/guest.rs repeat/owner.rs repeat/verify.go; do
-            echo "formatted $f"
-            sed 's/^/source|/' "$f"
-            echo "end-of-file $f"
-          done
+          sh repeat/run.sh "$RUNNER_TEMP/theseus-repeat"
+          sha256sum "$RUNNER_TEMP"/theseus-repeat/*.log

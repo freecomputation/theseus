@@ -58,7 +58,11 @@ impl Gate {
         }
         let open = generation << 2;
         let owned = open | who as u32;
-        if self.0.compare_exchange(open, owned, SeqCst, SeqCst).is_err() {
+        if self
+            .0
+            .compare_exchange(open, owned, SeqCst, SeqCst)
+            .is_err()
+        {
             return Result::Denied;
         }
 
@@ -72,7 +76,10 @@ impl Gate {
         };
         // Only this winner can reach publication. No payload accesses
         // by this owner after this operation. No timeout steals ownership.
-        assert_eq!(self.0.compare_exchange(owned, word, SeqCst, SeqCst), Ok(owned));
+        assert_eq!(
+            self.0.compare_exchange(owned, word, SeqCst, SeqCst),
+            Ok(owned)
+        );
         result
     }
 }
@@ -84,7 +91,10 @@ mod tests {
     fn reject(gate: &Gate, ticket: Ticket) {
         let old = gate.0.load(SeqCst);
         for cpu in [Cpu::Ap, Cpu::Bsp] {
-            assert_eq!(gate.run(ticket, cpu, || panic!("stale work")), Result::Denied);
+            assert_eq!(
+                gate.run(ticket, cpu, || panic!("stale work")),
+                Result::Denied
+            );
             assert_eq!(gate.0.load(SeqCst), old);
         }
     }
@@ -97,11 +107,14 @@ mod tests {
         reject(&gate, last);
         assert_eq!(gate.run(old, Cpu::Bsp, || true), Result::Next(last));
         reject(&gate, old);
-        assert_eq!(gate.run(last, Cpu::Bsp, || {
-            reject(&gate, old);
-            reject(&gate, last);
-            true
-        }), Result::Exhausted);
+        assert_eq!(
+            gate.run(last, Cpu::Bsp, || {
+                reject(&gate, old);
+                reject(&gate, last);
+                true
+            }),
+            Result::Exhausted
+        );
         assert_eq!(gate.0.load(SeqCst), STOP);
         for t in [old, last, Ticket(0), Ticket(LAST + 1), Ticket(u32::MAX)] {
             reject(&gate, t);
@@ -111,9 +124,8 @@ mod tests {
     #[test]
     fn no_takeover_after_claim() {
         let (gate, ticket) = Gate::start();
-        let crash = std::panic::catch_unwind(|| {
-            gate.run(ticket, Cpu::Ap, || panic!("interrupted winner"))
-        });
+        let crash =
+            std::panic::catch_unwind(|| gate.run(ticket, Cpu::Ap, || panic!("interrupted winner")));
         assert!(crash.is_err());
         reject(&gate, ticket);
         assert_eq!(gate.0.load(SeqCst), Cpu::Ap as u32);
@@ -146,13 +158,21 @@ mod tests {
             });
             let outcome = match (ap, bsp) {
                 (Result::Denied, Result::Denied) => panic!("no winner"),
-                (x, Result::Denied) => { wins[0] += 1; x }
-                (Result::Denied, x) => { wins[1] += 1; x }
+                (x, Result::Denied) => {
+                    wins[0] += 1;
+                    x
+                }
+                (Result::Denied, x) => {
+                    wins[1] += 1;
+                    x
+                }
                 _ => panic!("two winners"),
             };
             reject(&gate, ticket);
             if i < 99 {
-                let Result::Next(next) = outcome else { panic!("missing next ticket") };
+                let Result::Next(next) = outcome else {
+                    panic!("missing next ticket")
+                };
                 ticket = next;
             } else {
                 assert_eq!(outcome, Result::Done);
@@ -160,6 +180,60 @@ mod tests {
         }
         assert_eq!(commits.load(SeqCst), 100);
         assert_eq!(gate.0.load(SeqCst), STOP);
-        println!("100 races, AP wins {}, BSP wins {}, 100 commits", wins[0], wins[1]);
+        println!(
+            "100 races, AP wins {}, BSP wins {}, 100 commits",
+            wins[0], wins[1]
+        );
+    }
+
+    #[test]
+    fn stale_claim_controls() {
+        // Enumerate the linearization orders of a delayed AP invitation,
+        // a current AP invitation and a current BSP fallback. Only the
+        // controls deliberately truncate the invitation before comparison.
+        let orders = [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+        ];
+        for current in [1u32, 2] {
+            let mut stale = [0, 0, 0];
+            for order in orders {
+                for (i, mask) in [0, 1, LAST].into_iter().enumerate() {
+                    let (gate, old) = Gate::start();
+                    let mut now = old;
+                    for _ in 0..current {
+                        let Result::Next(t) = gate.run(now, Cpu::Bsp, || true) else {
+                            panic!("failed to publish");
+                        };
+                        now = t;
+                    }
+                    // For a short tag, replace the current OPEN encoding
+                    // with its truncated equivalent. Work ends on this claim.
+                    gate.0.store((current & mask) << 2, SeqCst);
+                    let mut winners = Vec::new();
+                    for which in order {
+                        let generation = if which == 0 { old } else { now };
+                        let t = Ticket::delivered(generation.generation() & mask);
+                        let cpu = if which == 2 { Cpu::Bsp } else { Cpu::Ap };
+                        gate.run(t, cpu, || {
+                            winners.push(which);
+                            false
+                        });
+                    }
+                    assert_eq!(winners.len(), 1);
+                    if winners[0] == 0 {
+                        stale[i] += 1;
+                    } else {
+                        assert_eq!(winners[0], *order.iter().find(|&&w| w != 0).unwrap());
+                    }
+                }
+            }
+            assert_eq!(stale, if current == 1 { [2, 0, 0] } else { [2, 2, 0] });
+            println!("generation {current}: stale wins in 6 orders, untagged/1-bit/full {stale:?}");
+        }
     }
 }
