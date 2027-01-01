@@ -1,0 +1,24 @@
+name: Theseus bounded TCP handoff
+on:
+  push:
+    branches: [tcp-23, main]
+    paths: ['minimal-tcp/**', '.github/workflows/theseus-minimal-tcp.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Prepare reference environment and run two guests
+        run: |
+          rustc --version
+          rustup target add i686-unknown-linux-gnu
+          curl -fsSL --retry 3 https://zlib.net/fossils/zlib-1.3.1.tar.gz -o "$RUNNER_TEMP/zlib.tgz"
+          sha256sum "$RUNNER_TEMP/zlib.tgz"
+          docker run --rm -v "$RUNNER_TEMP/zlib.tgz:/zlib.tgz:ro" \
+             -v "$PWD:/src:ro" -w /src debian:trixie-slim sh minimal-tcp/container.sh
