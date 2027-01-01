@@ -201,8 +201,8 @@ func (m *monitor) ioStats() (uint64, uint64) {
 	panic(fmt.Sprintf("missing scratch disk %v", rows))
 }
 
-// A 47-bit body uses the trusted starting kernel and alternation to
-// identify the parity of the cut. The 48-bit body needs no such context.
+// A 47-bit body indexes reports within a phase. A 48-bit body indexes
+// all reports together. The frame width counts every transmitted bit.
 type frameProfile struct {
 	family string
 	body   uint32
@@ -230,6 +230,18 @@ func profile(boot string) frameProfile {
 		return frameProfile{"fix", 47, 48, true}
 	case "skewab", "skewba", "joint", "jointpar":
 		return frameProfile{"skew", 47, 48, false}
+	case "bareab", "bareba", "collision":
+		return frameProfile{"bare", 47, 48, false}
+	case "blindab", "blindba":
+		return frameProfile{"blind", 47, 48, true}
+	case "guardab", "guardba":
+		return frameProfile{"guard", 47, 49, false}
+	case "guardfixab", "guardfixba":
+		return frameProfile{"guardfix", 47, 49, true}
+	case "guardbadab", "guardbadba", "guarddouble", "guardmixed", "guardpad":
+		return frameProfile{"guardbad", 47, 49, false}
+	case "guardbothab", "guardbothba":
+		return frameProfile{"guardboth", 47, 49, true}
 	}
 	return frameProfile{}
 }
@@ -285,6 +297,14 @@ func (f frameProfile) side() bool {
 	return f.family == "side" || f.family == "fix" || f.family == "skew"
 }
 
+func (f frameProfile) split() bool {
+	return f.family == "bare" || f.family == "blind" || strings.HasPrefix(f.family, "guard")
+}
+
+func (f frameProfile) wrongStart() bool {
+	return f.family == "blind" || f.family == "guardbad" || f.family == "guardboth"
+}
+
 const low47 = 1<<47 - 1
 const low48 = 1<<48 - 1
 
@@ -321,15 +341,75 @@ func (f frameProfile) checkSide(boot string, wire uint64, sender, start, want ui
 	return want
 }
 
+// Compute the syndrome without the receiver's estimate. In six bytes the
+// XOR of all wire bits predicts the missing phase. A single wire fault
+// reverses that prediction and adds column 48 to the error syndrome.
+func (f frameProfile) checkSplit(boot string, wire uint64, sender, start, g, want uint32) uint32 {
+	if boot == "guardpad" {
+		verify(wire>>49 == 1, "missing seventh-byte padding fault")
+		return 0
+	}
+	verify(wire>>f.width == 0, "nonzero split padding")
+	phase := uint32(wire >> 48)
+	odd := bits.OnesCount64(wire)%2 != 0
+	if f.width == 48 && odd {
+		phase = 1
+	}
+	syndrome := 48 * phase
+	for w := wire & low47; w != 0; w &= w - 1 {
+		syndrome ^= uint32(bits.TrailingZeros64(w) + 1)
+	}
+	var pos uint32
+	if f.width == 48 {
+		if syndrome != 0 {
+			phase ^= 1
+			pos = syndrome ^ 48
+			if pos == 0 {
+				pos = 48
+			}
+		}
+	} else if odd {
+		pos = syndrome
+		switch syndrome {
+		case 0:
+			pos = 48 // Overall parity.
+		case 48:
+			pos = 49 // Appended phase.
+			phase ^= 1
+		}
+	} else if boot == "guarddouble" || boot == "guardmixed" {
+		expected := map[string]uint32{"guarddouble": 48, "guardmixed": 51}
+		verify(syndrome == expected[boot], "wrong guard syndrome %d", syndrome)
+		return 0
+	} else {
+		verify(syndrome == 0, "unexpected frame pair")
+	}
+	verify(pos == want, "split position %d want %d", pos, want)
+	if f.wrongStart() {
+		start ^= 1
+	}
+	if boot == "collision" && g == 1 {
+		g++ // False correction moves the first odd report to the even phase.
+	}
+	verify(phase == g%2, "split phase %d at generation %d", phase, g)
+	hint := sender ^ 1 ^ start
+	if phase != hint {
+		pos |= 0x80
+	}
+	return pos
+}
+
 func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, start, g, cursor, stream uint32) uint32 {
 	rank := f.rank(g, cursor, stream)
 	var code uint64
-	if f.side() {
-		// Encode 42 data bits in the existing extended code, then puncture
-		// virtual position 48. The sender uses the actual generation.
+	if f.side() || f.split() {
+		// The guard profiles append the omitted bit to the six-byte frame.
 		word := profile("wideab").encode(rank | uint64(g&1)<<41)
 		verify(word>>47&1 == uint64(g&1), "missing systematic phase bit")
 		code = word&low47 | word>>48<<47
+		if f.width == 49 {
+			code |= uint64(g&1) << 48
+		}
 	} else {
 		code = f.encode(rank)
 	}
@@ -338,6 +418,13 @@ func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, start, g
 	case f.repair:
 		position = (g-1)%f.width + 1
 		code ^= 1 << (position - 1)
+	case boot == "collision" && g == 1:
+		code ^= 1<<15 | 1<<31
+		position = 48
+	case boot == "guarddouble":
+		code ^= 1<<15 | 1<<31
+	case boot == "guardmixed":
+		code ^= 4 | 1<<48
 	case boot == "sdouble":
 		code ^= 3
 	case boot == "joint":
@@ -358,7 +445,7 @@ func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, start, g
 		code ^= 3
 	case boot == "wmixed" || boot == "pmixed":
 		code ^= 4 | 1<<f.body
-	case boot == "wpadding":
+	case boot == "wpadding" || boot == "guardpad":
 		code ^= 1 << 49
 	}
 	verify(zero(m.dump(0x200000+0x200000*sender, 0x80000, filepath.Join(dir, "old"))), "old slot at cut %d", g)
@@ -369,6 +456,9 @@ func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, start, g
 	verify(wire == code && zero(mail[n:]), "shield frame %s cut %d: %x want %x", boot, g, mail[:n], code)
 	if f.side() {
 		return f.checkSide(boot, wire, sender, start, position)
+	}
+	if f.split() {
+		return f.checkSplit(boot, wire, sender, start, g, position)
 	}
 	var syndrome uint32
 	mask := uint64(1)<<f.body - 1
@@ -591,6 +681,10 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				break
 			}
 			line(sc, "corrected", position)
+			if frame.split() && position&0x80 != 0 {
+				hints++
+				position &^= 0x80
+			}
 			if frame.side() && position == 49 {
 				hints++
 			} else if position != 0 {
@@ -692,7 +786,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				s[8] ^= 1 << 31
 			case "wrongcursor":
 				cursor = 2
-			case "shift":
+			case "shift", "collision":
 				// Rank prefix zero means (1,1) at odd cuts and (2,2) at
 				// even ones. Reconstruct the predicted wrong arithmetic
 				// state without sending a request or changing the disk.
@@ -728,19 +822,30 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	if shield {
 		switch {
 		case bad:
-			verify(inspected == 1 && changes == 0 && corrections == 0, "rejection count")
+			verify(inspected == 1 && changes == 0 && corrections == 0 && hints == 0, "rejection count")
 		case frame.repair:
 			verify(corrections == 100 && positions == (1<<frame.width)-1, "single-bit coverage")
 		case boot == "alias":
 			verify(corrections == 1 && positions == 4, "alias correction")
+		case boot == "collision":
+			verify(corrections == 1 && positions == 1<<47, "collision correction")
 		default:
 			verify(corrections == 0, "clean frame changed")
 		}
 		expected := uint32(100)
-		if mode == "shift" {
+		if mode == "shift" || mode == "collision" {
 			expected = 99
 		}
 		verify(bad || inspected == expected && changes == expected, "shield handoff count")
+		if frame.split() {
+			wantHints := uint32(0)
+			if frame.wrongStart() || mode == "collision" {
+				wantHints = changes
+			}
+			verify(hints == wantHints, "split hint count %d want %d", hints, wantHints)
+			fmt.Printf("SPLIT %s inspected=%d accepted=%d frame_corrected=%d hint_corrected=%d positions=%d frame_bits=%d frame_bytes=%d sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, hints, bits.OnesCount64(positions), frame.width, (frame.width+7)/8, sectors, commands, commands, status, sha256.Sum256(disk))
+			return trace.String()
+		}
 		if frame.side() {
 			wantHints := uint32(0)
 			if frame.family == "skew" && !bad {
@@ -881,5 +986,17 @@ func main() {
 	for _, boot := range []string{"sdouble", "joint", "jointpar"} {
 		trial(root, boot, 0, true, true)
 	}
+	for _, family := range []string{"bare", "blind", "guard", "guardfix", "guardbad", "guardboth"} {
+		checkFamily(family)
+	}
+	for _, boot := range []string{"guarddouble", "guardmixed", "guardpad"} {
+		trial(root, boot, 0, true, true)
+	}
+	collision := strings.Split(strings.TrimSpace(trial(root, "collision", 0, true, false)), "\n")
+	verify(len(collision) == len(shift), "collision length")
+	for i := range shift {
+		verify(collision[i] == shift[i], "collision differs from shift at row %d", i)
+	}
+	fmt.Printf("SPLIT-CONTROL requests=%d first_changed_report=%s\n", len(collision)-1, collision[2])
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

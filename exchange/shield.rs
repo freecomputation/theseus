@@ -1,8 +1,8 @@
-//! Experiments 32 through 34. The jump authorizes consumption of the mailbox.
+//! Experiments 32 through 35. The jump authorizes consumption of the mailbox.
 //! The receiver needs no length, tag, preceding checkpoint or disk read.
 use super::*;
 
-const WIDTH: u32 = if cfg!(wide) { 49 } else { 48 };
+const WIDTH: u32 = 48 + cfg!(any(wide, guard)) as u32;
 const START_B: bool = cfg!(start_b);
 
 fn send<const N: usize>(dest: u32, frame: [u8; N]) {
@@ -18,7 +18,11 @@ pub fn stage(dest: u32, s: &[u32; 9], cursor: u32) {
     for (i, word) in restore(g, s[8]).iter().enumerate() {
         assert_eq!(*word, load(LIVE + 4 * i as u32));
     }
-    if cfg!(side) {
+    if cfg!(guard) {
+        send(dest, ready::guard_encode(g, cursor, s[8]).unwrap());
+    } else if cfg!(bare) {
+        send(dest, ready::bare_encode(g, cursor, s[8]).unwrap());
+    } else if cfg!(side) {
         // Derive the phase from the live state even for a misconfigured build.
         send(dest, ready::side_encode(g, cursor, s[8]).unwrap());
     } else if cfg!(wide) {
@@ -48,6 +52,9 @@ pub fn stage(dest: u32, s: &[u32; 9], cursor: u32) {
     } else if cfg!(alias) {
         flip(1);
         flip(2);
+    } else if cfg!(cross) {
+        flip(16);
+        flip(32);
     } else if cfg!(mixed) {
         flip(3);
         flip(WIDTH);
@@ -68,7 +75,11 @@ pub fn recover() -> Option<([u32; 9], usize)> {
     // The peer verifies physical bytes and the cleared former slot here.
     say("sealed\n");
     assert_eq!(input(1), 11);
-    let (g, cursor, stream, corrected) = if cfg!(side) {
+    let (g, cursor, stream, corrected) = if cfg!(guard) {
+        ready::guard_decode(frame(), B != START_B)?
+    } else if cfg!(bare) {
+        ready::bare_decode(frame(), B != START_B)?
+    } else if cfg!(side) {
         ready::side_decode(frame(), B != START_B)?
     } else if cfg!(wide) {
         ready::wide_decode(frame())?

@@ -1,4 +1,4 @@
-//! Experiments 32-34. Rank the complete ready report without a prior
+//! Experiments 32-35. Rank the complete ready report without a prior
 //! checkpoint. The side-bit format can repair a wrong parity estimate.
 #[path = "extended.rs"]
 mod extended;
@@ -8,6 +8,8 @@ mod phase;
 pub mod protected;
 #[path = "side.rs"]
 mod side;
+#[path = "split.rs"]
+mod split;
 
 fn width(g: u32) -> u32 {
     (g + 1).min(8)
@@ -107,6 +109,26 @@ pub fn side_encode(g: u32, cursor: u32, stream: u32) -> Option<[u8; 6]> {
 pub fn side_decode(frame: [u8; 6], hint: bool) -> Option<(u32, u32, u32, u8)> {
     let (data, odd, corrected) = side::decode(frame, hint)?;
     phase_unrank(data, odd, corrected)
+}
+
+// Experiment 35. Recover the phase from the frame, using the hint only
+// to report a mismatch. The high status bit is independent of position.
+pub fn bare_encode(g: u32, cursor: u32, stream: u32) -> Option<[u8; 6]> {
+    split::encode6(phase_rank(g, cursor, stream)?, g & 1 == 1)
+}
+
+pub fn bare_decode(frame: [u8; 6], hint: bool) -> Option<(u32, u32, u32, u8)> {
+    let (data, odd, status) = split::decode6(frame, hint)?;
+    phase_unrank(data, odd, status)
+}
+
+pub fn guard_encode(g: u32, cursor: u32, stream: u32) -> Option<[u8; 7]> {
+    split::encode7(phase_rank(g, cursor, stream)?, g & 1 == 1)
+}
+
+pub fn guard_decode(frame: [u8; 7], hint: bool) -> Option<(u32, u32, u32, u8)> {
+    let (data, odd, status) = split::decode7(frame, hint)?;
+    phase_unrank(data, odd, status)
 }
 
 #[cfg(test)]
@@ -275,5 +297,55 @@ mod tests {
         assert_eq!(second, [0; 6]);
         assert_eq!(side_decode(first, false), Some((1, 1, 0, 49)));
         assert_eq!(side_decode(second, true), Some((2, 2, 0, 49)));
+    }
+
+    #[test]
+    fn separate_frame_errors_from_bad_estimates() {
+        let (mut wrong, mut refused, mut guarded) = (0, 0, 0);
+        for g in 1u32..=100 {
+            let odd = g % 2 != 0;
+            for j in 0..width(g) {
+                let c = (g + j) % 8;
+                let word = (g * 65536 + c) ^ 0xe2786274;
+                let short = bare_encode(g, c, word).unwrap();
+                let long = guard_encode(g, c, word).unwrap();
+                assert_eq!(short, side_encode(g, c, word).unwrap());
+                assert_eq!(short[..], long[..6]);
+                assert_eq!(long[6], odd as u8);
+                for hint in [false, true] {
+                    let flag = if hint == odd { 0 } else { 128 };
+                    let clean = Some((g, c, word, flag));
+                    assert_eq!(bare_decode(short, hint), clean);
+                    assert_eq!(guard_decode(long, hint), clean);
+                    for a in 0..49 {
+                        let want = Some((g, c, word, flag | (a + 1) as u8));
+                        let mut damaged = long;
+                        damaged[a / 8] ^= 1 << (a % 8);
+                        assert_eq!(guard_decode(damaged, hint), want);
+                        if a < 48 {
+                            assert_eq!(bare_decode(flip(short, a), hint), want);
+                        }
+                        for b in a + 1..49 {
+                            let mut two = damaged;
+                            two[b / 8] ^= 1 << (b % 8);
+                            assert!(guard_decode(two, hint).is_none());
+                            guarded += 1;
+                            if b < 48 {
+                                let pair = flip(flip(short, a), b);
+                                if let Some((other, _, _, status)) = bare_decode(pair, hint) {
+                                    assert_ne!(other % 2, g % 2);
+                                    assert_eq!(status >= 128, hint == odd);
+                                    wrong += 1;
+                                } else {
+                                    refused += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(guarded, 2 * 916104);
+        assert_eq!((wrong, refused), (2 * 571104, 2 * 307608));
     }
 }
