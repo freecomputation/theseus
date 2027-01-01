@@ -1,5 +1,6 @@
 closure: 3136 control states, 6272 transfers, 6208 request edges, 111744 dispatch checks
 terminal: [101, 4003, 6, 1, 0, 1, 500500, 207088]
 private channel: 3290 single-bit omission witnesses at generations 7..100
+dense code: 779 consecutive slots, 3345779523584 reports, 4674 witness paths
 traces: 16 runs, 1204 transfers, 1616 full prefix comparisons, 2424 sector readbacks
 controls: bad lengths and 248 invalid tags rejected, cursor reset, word loss, double dispatch, readback flip and raw leakage observed

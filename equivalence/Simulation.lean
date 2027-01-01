@@ -31,7 +31,7 @@ structure Physical (C W D : Type) where
   reverse : Bool
 
 inductive Event where
-  | replace (order : Bool)
+  | replace (order short : Bool)
   | reject
   | feed (i : Request)
 
@@ -91,33 +91,33 @@ theorem forward (s : Physical C W D) (i : Request) :
 -- Erasure leaves exactly the requests consumed by the uninterrupted run.
 def erase : List Event → List Request
   | [] => []
-  | .replace _ :: es => erase es
+  | .replace _ _ :: es => erase es
   | .reject :: es => erase es
   | .feed i :: es => i :: erase es
 
--- Return the pre-dispatch pair and complete logical state after *each*
+-- Return the pre-dispatch report and complete logical state after *each*
 -- step, together with the final state even for administrative-only scripts.
 abbrev Transcript (C W D : Type) :=
-  List (W × Nat × Visible C W D) × Visible C W D
+  List (Nat × W × Nat × Visible C W D) × Visible C W D
 
-def recordRound (old : W) (first : Nat) (s : Visible C W D) (r : Transcript C W D) :
+def recordRound (g : Nat) (old : W) (first : Nat) (s : Visible C W D) (r : Transcript C W D) :
     Transcript C W D :=
-  ((old, first, s) :: r.1, r.2)
+  ((g, old, first, s) :: r.1, r.2)
 
 def uninterrupted (s : Visible C W D) : List Request → Transcript C W D
   | [] => ([], s)
   | i :: is =>
       let t := ideal p s i
-      recordRound s.body.stream s.cursor t (uninterrupted t is)
+      recordRound s.body.generation s.body.stream s.cursor t (uninterrupted t is)
 
 def switching (s : Physical C W D) :
     List Event → Transcript C W D
   | [] => ([], project s)
-  | .replace order :: es => switching (transfer s order) es
+  | .replace order _ :: es => switching (transfer s order) es
   | .reject :: es => switching s es
   | .feed i :: es =>
       let t := concrete p s i
-      recordRound s.body.stream (s.raw / 2) (project t) (switching t es)
+      recordRound s.body.generation s.body.stream (s.raw / 2) (project t) (switching t es)
 
 theorem equivalence (s : Physical C W D)
     (es : List Event) :
@@ -126,12 +126,70 @@ theorem equivalence (s : Physical C W D)
   | nil => rfl
   | cons e es ih =>
     cases e with
-    | replace order => simp only [switching, erase, ih, silent]
+    | replace order _ => simp only [switching, erase, ih, silent]
     | reject => simp only [switching, erase, ih]
     | feed i =>
       simp only [switching, erase, uninterrupted, ih, forward]
       rfl
 
+
+-- The private tuple can replace a copied CCM image when the task comes
+-- from the fixed reset value and consumes no stream inputs or device data.
+def taskAt (init : C) : Nat → C
+  | 0 => init
+  | g+1 => p.ccm g (taskAt init g)
+
+def consistent (init : C) (s : Physical C W D) : Prop :=
+  s.body.task = taskAt p init s.body.generation
+
+def rebuild (init : C) (g : Nat) (word : W) (cursor : Nat) (disk : D)
+    (order : Bool) : Physical C W D :=
+  ⟨⟨g, taskAt p init g, word⟩, disk, 2 * cursor, order⟩
+
+theorem restored (init : C) (s : Physical C W D) (order : Bool)
+    (h : consistent p init s) :
+    rebuild p init s.body.generation s.body.stream (s.raw / 2) s.disk order =
+    transfer s order := by
+  unfold consistent at h
+  simp [rebuild, transfer, ← h]
+
+theorem after_request (init : C) (s : Physical C W D) (i : Request)
+    (h : consistent p init s) : consistent p init (concrete p s i) := by
+  unfold consistent at h
+  simp [consistent, concrete, commute, finish, runC, runW, taskAt, h]
+
+theorem after_transfer (init : C) (s : Physical C W D) (order : Bool)
+    (h : consistent p init s) : consistent p init (transfer s order) := h
+
+-- Mixed schedules may choose independently at each handoff whether to
+-- transfer the full image or recover the task from the reset program.
+def replay (init : C) (s : Physical C W D) : List Event → Transcript C W D
+  | [] => ([], project s)
+  | .replace order short :: es =>
+      let t := if short then
+        rebuild p init s.body.generation s.body.stream (s.raw / 2) s.disk order
+        else transfer s order
+      replay init t es
+  | .reject :: es => replay init s es
+  | .feed i :: es =>
+      let t := concrete p s i
+      recordRound s.body.generation s.body.stream (s.raw / 2) (project t) (replay init t es)
+
+theorem replay_equivalence (init : C) (s : Physical C W D)
+    (es : List Event) (h : consistent p init s) :
+    replay p init s es = uninterrupted p (project s) (erase es) := by
+  rw [← equivalence p s es]
+  induction es generalizing s with
+  | nil => rfl
+  | cons e es ih =>
+    cases e with
+    | replace order short =>
+      simp only [replay, switching, restored p init s order h, ite_self]
+      exact ih _ (after_transfer p init s order h)
+    | reject => exact ih _ h
+    | feed i => simp only [replay, switching, ih _ (after_request p init s i h)]
+
+#print axioms replay_equivalence
 #print axioms octets
 #print axioms equivalence
 
