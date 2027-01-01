@@ -1,5 +1,13 @@
 # theseus
 
+[linux halts, theseus continues · 60 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-cpu-retirement-720p.mp4) · [terminal session](retirecpu/results/theseus-cpu-retirement.cast) · [evidence and reproduction](retirecpu/)
+
+linux halted on cpu 0 of a two-cpu virtual machine. theseus continued
+the computation on a reserved second cpu, answered the same tcp client
+and resumed an interrupted amd64 checksum program. the server used
+neither kexec nor a machine reset. the receiving kernel was already
+running. linux memory remained in place.
+
 [watch the live terminal recording · 2 min 13 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-capstone-720p.mp4) · [raw terminal session](demo/results/theseus.cast) · [reproduce both trials](demo/README.md)
 
 a native compression job survived 100 direct switches between two
@@ -8,7 +16,7 @@ stayed open through all 101 reports, eight deliberate packet drops
 and three failed transfers. the final 131,118 compressed bytes matched
 a separate linux run exactly.
 
-in a second experiment, one tcp connection and a portable computation
+in a separate experiment, one tcp connection and a portable computation
 crossed **linux → theseus → netbsd** in a single server vm. linux used
 kexec, a software kernel restart. the 100 direct switches used neither
 kexec nor a machine reset. the physical host stayed in place throughout.
@@ -25,7 +33,7 @@ the virtual machines, checkpoint records and swappable block driver.
 | --- | --- |
 | 11 · native execution | [one unchanged static elf](native/) runs on linux and both research kernels. timer interrupts suspend it inside native instructions |
 | 12 · live tcp | [both queues](flight/) move at every switch. the receiver gets each application record once, despite retransmissions |
-| 13 · linux departure | [linux hands control to theseus](bridge/) through kexec without another firmware boot. a fully restart-free linux exit remains open |
+| 13 · linux departure | [linux halts on cpu 0](retirecpu/) and theseus continues on cpu 1 without kexec. the [three-kernel path](bridge/) uses kexec. same-cpu replacement of linux remains open |
 | 14 · three kernels | [ccm runs on all three](bridge/README.md#one-tcp-connection-through-all-three-kernels). a stock netbsd cksum frame travels suspended through the middle stage. the client stays connected |
 | 15 · automatic recovery | [three pre-commit failures](capstone/README.md#rollback-before-commit) return control to the previous kernel for a clean retry |
 | 16 · physical hardware | [standalone bios cd](bare/) tested on three emulated cpu models. a physical run remains open |
