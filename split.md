@@ -121,6 +121,19 @@ boots are excluded from these totals.
 | guardpad | Padding position 50 | Wrong | Rejected before request 2 |
 | collision | Positions 16 and 32 | Correct | Accepted the wrong generation |
 
+## Replaying the failure without QEMU
+
+From the repository root, run `python3 paper/replay.py` with Python 3.10
+or later. The [standalone replay](paper/replay.py) uses integer arithmetic
+and a byte array to reconstruct the workload. It verifies the 101 reference
+reports and both final disk digests. It also checks that the three
+refusals left the disk exactly as it was after the first request.
+
+Use `python3 paper/replay.py --trace` to print the predicted 100-request
+collision trace. The archive records the first differing report, counts
+and final disk digest for this control. The CSV is a reconstruction.
+The Go observer compares every report of the two wrong runs in QEMU.
+
 ## Reproduction and scope
 
 Use [the disposable VM setup](exchange/#reproduction) and run

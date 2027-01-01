@@ -38,6 +38,13 @@ Each larger suite includes its predecessors. The [first edition of the supplemen
 ends with Experiment 33. The [second edition](https://github.com/freecomputation/theseus/blob/23ef7be2d4bf6bdfb01230abc4857a2a9f26b411/paper/handoffs.pdf)
 ends with Experiment 34.
 
+For a short reproducibility check without a guest or external packages, run
+`python3 paper/replay.py` from the repository root. The [standalone replay](replay.py)
+reconstructs the two histories on page 6, checks the first difference
+and verifies the recorded disk digests. Pass `--trace` to print the
+modeled wrong continuation. The [live test](../split.md) also checks the
+running kernels and guest memory.
+
 To rebuild the supplement from the repository root, use Python 3.10 or newer and
 ReportLab (published version 4.4.10). Run `python3 paper/handoffs.py`.
 The [source](handoffs.py) checks counts, active widths, position coverage and
