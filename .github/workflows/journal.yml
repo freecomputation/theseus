@@ -1,0 +1,50 @@
+name: Journal replacement
+on:
+  push:
+    branches: [main, journal-43]
+    paths: ['relay/**', '.github/workflows/journal.yml', 'exchange/*.rs', 'equivalence/model.rs', 'exchange/results.csv']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  depart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build independent guests
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          qemu-system-x86_64 --version
+          sh relay/build.sh "$RUNNER_TEMP/guests"
+      - run: python3 -u relay/voyage.py depart "$RUNNER_TEMP/guests" "$RUNNER_TEMP/transfer"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sealed-records
+          path: ${{ runner.temp }}/transfer
+          retention-days: 1
+          if-no-files-found: error
+  arrive:
+    needs: depart
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build independent guests
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          qemu-system-x86_64 --version
+          sh relay/build.sh "$RUNNER_TEMP/guests"
+      - uses: actions/download-artifact@v4
+        with:
+          name: sealed-records
+          path: ${{ runner.temp }}/transfer
+      - run: python3 -u relay/voyage.py arrive "$RUNNER_TEMP/guests" "$RUNNER_TEMP/transfer"

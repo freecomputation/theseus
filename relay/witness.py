@@ -60,10 +60,10 @@ class Log:
     def claim(self,expected=None,checkpoint=None):
         with self.db:
             self.db.execute('begin immediate')
-            if expected is not None:
-                current=self.db.execute('select epoch from lease').fetchone()[0]
-                if current!=expected:
-                    return None
+            current=self.db.execute('select epoch from lease').fetchone()[0]
+            # Experiment 43 reserves negative epochs for sealed journals.
+            if current<0 or (expected is not None and current!=expected):
+                return None
             # A standby may have opened before the last owner's final commit.
             self.reload()
             self.db.execute('update lease set epoch=epoch+1')
@@ -79,7 +79,7 @@ class Log:
         # sequence or command from the guest as authorization.
         with self.db:
             self.db.execute('begin immediate')
-            if epoch!=self.db.execute('select epoch from lease').fetchone()[0]:
+            if epoch<=0 or epoch!=self.db.execute('select epoch from lease').fetchone()[0]:
                 return 'fenced'
             if num!=self.g+1 or self.g>=101 or cmd not in (0,1):
                 return 'sequence'
