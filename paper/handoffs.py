@@ -1,7 +1,7 @@
 """Build the research supplement with Python 3.10+ and ReportLab.
 
-From the repository root run python3 paper/handoffs.py. The final table
-comes from the recorded, independently observed runs in the parent directory.
+From the repository root run python3 paper/handoffs.py. Run counts
+come from the recorded, independently observed runs in the parent directory.
 """
 import os
 from pathlib import Path
@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 REPO = 'https://github.com/freecomputation/'
 T = REPO + 'theseus/blob/64e6a0f75055ec65edcd7a3043a7569be3b119f1/'
 A = REPO + 'arbiter-synthesis/blob/023dc5232db9b35dbf337384049f8f4298b037cc/'
+T34 = REPO + 'theseus/blob/041f7c1ce03253ab3c5e23ff8fd46ce2c02b9d92/'
+A34 = REPO + 'arbiter-synthesis/blob/579ed7e10bbd013de6b3ac2e9ac8e131e048645d/'
 TITLE = 'How much does a fault-tolerant handoff cost?'
 ink, dark, teal, gray, line = map(HexColor, (
     '#152B40', '#17202B', '#00645F', '#40556B', '#B2C4CA'))
@@ -71,7 +73,7 @@ def page(index, subject):
     c.bookmarkPage(str(index))
     c.addOutlineEntry(subject, str(index))
     label(L, 744, 'FREE COMPUTATION', 'Helvetica-Bold', 10, teal)
-    label(R, 744, 'COMPUTATIONAL CONTINUITY     /     SUPPLEMENT     01', 'Helvetica-Bold', 9, gray, True)
+    label(R, 744, 'COMPUTATIONAL CONTINUITY     /     SUPPLEMENT     /     REV. 2', 'Helvetica-Bold', 9, gray, True)
     rule(734, ink)
     rule(57)
     label(L, 39, 'The Mathematics of Computational Continuity', 'Times-Italic', 11, teal,
@@ -119,21 +121,21 @@ def finish(y, refs):
 
 
 def first():
-    page(1, 'Experiments 32 and 33')
+    page(1, 'Experiments 32 through 34')
     label(L, 662, 'How much does a fault-tolerant', 'Times-Bold', 30, ink)
     label(L, 630, 'handoff cost?', 'Times-Bold', 30, ink)
     label(L, 600, 'Free Computation', 'Times-Bold', 14, ink)
     label(R, 600, 'Research preprint   /   Systems and automata theory', 'Helvetica', 9.5, gray, True)
-    y = para(579, 'Six bytes suffice to resume a two-task computation and correct any single flipped bit in the handoff. Can those same bytes also guarantee rejection of every two-bit error? The answer depends on whether the receiving kernel knows which kernel started the run.', 13.5, 18)
+    y = para(579, 'Six bytes suffice to resume a two-task computation and correct any single flipped bit in the handoff. Can those same bytes also guarantee rejection of every two-bit error? The answer depends on what the receiver can infer locally and whether that inference is itself checked.', 13.5, 18)
     y = para(y, 'We consider the 100 live boundaries of the Theseus exchange. Before accepting a new request, the successor reports the generation, the logical position of an eight-sector device and a 32-bit stream word. The arithmetic registers follow from the generation. Every different triple therefore requires a different answer, even if the calculation will finish with the same sum.')
     y = heading(y, 'Exact minimum frame lengths, in bits')
     y = table(y-3, [('Receiver context', 'Clean', 'Detect one', 'Correct one', 'Correct one, reject two'),
                     ('No starting-order hint', 42, 43, 48, 49),
                     ('Trusted start and alternation', 41, 42, 47, 48)], [L, 242, 333, 412, R])
-    y = para(y, 'Each column describes a separate guarantee under a fixed-length binary channel. A fault flips a bit at an unknown position. Neither a prior checkpoint nor a disk observation may help the decoder. The program, receiver and transfer of control are trusted.')
+    y = para(y, 'Each column describes a separate guarantee under a fixed-length binary channel. A fault flips a bit at an unknown position. Neither a prior checkpoint nor a disk observation may help the decoder. The program and transfer of control are trusted. Page 4 allows an error in the receiver’s local estimate.')
     y = heading(y, 'A bit supplied by the schedule')
     y = para(y, 'When A and B alternate after every request, a receiver different from the starting owner implies an odd generation. A receiver identical to the starter implies an even one. The receiver can use this one fact to choose a smaller set of possible histories. The saved bit can carry overall parity.')
-    y = para(y, '<b>What if the schedule is wrong?</b> An incorrect starting identity can make a completely intact message produce a wrong answer. The experiment tests this failure independently of the injected memory faults. See page 2 for the bounds and page 3 for the machine evidence.')
+    y = para(y, '<b>What if the schedule is wrong?</b> An incorrect starting identity can make a completely intact message produce a wrong answer. The experiment tests this failure independently of the injected memory faults. Pages 2 and 3 give the proof and machine evidence. Page 4 shows how the receiver can correct its assumption.')
     finish(y, [('Original paper', 'https://freecomputation.org/papers/continuity.pdf'),
                ('Ready-state proof', T+'equivalence/Private.lean'),
                ('Experiment 32', T+'shield.md'), ('Experiment 33', T+'phase.md')])
@@ -179,14 +181,65 @@ def third():
                ('Run instructions', T+'exchange/README.md#reproduction'), ('Source', REPO+'theseus/blob/main/paper/handoffs.py')])
 
 
+def joint_counts():
+    """Check the new measurements against every positive and rejection row."""
+    rows = {}
+    for raw in (HERE.parent / 'side-results.txt').read_text().splitlines():
+        if raw.startswith('SIDE '):
+            _, key, *rest = raw.split()
+            assert key not in rows
+            rows[key] = dict(field.split('=', 1) for field in rest)
+    assert len(rows) == 21
+    totals = [0, 0, 0]
+    for trace in ('', 'stress-', 'sweep-'):
+        for order in ('ab', 'ba'):
+            digest = rows[trace + 'side' + order]['disk']
+            for i, mode in enumerate(('side', 'fix', 'skew')):
+                r = rows[trace + mode + order]
+                assert r['disk'] == digest and r['exit'] == '33'
+                assert r['frame_bits'] == '48' and r['frame_bytes'] == '6'
+                assert r['inspected'] == r['accepted'] == '100'
+                assert int(r['frame_corrected']) == 100 * (i == 1)
+                assert int(r['hint_corrected']) == 100 * (i == 2)
+                assert int(r['positions']) == 48 * (i == 1)
+                totals[i] += int(r['accepted'])
+    for case in ('sdouble', 'joint', 'jointpar'):
+        r = rows[case]
+        assert r['exit'] == '35' and r['accepted'] == '0' and r['inspected'] == '1'
+    return totals
+
+
+def fourth():
+    page(4, 'Experiment 34')
+    label(L, 666, 'Can the receiver correct its own assumption?', 'Times-Bold', 23, ink)
+    y = para(644, 'In Experiment 33, the receiver used its estimate of generation parity to choose a table. If the estimate was wrong, a perfectly intact frame could identify a different computation. We now protect the estimate with the same checks as the message. The sender still writes six bytes.')
+    y = heading(y, 'Check a bit that never crossed the mailbox')
+    y = para(y, 'Append the true odd or even bit to the 41-bit rank. Encode the resulting 42 bits with the 49-bit construction on page 2. Position 48 holds the true phase. Send positions 1 through 47 and 49. The receiver inserts its estimate at the missing position, checks the reconstructed word, and uses the <i>corrected</i> phase to interpret the rank.')
+    y = table(y, [('Ready report (generation, cursor, stream)', 'Old six bytes', 'New six bytes'),
+                  ('Even (2, 2, 0)', '00 00 00 00 00 00', '00 00 00 00 00 00'),
+                  ('Odd (1, 1, 0)', '00 00 00 00 00 00', '00 80 00 80 00 80')], [L, 411, R])
+    y = para(y, 'These two reports now differ at transmitted positions 16, 32 and 48. Their locally supplied phase bits differ as well. The joint distance is four. A receiver relying on just the transmitted bits would see distance three, insufficient for correction of one error and detection of two.')
+    y = heading(y, 'Why six bytes remain necessary')
+    y = para(y, 'For a fixed receiver, either owner may have started. All 779 prefixes remain possible. Counting the local bit along with the transmitted bits, the joint word must distinguish every report and have distance at least four. Page 2 rules out 48 joint bits, so at least 48 transmitted bits are required when one bit comes from the receiver. The construction attains this bound.')
+    clean, fixed, skew = joint_counts()
+    y = heading(y, 'A new control for the earlier failure')
+    y = para(y, f'The 104-boot suite added 21 runs. In the new positive runs, {clean} clean transfers, {fixed} with a damaged frame and {skew} with an incorrect phase estimate all matched the reference. No extra disk read was needed. A wrong estimate paired with a flipped frame bit caused rejection. The one-error allowance is shared. Correcting an estimate for this handoff does not change the configuration.')
+    y = para(y, '<b>Limit.</b> Flipping all three displayed differences can make the even report appear to be the odd report with a bad estimate. No guarantee extends to three errors.', 11, 14)
+    finish(y, [('Distance proof', A34+'docs/side-bit.md'), ('Independent checks', A34+'research/side_bit.py'),
+               ('104-boot record', T34+'side-results.txt'), ('Live protocol', T34+'side.md')])
+
+
 if __name__ == '__main__':
     os.environ['SOURCE_DATE_EPOCH'] = '1798761600'
+    if not __debug__:
+        raise SystemExit('Run without -O to validate the archived results')
     c = Canvas(str(HERE / 'handoffs.pdf'), pagesize=(612, 792), invariant=1)
     c.setCreator("Free Computation")
     c.setTitle(TITLE)
     c.setAuthor('Free Computation')
-    c.setSubject('Supplement to The Mathematics of Computational Continuity, Experiments 32 and 33')
+    c.setSubject('Supplement to The Mathematics of Computational Continuity, Experiments 32 through 34')
     first()
     second()
     third()
+    fourth()
     c.save()
