@@ -2,6 +2,12 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 28 · what the disk reveals](residual.md) · [100 alternate requests](exchange/residual.csv)
+
+given a checkpoint one request behind, the command and the completed
+write, the receiver needed 22–32 additional bits on the exchange trace.
+every cut admitted identical disk bytes with different stream reports.
+
 [experiment 27 · exchanging two kernels](exchange/) · [results](exchange/results.csv) · [research record for 23–27](exchange/record.md)
 
 two freestanding rust kernels alternate in one qemu guest. four runs
