@@ -68,7 +68,7 @@ check-continuity: replay host-replay
 	python3 host/wire_test.py
 
 .PHONY: check-capstone check-all capstone bare
-check-capstone: check-retirecpu
+check-capstone: check-retirecpu check-rejoin
 	python3 -m native.reference --check
 	python3 -m flight.verify flight/results flight/ungated
 	python3 -m unittest flight.verify_test
@@ -98,3 +98,10 @@ check-retirecpu:
 
 retirecpu:
 	python3 -u -m retirecpu.run --native --tcp -o "$(RUN)/cpu.json"
+
+.PHONY: check-rejoin rejoin
+check-rejoin:
+	python3 -m rejoin.archive
+
+rejoin:
+	python3 -um rejoin.run -o "$(RUN)/rejoin.json"
