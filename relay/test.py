@@ -86,25 +86,46 @@ def install(vm,log):
         assert vm.ask('0')==report(0,0,0)
 
 
-def baseline(vm):
+def baseline(vm,original=True):
     assert vm.ask('0')==report(0,0,0)
     replies=[]
     for i,r in enumerate(REF,1):
         line=send(vm,i)
         fields=[int(x,16) for x in line.split()[1:11]]
-        assert fields==[int(r[k],16 if k=='stream' else 10) for k in
+        assert not original or fields==[int(r[k],16 if k=='stream' else 10) for k in
                        ('generation','steps','pc','halt','r0','r1','r2','r3','stream','next')]
         assert line==report(i,fields[-1],fields[-2])
         replies.append(line)
     return replies
 
 
-def finish(log,ref):
+def finish(log,ref,expected_disk):
     rows=[r[0] for r in log.db.execute('select reply from events order by id')]
     assert rows==ref
     image=log.image()
-    assert image=='c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299'
+    assert image==expected_disk
     return sha256(('\n'.join(rows)+'\n').encode()).hexdigest(),image
+
+
+# Independent final-sector construction from the last writer to each LBA.
+def disk_of(ref):
+    from struct import pack
+    disk=bytearray([0xa5])*(1<<20)
+    done=set()
+    for i in reversed(range(len(ref))):
+        x,cmd=requests[i]
+        a=[int(v,16) for v in ref[i].split()[1:]]
+        for offset in range(cmd+1):
+            sector=(a[9]-1-offset)%8
+            if sector in done:
+                continue
+            done.add(sector)
+            w=((i+1)*0x01010101 ^ a[6] ^ a[8] ^ x ^ sector*0x9e3779b9)&0xffffffff
+            for n in range(128):
+                start=(8+sector)*512+4*n
+                disk[start:start+4]=pack('<I',w^n)
+                w=(w*2)%2**32+w//2**31
+    return sha256(disk).hexdigest()
 
 
 def trial(path,ref,guests,mode,cut=0):
@@ -115,11 +136,15 @@ def trial(path,ref,guests,mode,cut=0):
     changes=0
     for i,(x,cmd) in enumerate(requests,1):
         if i==cut and mode=='false':
+            assert log.accept(epoch,i+1,x,cmd,ref[i-1])=='sequence'
             before=log.image()
             bad=send(owner,i,4)
             words=[int(k,16) for k in bad.split()[1:]]
             assert bad==report(words[0],words[9],words[8]) and bad!=ref[i-1]
-            assert log.accept(epoch,i,x,cmd,bad)=='invalid' and log.image()==before
+            assert log.accept(epoch,i,x,cmd,bad)=='invalid'
+            assert log.accept(epoch,i,x,cmd,bad[:12])=='invalid'
+            assert log.accept(epoch,i,x,cmd,ref[i-2])=='invalid'
+            assert log.image()==before and log.g==i-1
             owner=guests[1]
             epoch=log.claim()
             install(owner,log)
@@ -157,14 +182,15 @@ def trial(path,ref,guests,mode,cut=0):
             epoch=log.claim()
             assert log.accept(epoch,i,x,cmd,proposed)=='sequence'
             owner=guests[1]
-            install(owner,log)
-        if mode=='alternate' and i<101:
+            if i<101:
+                install(owner,log)
+        if mode.startswith('alternate') and i<101:
             assert owner.ask('2')=='EMPTY'
             epoch=log.claim()
             owner=guests[1] if owner is guests[0] else guests[0]
             install(owner,log)
             changes+=1
-    h,disk=finish(log,ref)
+    h,disk=finish(log,ref,disk_of(ref))
     log.db.close()
     print('TRIAL',mode,guests[0].name+guests[1].name,'cut',cut,'changes',changes,
           'commits 101',h,disk)
@@ -180,6 +206,7 @@ with ExitStack() as stack:
     inspect(t)
     ref=baseline(t)
     assert baseline(l)==ref
+    assert disk_of(ref)=='c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299'
     print('BASELINES 101 reports each, both match exchange/results.csv')
     for vm in (t,l):
         w=wire(ref[0])
@@ -192,8 +219,15 @@ with ExitStack() as stack:
         for cut in (1,2,49,100,101):
             trial(temp/('false'+a.name+str(cut)),ref,[a,b],'false',cut)
     for mode in ('mid','before','after'):
-        for cut in (1,50,100):
+        for cut in (range(1,102) if mode=="mid" else (1,2,49,50,99,100,101)):
             trial(temp/(mode+str(cut)),ref,[start('T'),l],mode,cut)
     for a,b in [(t,l),(l,t)]:
         trial(temp/('alt'+a.name),ref,[a,b],'alternate')
+    for name,seq in [('edges', [((0,0xffffffff,1,0x80000000)[i%4],1) for i in range(101)]),
+                     ('mixed', [((i*0x9e3779b9+0x73afc518)&0xffffffff,(i//3)%2) for i in range(101)])]:
+        requests[:]=seq
+        ref=baseline(l,False)
+        assert baseline(t,False)==ref
+        for a,b in [(t,l),(l,t)]:
+            trial(temp/(name+a.name),ref,[a,b],'alternate-'+name)
     print('PASS experiments 37-41')
