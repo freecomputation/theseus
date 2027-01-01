@@ -158,3 +158,7 @@ check-recovery:
 	sh recovery/run.sh > "$$tmp"; \
 	cmp recovery/results.csv "$$tmp"; \
 	echo "Recovery matched all 146 archived traces"
+
+.PHONY: check-equivalence
+check-equivalence:
+	sh equivalence/check.sh

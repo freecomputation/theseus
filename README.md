@@ -2,6 +2,13 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 24 · observable equivalence](equivalence/) · [Lean induction](equivalence/Simulation.lean) · [information bounds](equivalence/Private.lean)
+
+the model preserves every committed report across changes of owner.
+its receiver needs 35 bits at a known generation from 7 through
+100, or 42 bits across all 100 live boundaries without that knowledge.
+these counts assume no other history is available before reporting.
+
 [experiment 22b · recovering an unknown write position](recovery/) · [write traces](recovery/results.csv)
 
 a fresh process resumed at the exact next sector in 112 trials.
