@@ -220,7 +220,7 @@ func profile(boot string) frameProfile {
 		return frameProfile{"wide", 48, 49, false}
 	case "healab", "healba":
 		return frameProfile{"heal", 48, 49, true}
-	case "phaseab", "phaseba", "pdouble", "pmixed":
+	case "phaseab", "phaseba", "pdouble", "pmixed", "shift":
 		return frameProfile{"phase", 47, 48, false}
 	case "pairab", "pairba":
 		return frameProfile{"pair", 47, 48, true}
@@ -386,7 +386,11 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		beta = "shortba.bin"
 	}
 	alpha := prefix + "ab.bin"
-	if frame.body == 47 && start == 1 {
+	if mode == "shift" {
+		// Boot an A-first image. Both replacement templates expect B first.
+		// Leave the frame entirely intact and use the ordinary decoders.
+		boot, alpha, beta = "phaseab", "phaseab2.bin", "phaseba2.bin"
+	} else if frame.body == 47 && start == 1 {
 		alpha, beta = prefix+"ab2.bin", prefix+"ba2.bin"
 		boot += "2"
 	}
@@ -619,6 +623,16 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				s[8] ^= 1 << 31
 			case "wrongcursor":
 				cursor = 2
+			case "shift":
+				// Rank prefix zero means (1,1) at odd cuts and (2,2) at
+				// even ones. Reconstruct the predicted wrong arithmetic
+				// state without sending a request or changing the disk.
+				verify(cursor == 1 && next == 1 && cmd == 0, "shift prefix")
+				saved := s[8]
+				s.advance(0)
+				s[8] = saved
+				cursor = 2
+				g++ // The next ready is now 2, not 1.
 			case "alias":
 				// Parity bits 1 and 2 induce correction of data bit 3.
 				s[8] ^= 1
@@ -653,7 +667,11 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		default:
 			verify(corrections == 0, "clean frame changed")
 		}
-		verify(bad || inspected == 100 && changes == 100, "shield handoff count")
+		expected := uint32(100)
+		if mode == "shift" {
+			expected = 99
+		}
+		verify(bad || inspected == expected && changes == expected, "shield handoff count")
 		if frame.width > frame.body {
 			fmt.Printf("EXTENDED %s inspected=%d accepted=%d corrected=%d positions=%d frame_bits=%d frame_bytes=%d sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, bits.OnesCount64(positions), frame.width, (frame.width+7)/8, sectors, commands, commands, status, sha256.Sum256(disk))
 			return trace.String()
@@ -773,5 +791,11 @@ func main() {
 	for _, boot := range []string{"wdouble", "wmixed", "wpadding", "pdouble", "pmixed"} {
 		trial(root, boot, 0, true, true)
 	}
+	shift := strings.Split(strings.TrimSpace(trial(root, "shift", 0, true, false)), "\n")
+	verify(len(shift) == 101 && shift[1] == base[1], "shift prefix")
+	for i := 2; i <= 100; i++ {
+		verify(strings.HasPrefix(shift[i], fmt.Sprintf("%d,", i+1)), "shift generation %d", i)
+	}
+	fmt.Printf("PHASE-CONTROL requests=%d first_changed_report=%s\n", len(shift)-1, shift[2])
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

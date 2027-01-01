@@ -38,7 +38,7 @@ jobs:
           rustup target add i686-unknown-linux-gnu
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86
-      - name: Run 82 independent boots and compare every report
+      - name: Run 83 independent boots and compare every report
         working-directory: theseus
         run: |
           set -eo pipefail
@@ -59,7 +59,7 @@ jobs:
           grep '^SHIELD ' shield-results.txt > "$RUNNER_TEMP/expected"
           grep '^SHIELD ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
-          test "$(grep -c '^EXTENDED ' "$RUNNER_TEMP/out")" = 29
+          test "$(grep -c '^EXTENDED ' "$RUNNER_TEMP/out")" = 30
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"
