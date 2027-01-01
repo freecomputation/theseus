@@ -2,6 +2,12 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 31 · reclaiming the residual](ring.md) · [38-boot results](ring-results.txt)
+
+a four-byte circular buffer served 600 live switches across six runs.
+the peer checked guest memory before recovery and after reclamation.
+the prior checkpoint and disk still supply information.
+
 [experiment 30 · exact-width handoffs](packed.md) · [31-boot results](packed-results.txt) · [continuum of rates](continuum.md)
 
 1,200 packed replacements matched their uninterrupted references in

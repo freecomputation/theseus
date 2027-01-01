@@ -2,6 +2,9 @@
 
 Free Computation · theseus · Experiment 27
 
+[Experiment 31](../ring.md) extends the suite to 38 boots and reuses
+one four-byte residual buffer.
+
 [Experiment 30](../packed.md) extends the suite to 31 boots and checks
 the packed fields in physical guest memory before decoding.
 

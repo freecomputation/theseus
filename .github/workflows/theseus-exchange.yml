@@ -2,7 +2,7 @@ name: Theseus kernel exchange
 on:
   push:
     branches: [main, exchange-27, exchange-29, exchange-30, exchange-31]
-    paths: ['exchange/**', 'live-results.txt', 'packed-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
+    paths: ['exchange/**', 'live-results.txt', 'packed-results.txt', 'ring-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,6 +49,9 @@ jobs:
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           grep '^PACK ' packed-results.txt | sed 's/^PACK sweep-a accepted=0 bits=0 bytes=0 allocation=400 /PACK sweep-a accepted=0 bits=0 bytes=0 allocation=0 /' > "$RUNNER_TEMP/expected"
           grep '^PACK ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          grep '^RING ' ring-results.txt > "$RUNNER_TEMP/expected"
+          grep '^RING ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
