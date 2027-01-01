@@ -46,8 +46,17 @@ fn expected(g: u32, stream: u32) -> Body {
     let terms = |p| full + u32::from(phase >= p);
     let sum = |k| k * (2001 - k) / 2;
     let fold = (1..=terms(2)).map(sum).fold(0, |a, b| a ^ b);
-    [g, t, if full == 1000 { 6 } else { 2 + phase }, u32::from(t == 4003),
-     1000 - terms(3), 1, sum(terms(1)), fold, stream]
+    [
+        g,
+        t,
+        if full == 1000 { 6 } else { 2 + phase },
+        u32::from(t == 4003),
+        1000 - terms(3),
+        1,
+        sum(terms(1)),
+        fold,
+        stream,
+    ]
 }
 
 // Compute a cyclic shift via two concatenated copies and a right shift.
@@ -149,7 +158,10 @@ fn private_channel() {
 }
 
 fn sector(s: Body, request: u32, index: usize) -> Sector {
-    let seed = s[0].wrapping_mul(0x0101_0101) ^ s[6] ^ s[8] ^ request
+    let seed = s[0].wrapping_mul(0x0101_0101)
+        ^ s[6]
+        ^ s[8]
+        ^ request
         ^ (index as u32).wrapping_mul(0x9e37_79b9);
     let mut result = [0; 512];
     for (i, word) in result.chunks_exact_mut(4).enumerate() {
@@ -161,7 +173,8 @@ fn sector(s: Body, request: u32, index: usize) -> Sector {
 
 // Independent disk oracle, generating individual bytes rather than words.
 fn predicted_byte(s: Body, request: u32, index: usize, byte: usize) -> u8 {
-    let seed = (u64::from(s[0]) * 16843009 ^ u64::from(s[6] ^ s[8] ^ request)
+    let seed = (u64::from(s[0]) * 16843009
+        ^ u64::from(s[6] ^ s[8] ^ request)
         ^ (index as u64 * 2654435769)) as u32;
     let i = (byte / 4) as u32;
     ((rotate(seed, i) ^ i) >> (8 * (byte % 4))) as u8

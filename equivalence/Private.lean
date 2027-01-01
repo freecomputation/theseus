@@ -82,7 +82,6 @@ theorem necessary {Code : Type} (hs : Steerable mix)
   have hq : x.val / 8 = y.val / 8 := congrArg Fin.val hw
   exact Fin.ext (by omega)
 
-
 -- Deleting the first input permits deletion of its image.
 private theorem size {n m : Nat} (f : Fin n → Fin m)
     (inj : ∀ i j, f i = f j → i = j) : n ≤ m := by
@@ -115,6 +114,133 @@ theorem lower_bound {n : Nat} (hs : Steerable mix)
     (correct : ∀ s, Reach mix g s → reply (send s) = (s.stream, s.cursor)) :
     34359738368 ≤ n :=
   size (fun i : Packed => send (restore i)) (necessary hs g hg send reply correct)
+
+
+/- Include the generation in the observable tuple. For live cuts 1 through
+   100, use 2,3,...,7 slots for generations 1..6 and 8 thereafter. -/
+
+abbrev Report := Nat × Word × Nat
+abbrev Dense := Fin 3345779523584
+
+def start (g : Nat) : Nat :=
+  if g = 1 then 0 else if g = 2 then 2 else if g = 3 then 5 else
+  if g = 4 then 9 else if g = 5 then 14 else if g = 6 then 20 else
+  27 + 8 * (g - 7)
+
+def generation (j : Nat) : Nat :=
+  if j < 2 then 1 else if j < 5 then 2 else if j < 9 then 3 else
+  if j < 14 then 4 else if j < 20 then 5 else if j < 27 then 6 else
+  7 + (j - 27) / 8
+
+def number (r : Report) : Nat :=
+  (start r.1 + ((r.2.2 + 8 - r.1 % 8) % 8)) * 4294967296 + r.2.1.val
+
+def recover (x : Nat) : Report :=
+  let j := x / 4294967296
+  let g := generation j
+  (g, ⟨x % 4294967296, by omega⟩, (g + (j - start g)) % 8)
+
+private theorem late (g : Nat) (h : 7 ≤ g) :
+    start g = 27 + 8 * (g - 7) := by
+  unfold start
+  (repeat' split) <;> omega
+
+private theorem position (g k : Nat) (h : 1 ≤ g) (e : g ≤ 100)
+    (hk : k ≤ g) (hs : k < 8) :
+    start g + k < 779 ∧ generation (start g + k) = g := by
+  by_cases h1 : g = 1
+  · subst g; simp [start]; unfold generation; (repeat' split) <;> omega
+  by_cases h2 : g = 2
+  · subst g; simp [start]; unfold generation; (repeat' split) <;> omega
+  by_cases h3 : g = 3
+  · subst g; simp [start]; unfold generation; (repeat' split) <;> omega
+  by_cases h4 : g = 4
+  · subst g; simp [start]; unfold generation; (repeat' split) <;> omega
+  by_cases h5 : g = 5
+  · subst g; simp [start]; unfold generation; (repeat' split) <;> omega
+  by_cases h6 : g = 6
+  · subst g; simp [start]; unfold generation; (repeat' split) <;> omega
+  rw [late g (by omega)]
+  unfold generation
+  (repeat' split) <;> omega
+
+private theorem cover (j : Nat) (hj : j < 779) :
+    ∃ g k : Nat, 1 ≤ g ∧ g ≤ 100 ∧ k ≤ g ∧ k < 8 ∧ start g + k = j := by
+  by_cases h1 : j < 2
+  · exact ⟨1, j, by simp [start]; omega⟩
+  by_cases h2 : j < 5
+  · exact ⟨2, j - 2, by simp [start]; omega⟩
+  by_cases h3 : j < 9
+  · exact ⟨3, j - 5, by simp [start]; omega⟩
+  by_cases h4 : j < 14
+  · exact ⟨4, j - 9, by simp [start]; omega⟩
+  by_cases h5 : j < 20
+  · exact ⟨5, j - 14, by simp [start]; omega⟩
+  by_cases h6 : j < 27
+  · exact ⟨6, j - 20, by simp [start]; omega⟩
+  exact ⟨7 + (j-27)/8, (j-27)%8, by rw [late _ (by omega)]; omega⟩
+
+private theorem remainder {g : Nat} {s : Register} (hr : Reach mix g s) :
+    ∃ k : Nat, k ≤ g ∧ k < 8 ∧ s.cursor = (g+k)%8 := by
+  induction hr with
+  | start => exact ⟨0, by decide⟩
+  | @step g w c prior i extra h ih =>
+    obtain ⟨k, a, b, hc⟩ := ih
+    change c = (g+k)%8 at hc
+    refine ⟨(k + extra)%8, ?_, ?_, ?_⟩
+    · omega
+    · omega
+    · change (c + 1 + extra) % 8 = (g+1+(k+extra)%8)%8
+      omega
+
+private theorem rank (g k : Nat) (w : Word) (hk : k < 8) :
+    number (g, w, (g+k)%8) = (start g + k)*4294967296 + w.val := by
+  have h : ((g+k)%8 + 8 - g%8)%8 = k := by omega
+  simp [number, h]
+
+theorem dense_upper (g : Nat) (h : 1 ≤ g) (e : g ≤ 100)
+    (s : Register) (hr : Reach mix g s) :
+    number (g, s.stream, s.cursor) < 3345779523584 ∧
+    recover (number (g, s.stream, s.cursor)) = (g, s.stream, s.cursor) := by
+  obtain ⟨k, a, b, hc⟩ := remainder hr
+  obtain ⟨bound, hg⟩ := position g k h e a b
+  rw [hc, rank g k s.stream b]
+  let x := (start g + k)*4294967296 + s.stream.val
+  have word : x % 4294967296 = s.stream.val := by dsimp only [x]; omega
+  have slot : x / 4294967296 = start g + k := by dsimp only [x]; omega
+  constructor
+  · omega
+  · change recover x = _
+    simp [recover, slot, hg, word]
+
+-- The encoder can use arbitrary additional history. For each reachable
+-- report it suffices that *some* code elicits it from the same decoder.
+theorem dense_lower {n : Nat} (hs : Steerable mix) (reply : Fin n → Report)
+    (correct : ∀ g, 1 ≤ g → g ≤ 100 → ∀ s, Reach mix g s →
+      ∃ z, reply z = (g, s.stream, s.cursor)) :
+    3345779523584 ≤ n := by
+  have all (x : Dense) : ∃ z, number (reply z) = x.val := by
+    obtain ⟨g, k, h, e, a, b, j⟩ := cover (x.val / 4294967296) (by omega)
+    let w : Word := ⟨x.val % 4294967296, by omega⟩
+    obtain ⟨v, hv, hr⟩ := totals hs g k a w
+    obtain ⟨z, hz⟩ := correct g h e _ hr
+    refine ⟨z, ?_⟩
+    rw [hz]
+    change number (g, v, (g+k)%8) = x.val
+    rw [rank g k v b, hv (by omega), j]
+    have hw : w.val = x.val % 4294967296 := rfl
+    omega
+  apply size (fun x => Classical.choose (all x))
+  intro x y eq
+  apply Fin.ext
+  exact (Classical.choose_spec (all x)).symm.trans
+    ((congrArg (fun z => number (reply z)) eq).trans (Classical.choose_spec (all y)))
+
+theorem bits : 2^41 < (3345779523584 : Nat) ∧ (3345779523584 : Nat) ≤ 2^42 := by decide
+
+#print axioms dense_upper
+#print axioms dense_lower
+#print axioms bits
 
 #print axioms sufficient
 #print axioms lower_bound
