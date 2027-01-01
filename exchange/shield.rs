@@ -4,7 +4,11 @@ use super::*;
 
 pub fn stage(dest: u32, s: &[u32; 9], cursor: u32) {
     let g = s[0];
-    assert_eq!(restore(g, s[8]), *s);
+    // Read the actual outgoing task page. A slice comparison can introduce
+    // a libc bcmp dependency in this freestanding build.
+    for (i, word) in restore(g, s[8]).iter().enumerate() {
+        assert_eq!(*word, load(LIVE + 4 * i as u32));
+    }
     let frame = if cfg!(hole) {
         // A perfectly formed Hamming word outside the set of ready reports.
         ready::protected::encode(779u64 << 32).unwrap()
