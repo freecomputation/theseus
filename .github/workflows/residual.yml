@@ -1,0 +1,20 @@
+name: Theseus disk side information
+on:
+  push:
+    branches: [main]
+    paths: ['exchange/**', '.github/workflows/residual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          export SECTOR_TRACE="$RUNNER_TEMP/sectors.bin"
+          go test exchange/verify.go exchange/residual_test.go
+          python3 exchange/residual.py "$SECTOR_TRACE" > "$RUNNER_TEMP/out.csv"
+          cmp exchange/residual.csv "$RUNNER_TEMP/out.csv"
