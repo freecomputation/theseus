@@ -201,6 +201,72 @@ func (m *monitor) ioStats() (uint64, uint64) {
 	panic(fmt.Sprintf("missing scratch disk %v", rows))
 }
 
+// Enumerate the reachable (generation, cursor) pairs in generation order.
+// At cut g a second sector could have been requested 0..g times.
+func shieldRank(g, cursor, stream uint32) uint64 {
+	verify(g >= 1 && g <= 100 && cursor < 8, "invalid shield coordinates")
+	var prior uint32
+	for i := uint32(1); i < g; i++ {
+		prior += min(i+1, 8)
+	}
+	r := (cursor - g) & 7
+	verify(r < min(g+1, 8) && prior+r < 779, "unreachable cursor at %d", g)
+	return uint64(prior+r)<<32 | uint64(stream)
+}
+
+// Number the wires from 1, least significant first. Compute even parity
+// over each independent subset rather than decoding the guest's word.
+func shieldCode(rank uint64) uint64 {
+	var word uint64
+	for p := 1; p <= 48; p++ {
+		if p&(p-1) != 0 {
+			word |= (rank & 1) << (p - 1)
+			rank >>= 1
+		}
+	}
+	verify(rank == 0, "shield rank overflow")
+	for check := 1; check <= 32; check <<= 1 {
+		var group uint64
+		for p := 1; p <= 48; p++ {
+			if p&check != 0 {
+				group |= 1 << (p - 1)
+			}
+		}
+		if bits.OnesCount64(word&group)%2 != 0 {
+			word |= 1 << (check - 1)
+		}
+	}
+	return word
+}
+
+func (m *monitor) checkShield(dir, boot string, sender, g, cursor, stream uint32) uint32 {
+	code := shieldCode(shieldRank(g, cursor, stream))
+	var position uint32
+	switch {
+	case strings.HasPrefix(boot, "mend"):
+		position = (g-1)%48 + 1
+		code ^= 1 << (position - 1)
+	case boot == "hole":
+		code = shieldCode(779 << 32)
+	case boot == "far":
+		code ^= 1<<15 | 1<<32
+		position = 49
+	case boot == "alias" && g == 1:
+		code ^= 3
+		position = 3
+	}
+	verify(zero(m.dump(0x200000+0x200000*sender, 0x80000, filepath.Join(dir, "old"))), "old slot at cut %d", g)
+	verify(zero(m.dump(0xa00000, 16, filepath.Join(dir, "prior"))), "prior state at cut %d", g)
+	mail := m.dump(0x410000-0x200000*sender, 4096, filepath.Join(dir, "mail"))
+	verify(le.Uint64(mail) == code && zero(mail[6:]), "shield frame %s cut %d: %x want %012x", boot, g, mail[:6], code)
+	var syndrome uint32
+	for w := le.Uint64(mail); w != 0; w &= w - 1 {
+		syndrome ^= uint32(bits.TrailingZeros64(w) + 1)
+	}
+	verify(syndrome == position, "unexpected syndrome %d at cut %d", syndrome, g)
+	return position
+}
+
 func trial(root, mode string, start uint32, swap, bad bool) string {
 	dir := filepath.Join(root, mode)
 	must(os.Mkdir(dir, 0700))
@@ -230,6 +296,14 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		capacity = 4
 	}
 	recycle := strings.HasPrefix(boot, "ring") || boot == "dirty"
+	mend := strings.HasPrefix(boot, "mend")
+	shield := mend || strings.HasPrefix(boot, "shield") || boot == "hole" || boot == "far" || boot == "alias"
+	if shield {
+		prefix = "shield"
+		if mend {
+			prefix = "mend"
+		}
+	}
 	dense := strings.HasPrefix(boot, "pack") || capacity < 400
 	live := dense || strings.HasPrefix(boot, "disk") || boot == "flip" || boot == "spoiled"
 	if live {
@@ -264,6 +338,8 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var s state
 	var cursor, raw, commands, sectors, changes uint32
 	var totalBits, extra, wraps, released uint32
+	var inspected, corrections uint32
+	var positions, lastRead, lastWrite uint64
 	if recycle {
 		line(sc, "exercised", 3072)
 	}
@@ -329,6 +405,12 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			verify(le.Uint32(prior) == pos<<10|g<<3|cursor && le.Uint32(prior[4:]) == s[8], "checkpoint %d", g)
 		}
 		rd, wr := m.ioStats()
+		if shield {
+			verify(zero(m.dump(0xa00000, 16, filepath.Join(dir, "prior"))), "prior state at ready %d", g)
+			if g != 0 {
+				verify(rd == lastRead && wr == lastWrite, "unexpected recovery I/O at ready %d", g)
+			}
+		}
 		rnd ^= rnd << 13
 		rnd ^= rnd >> 17
 		rnd ^= rnd << 5
@@ -359,6 +441,26 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		commands += n
 		next := (cursor + 1 + cmd) % 8
 		line(sc, "done", append(s[:], cursor, next, n, n)...)
+		if shield && g < 100 {
+			line(sc, "sealed")
+			position := m.checkShield(dir, boot, k, g+1, next, s[8])
+			inspected++
+			lastRead, lastWrite = m.ioStats()
+			size := uint64(1+cmd) * 512
+			verify(lastRead-rd == size && lastWrite-wr == size, "unexpected I/O at sealed cut %d", g+1)
+			verify(bytes.Equal(file(drive), disk), "sealed disk at cut %d", g+1)
+			_, e = fmt.Fprint(in, "b")
+			must(e)
+			if bad {
+				line(sc, "reject", 1)
+				break
+			}
+			line(sc, "corrected", position)
+			if position != 0 {
+				corrections++
+				positions |= 1 << (position - 1)
+			}
+		}
 		if mode == "spoiled" {
 			s.write(disk, rnd^1, cursor)
 			line(sc, "reject", 1)
@@ -453,6 +555,9 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				s[8] ^= 1 << 31
 			case "wrongcursor":
 				cursor = 2
+			case "alias":
+				// Parity bits 1 and 2 induce correction of data bit 3.
+				s[8] ^= 1
 			}
 		}
 		if swap && !bad && g < 100 {
@@ -473,6 +578,21 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	}
 	verify(err != nil && q.ProcessState.ExitCode() == status, "unexpected exit %v", err)
 	verify(bytes.Equal(file(drive), disk), "disk mismatch, including outside scratch sectors")
+	if shield {
+		switch {
+		case bad:
+			verify(inspected == 1 && changes == 0 && corrections == 0, "rejection count")
+		case mend:
+			verify(corrections == 100 && positions == (1<<48)-1, "single-bit coverage")
+		case boot == "alias":
+			verify(corrections == 1 && positions == 4, "alias correction")
+		default:
+			verify(corrections == 0, "clean frame changed")
+		}
+		verify(bad || inspected == 100 && changes == 100, "shield handoff count")
+		fmt.Printf("SHIELD %s inspected=%d accepted=%d corrected=%d positions=%d frame_bytes=6 sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, bits.OnesCount64(positions), sectors, commands, commands, status, sha256.Sum256(disk))
+		return trace.String()
+	}
 	if dense || sweep {
 		if !dense {
 			capacity = 0
@@ -562,5 +682,20 @@ func main() {
 		verify(trial(root, "sweep-"+name, uint32(i), true, false) == sweep, "sweep ring")
 	}
 	trial(root, "dirty", 0, true, true)
+	for _, family := range []string{"shield", "mend"} {
+		for i, order := range []string{"ab", "ba"} {
+			name := family + order
+			verify(trial(root, name, uint32(i), true, false) == ref, "reference %s", name)
+			verify(trial(root, "stress-"+name, uint32(i), true, false) == stress, "stress %s", name)
+			verify(trial(root, "sweep-"+name, uint32(i), true, false) == sweep, "sweep %s", name)
+		}
+	}
+	trial(root, "hole", 0, true, true)
+	trial(root, "far", 0, true, true)
+	alias := strings.Split(strings.TrimSpace(trial(root, "alias", 0, true, false)), "\n")
+	verify(len(alias) == 102 && alias[1] == base[1], "alias prefix")
+	for i := 2; i <= 101; i++ {
+		verify(alias[i] != base[i], "alias failed to diverge at %d", i)
+	}
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

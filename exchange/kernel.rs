@@ -6,8 +6,10 @@ use core::ptr::{read_volatile as read, write_volatile as write};
 #[path = "../equivalence/model.rs"]
 mod model;
 mod packed;
+mod ready;
 mod residual;
 mod rotor;
+mod shield;
 const B: bool = cfg!(beta);
 const BASE: u32 = if B { 0x400000 } else { 0x200000 };
 const OTHER: u32 = 0x600000 - BASE;
@@ -355,10 +357,15 @@ fn handoff(request: u32, cmd: u32) -> ! {
     let dest = OTHER + CODE;
     wipe(OTHER, SLOT);
     // A installs forward, then encodes. B stages the frame first and
-    // installs backward. Both publish the accept tag last.
+    // installs backward. Tagged formats publish the tag last. The shield
+    // format authorizes consumption only by the final jump.
     let offset = if cfg!(compact) { 8 } else { 40 };
     let mut staged = false;
     let mut stage = || {
+        if cfg!(shield) {
+            shield::stage(dest, &s, code);
+            return;
+        }
         if cfg!(residual) {
             staged = residual::stage(dest, request, cmd);
             return;
@@ -396,7 +403,7 @@ fn handoff(request: u32, cmd: u32) -> ! {
         }
     } else if cfg!(residual) {
         store(dest + 8, residual::TAG);
-    } else {
+    } else if !cfg!(shield) {
         store(dest + offset + 4, MAGIC);
     }
     unsafe { asm!("jmp {}",in(reg) OTHER+4096,in("eax")BASE,options(noreturn)) }
@@ -411,6 +418,9 @@ pub extern "C" fn start(origin: u32) -> ! {
     }
     let page = memory();
     if origin == BOOT {
+        if cfg!(shield) {
+            wipe(residual::PRIOR, 16);
+        }
         if cfg!(dense) {
             packed::init();
             if cfg!(recycle) {
@@ -419,7 +429,10 @@ pub extern "C" fn start(origin: u32) -> ! {
         }
         persist(&model::START, rotor::decode(rotor::START_CODE).unwrap());
     } else {
-        let result = if cfg!(residual) {
+        let result = if cfg!(shield) {
+            wipe(OTHER, SLOT);
+            shield::recover()
+        } else if cfg!(residual) {
             wipe(OTHER, SLOT);
             residual::recover()
         } else {
@@ -435,7 +448,7 @@ pub extern "C" fn start(origin: u32) -> ! {
         }
     }
     wipe(MAIL, 4096);
-    if origin == BOOT || !cfg!(residual) {
+    if origin == BOOT || !(cfg!(residual) || cfg!(shield)) {
         wipe(OTHER, SLOT);
     }
     loop {
