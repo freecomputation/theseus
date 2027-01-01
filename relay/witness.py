@@ -48,18 +48,28 @@ class Log:
         CREATE TABLE IF NOT EXISTS lease(epoch INTEGER);
         INSERT INTO lease SELECT 0 WHERE NOT EXISTS(SELECT 1 FROM lease);
         """)
+        self.reload()
+
+    def reload(self):
         row=self.db.execute('select reply from events order by id desc limit 1').fetchone()
         self.g,self.c,self.s=0,0,0
         if row:
             a=row[0].split()
             self.g,self.c,self.s=[int(a[i],16) for i in (1,10,9)]
 
-    def claim(self):
+    def claim(self,expected=None):
         with self.db:
+            self.db.execute('begin immediate')
+            if expected is not None:
+                current=self.db.execute('select epoch from lease').fetchone()[0]
+                if current!=expected:
+                    return None
+            # A standby may have opened before the last owner's final commit.
+            self.reload()
             self.db.execute('update lease set epoch=epoch+1')
             return self.db.execute('select epoch from lease').fetchone()[0]
 
-    def accept(self,epoch,num,x,cmd,line):
+    def accept(self,epoch,num,x,cmd,line,checkpoint=None):
         # Inputs come from the trusted client. Never take an epoch,
         # sequence or command from the guest as authorization.
         with self.db:
@@ -73,12 +83,18 @@ class Log:
             if line!=report(num,c,s):
                 return 'invalid'
             self.db.execute('insert into events values(?,?)',(num,line))
+            if checkpoint:
+                checkpoint('event')
             total=int(line.split()[7],16)
             for j in range(cmd+1):
                 sector=(self.c+j)%8
                 seed=(num*0x01010101 ^ total ^ s ^ x ^ sector*0x9e3779b9)&0xffffffff
                 buf=pack('<128I',*(rol(seed,k)^k for k in range(128)))
                 self.db.execute('replace into output values(?,?)',(sector,buf))
+                if checkpoint:
+                    checkpoint('sector'+str(j+1))
+        if checkpoint:
+            checkpoint('durable')
         self.g,self.c,self.s=num,c,s
         return 'commit'
 
