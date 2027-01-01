@@ -211,7 +211,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	prefix := ""
-	if strings.HasPrefix(mode, "short") || strings.HasPrefix(mode,"wrong") {
+	if strings.HasPrefix(mode, "short") || strings.HasPrefix(mode, "wrong") {
 		prefix = "short"
 	}
 	q := exec.CommandContext(ctx, os.Args[1], "-machine", "pc", "-accel", "tcg", "-cpu", "max", "-m", "64M", "-smp", "1", "-display", "none", "-nic", "none", "-no-reboot", "-monitor", "none", "-serial", "stdio", "-qmp", "unix:"+sock+",server=on,wait=off", "-device", "isa-debug-exit,iobase=0xf4,iosize=4", "-drive", "file="+drive+",format=raw,if=ide,index=0,id=scratch", "-kernel", filepath.Join(root, mode+".elf"), "-device", "loader,file="+root+"/"+prefix+"ab.bin,addr=0x800000,force-raw=on", "-device", "loader,file="+root+"/"+prefix+"ba.bin,addr=0x900000,force-raw=on")
@@ -275,15 +275,17 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		fmt.Fprintf(&trace, "%d,%08x,%d,%d,%d,%d,%d,%d,%d,%d,%08x,%d,%d\n", s[0], rnd, cmd, s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], cursor, next)
 		cursor = next
 		raw = 2*cursor + cmd
-		if g==0 {
-      // Track a separately specified wrong history so that we can
-      // require the exact divergent output, not just a crash.
-      switch mode {
-      case "wrongword": s[8]^=1<<31
-      case "wrongcursor": cursor=2
-      }
-    }
-    if swap && !bad && g < 100 {
+		if g == 0 {
+			// Track a separately specified wrong history so that we can
+			// require the exact divergent output, not just a crash.
+			switch mode {
+			case "wrongword":
+				s[8] ^= 1 << 31
+			case "wrongcursor":
+				cursor = 2
+			}
+		}
+		if swap && !bad && g < 100 {
 			k ^= 1
 			changes++
 			raw = 2 * cursor
@@ -311,12 +313,14 @@ func main() {
 		verify(trial(root, name, uint32(1-i%2), i > 0, false) == ref, "different trace %s", name)
 	}
 	trial(root, "fault", 0, true, true)
-	base:=strings.Split(strings.TrimSpace(ref),"\n")
- for _,mode:=range []string{"wrongword","wrongcursor"}{
-  observed:=strings.Split(strings.TrimSpace(trial(root,mode,0,true,false)),"\n")
-  verify(len(observed)==102&&observed[1]==base[1],"control prefix")
-  for i:=2;i<=101;i++{verify(observed[i]!=base[i],"%s failed to diverge at %d",mode,i)}
-  fmt.Printf("CONTROL %s first difference %s divergent=100\n",mode,observed[2])
- }
- must(os.WriteFile(os.Args[3], []byte(ref), 0600))
+	base := strings.Split(strings.TrimSpace(ref), "\n")
+	for _, mode := range []string{"wrongword", "wrongcursor"} {
+		observed := strings.Split(strings.TrimSpace(trial(root, mode, 0, true, false)), "\n")
+		verify(len(observed) == 102 && observed[1] == base[1], "control prefix")
+		for i := 2; i <= 101; i++ {
+			verify(observed[i] != base[i], "%s failed to diverge at %d", mode, i)
+		}
+		fmt.Printf("CONTROL %s first difference %s divergent=100\n", mode, observed[2])
+	}
+	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

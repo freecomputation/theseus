@@ -1,0 +1,31 @@
+Free Computation, experiment 27, reference run on 2027-01-01
+https://github.com/freecomputation/theseus/actions/runs/53109797218
+https://github.com/freecomputation/theseus/commit/32fca6966903c8112218b12384ba136129c54696
+
+Recorded output (guest hashes are build-specific)
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
+rustc 1.100.1 (20ddd0171 2026-11-25)
+go version go1.26.11 linux/amd64
+1bb8928886b3aa9112d8e7cc592df8134cd7e960f12c61a8dad0b40221924b94  a.bin
+15287d6e64239732a881e291837c8baa6698211a8cf2cd66037f8cd3f70a3187  b.bin
+2fe7c56e65b8777e87b0982ac36913a80234f777e9ac94e4a6664c0a7fda08d3  ab.bin
+7f6a262d5ec221dae89803eba275f2e8321ac26311a472414f9511c4963cbbc6  ba.bin
+b98e12b8ceead1a8b31cbd608cca3617ace9ded85c2fa58d64f7b1cfe7c3bb95  shortab.bin
+87108a1e22bef9239db4caf9849c32394d4396d354ad3aaa999747983722e7b4  shortba.bin
+316b6e80839490f7ee847a14ca41df3bf104088c105b3f490c03dbbc772bf187  fault.bin
+3456e6047661f00061ed88a613ce6771aed493f2605e7bb0feb675f5d730b2c8  wrongword.bin
+a0625805eb3a7e4826776f8bac332044b58700bf213cf8b260852b9de7b16d68  wrongcursor.bin
+PASS a generations=101 replacements=0 snapshots=101 sectors=159 writes=159 reads=159 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS b generations=101 replacements=0 snapshots=101 sectors=159 writes=110 reads=110 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS fault generations=1 replacements=0 snapshots=1 sectors=1 writes=1 reads=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+PASS wrongword generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL wrongword first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+PASS wrongcursor generations=101 replacements=100 snapshots=101 sectors=159 writes=129 reads=129 exit=33 disk=9754271e7db93a889b8e50be268901aa8b027d0c47210dabec162d8b59fd40ee
+CONTROL wrongcursor first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8760c,2,3 divergent=100
+
+f917255c766efeac72f8a936dba847bfaf9de5e6c80355c83a138d740a437284  results.csv

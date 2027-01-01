@@ -336,8 +336,15 @@ fn handoff() -> ! {
     let code = rotor::encode(load(LIVE + 36) as usize).unwrap() as u32;
     // Separate negative-control builds perturb the sender before sealing.
     // Both alternative reports are individually reachable at generation 1.
-    if cfg!(wrongword) { s[8] ^= 1 << 31; }
-    let code = if cfg!(wrongcursor) { assert_eq!(code,1); 2 } else { code };
+    if cfg!(wrongword) {
+        s[8] ^= 1 << 31;
+    }
+    let code = if cfg!(wrongcursor) {
+        assert_eq!(code, 1);
+        2
+    } else {
+        code
+    };
     let dest = OTHER + CODE;
     wipe(OTHER, SLOT);
     // A installs forward, then encodes. B stages the frame first and
@@ -345,7 +352,7 @@ fn handoff() -> ! {
     let offset = if cfg!(compact) { 8 } else { 40 };
     let stage = || {
         if cfg!(compact) {
-            for (j, v) in restore(s[0], load(LIVE+32)).iter().enumerate() {
+            for (j, v) in restore(s[0], load(LIVE + 32)).iter().enumerate() {
                 assert_eq!(*v, load(LIVE + 4 * j as u32))
             }
             store(dest, (s[0] << 3) | code);

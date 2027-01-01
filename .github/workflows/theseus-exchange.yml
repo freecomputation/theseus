@@ -1,7 +1,7 @@
 name: Theseus kernel exchange
 on:
   push:
-    branches: [exchange-27]
+    branches: [main, exchange-27]
     paths: ['exchange/**', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
   workflow_dispatch:
 permissions:
@@ -13,25 +13,35 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          path: theseus
           persist-credentials: false
-      - name: Run kernels with independent register, memory and disk checks
+      - uses: actions/checkout@v5
+        with:
+          repository: freecomputation/arbiter-synthesis
+          ref: 922fcc9e6aba404992cbdfddb3b26524c4f93ea7
+          path: arbiter-synthesis
+          persist-credentials: false
+      - name: Compare the generated codec, check source and install QEMU
+        working-directory: theseus
         run: |
+          cmp ../arbiter-synthesis/synthesis/generated/rotor.rs exchange/rotor.rs
+          sha256sum exchange/rotor.rs
+          rustfmt --edition 2021 --config skip_children=true --check exchange/kernel.rs
+          test -z "$(gofmt -l exchange/verify.go)"
+          go vet exchange/verify.go
           rustup target add i686-unknown-linux-gnu
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86
-          sh exchange/run.sh "$RUNNER_TEMP/trace.csv"
+      - name: Run nine independent boots and compare every report
+        working-directory: theseus
+        run: |
+          set -eo pipefail
+          sh exchange/run.sh "$RUNNER_TEMP/trace.csv" | tee "$RUNNER_TEMP/out"
           cmp exchange/results.csv "$RUNNER_TEMP/trace.csv"
+          grep -E '^(PASS|CONTROL) ' exchange/results.txt > "$RUNNER_TEMP/expected"
+          grep -E '^(PASS|CONTROL) ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"
           sha256sum "$RUNNER_TEMP/trace.csv"
-      - name: Format sources
-        if: always()
-        run: |
-          rustfmt --edition 2021 --config skip_children=true exchange/kernel.rs
-          gofmt -w exchange/verify.go
-          for f in exchange/kernel.rs exchange/verify.go; do
-            echo "formatted $f"
-            sed 's/^/source|/' "$f"
-            echo "end-of-file $f"
-          done
