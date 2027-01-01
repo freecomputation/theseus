@@ -23,4 +23,4 @@ rustc --edition=2021 -D warnings -C overflow-checks=yes -O --test recovery/recor
 "$tmp/check" >&2
 rustc --edition=2021 -D warnings -C overflow-checks=yes -O recovery/trial.rs -o "$tmp/trial"
 cd "$tmp"
-./trial test
+./trial test || { cat writes >&2; exit 1; }

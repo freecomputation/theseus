@@ -62,8 +62,18 @@ fn writes() -> Vec<(usize, usize)> {
     let trace = fs::read_to_string("writes").unwrap();
     let mut out = vec![];
     for line in trace.lines().filter(|s| !s.trim().is_empty()) {
-        let (left, right) = line.split_once(')').unwrap_or_else(|| panic!("incomplete call {line:?}"));
-        let right = right.trim_start().strip_prefix('=').unwrap_or_else(|| panic!("missing return {line:?}"));
+        // strace can report an unnamed thread detach at Go process exit,
+        // even when tracing only pwrite64. Never ignore a named write.
+        if line.ends_with("???( <detached ...>") && !line.contains("pwrite64") {
+            continue;
+        }
+        let (left, right) = line
+            .split_once(')')
+            .unwrap_or_else(|| panic!("incomplete call {line:?}"));
+        let right = right
+            .trim_start()
+            .strip_prefix('=')
+            .unwrap_or_else(|| panic!("missing return {line:?}"));
         assert!(left.contains("pwrite64("));
         let mut fields = left.rsplit(", ");
         let off: usize = fields.next().unwrap().parse().unwrap();
