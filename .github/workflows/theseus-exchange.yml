@@ -68,6 +68,9 @@ jobs:
           grep '^SIDE ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           test "$(grep -c '^SPLIT ' "$RUNNER_TEMP/out")" -eq 40
+          grep -E '^(SPLIT|SPLIT-CONTROL) ' split-results.txt > "$RUNNER_TEMP/expected"
+          grep -E '^(SPLIT|SPLIT-CONTROL) ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"

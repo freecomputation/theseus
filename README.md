@@ -4,7 +4,15 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
-**[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · four-page supplement covering experiments 32 through 34
+**[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
+
+[experiment 35 · two faults at once](split.md) · [144-boot results](split-results.txt)
+
+the receiver recovered a damaged frame and a wrong starting estimate
+together in 1,200 handoffs. six bytes suffice for that correction.
+one extra bit guarantees rejection of every two-bit message error.
+the shorter format could still finish one request early with the
+correct final sum.
 
 [experiment 34 · correcting the receiver’s assumption](side.md) · [104-boot results](side-results.txt)
 

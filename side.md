@@ -11,6 +11,10 @@ were configured with the wrong starting owner throughout six runs. They
 recovered the correct generation at all 600 switches.** The new format
 still transmits exactly six bytes.
 
+[Experiment 35](split.md) changes the decoder so a bad estimate and a
+damaged frame bit can be corrected together. It also tests what happens
+when the receiver has to reject two damaged message bits.
+
 ## What changed
 
 The receiver sees a frame and has a local estimate of whether the current

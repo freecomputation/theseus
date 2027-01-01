@@ -2,8 +2,15 @@
 
 Free Computation · theseus · Experiment 27
 
-[Experiment 34](../side.md) extends the cumulative suite to 104 boots.
-The [new six-byte codec](side.rs) includes the receiver's estimate in
+[Experiment 35](../split.md) extends the suite to 144 boots. A
+[second decoder](split.rs) uses the same six bytes to correct a damaged
+message even when the starting identity is wrong. A 49th transmitted bit
+guarantees rejection of every double frame error with either estimate.
+See the [full record](../split-results.txt) for the 36 new positive
+boots and four controls.
+
+[Experiment 34](../side.md) extended the cumulative suite to 104 boots.
+The [six-byte codec](side.rs) includes the receiver's estimate in
 the error check. It corrects one damaged frame bit or one bad estimate.
 The combination is rejected. See the [104-boot log](../side-results.txt).
 
@@ -159,10 +166,11 @@ states into eight cursor values. It restores the canonical raw state
 `2 × cursor`. The guest compares both generated transitions with the
 [arithmetic reference](../equivalence/model.rs) on every request.
 [CI](../.github/workflows/theseus-exchange.yml) compares the module byte
-for byte with the [pinned compiler output](https://github.com/freecomputation/arbiter-synthesis/blob/d51bb3a8303d0eb1515f74b64e93b8ba3c9c452c/synthesis/generated/rotor.rs).
+for byte with the [pinned compiler output](https://github.com/freecomputation/arbiter-synthesis/blob/8fa0070546a16fe6f91cab675b10acaf8e5b21c8/synthesis/generated/rotor.rs).
 The compiler generated this device codec. The same pinned repository
-supplies the [single-correction](protected.rs), [extended](extended.rs)
-[phase](phase.rs) and [side-bit](side.rs) modules. The [ranker](ready.rs), arithmetic
+supplies the [single-correction](protected.rs), [extended](extended.rs),
+[phase](phase.rs), [side-bit](side.rs) and [separate-budget](split.rs)
+modules. The [ranker](ready.rs), arithmetic
 reconstruction, [mailbox transport](shield.rs), coordinators and drivers
 are handwritten. The peer reconstructs the parity groups independently.
 
