@@ -137,3 +137,10 @@ iso:
 
 check-iso: iso
 	python3 -m boot.test
+
+.PHONY: check-repeat repeat-vm
+check-repeat:
+	sh repeat/check.sh
+
+repeat-vm:
+	sh repeat/run.sh "$(RUN)/repeat"

@@ -18,15 +18,19 @@ jobs:
         run: |
           rustc --version
           go version
-          sh repeat/check.sh
+          make check-repeat
+          go vet repeat/verify.go
+          test -z "$(gofmt -l repeat/verify.go)"
+          rustfmt --edition 2021 --check repeat/guest.rs repeat/owner.rs
+          sha256sum repeat/results/*.log repeat/replicate/*.log
       - name: Install the i686 Rust libraries and QEMU
-        if: github.ref == 'refs/heads/experiment-21' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           rustup target add i686-unknown-linux-gnu
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86
       - name: Run four two-processor trials
-        if: github.ref == 'refs/heads/experiment-21' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          sh repeat/run.sh "$RUNNER_TEMP/theseus-repeat"
-          sha256sum "$RUNNER_TEMP"/theseus-repeat/*.log
+          make repeat-vm RUN="$RUNNER_TEMP/theseus-repeat"
+          sha256sum "$RUNNER_TEMP"/theseus-repeat/repeat/*.log
