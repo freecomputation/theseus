@@ -272,3 +272,5 @@ suffix length and both final digests. VARY gives order, index,
 first input, final stream, report digest and disk digest. Index
 zero is the base, 1–32 flip the associated low-to-high bit, and
 33 cancels the first-bit change. T denotes Theseus and L Linux.
+
+[Next · Experiments 44 and 45. Can the successor hand off again?](../continuity/)

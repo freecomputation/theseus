@@ -6,6 +6,12 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[experiments 44–45 · can the successor hand off again?](continuity/)** · [theorems](continuity/theory.md) · [QEMU record](continuity/results.txt) · [interactive example](https://freecomputation.org/delegation.html)
+
+one bit can suffice for a single replacement while repeated replacement
+requires an arbitrarily large message. the finite compiler calculates
+both minima for small protocols and emits Rust and C transition tables.
+
 **[experiment 43 · replacing the journal](relay/journal.md)** · [evidence](relay/results43.txt) · [research article](https://freecomputation.org/journal.html)
 
 the original guest, witness, controller and journal can all retire.

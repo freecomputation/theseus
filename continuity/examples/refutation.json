@@ -1,0 +1,28 @@
+{
+  "left_prefix": [],
+  "right_prefix": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "left_state": 0,
+  "right_state": 4,
+  "receiver": 4,
+  "receiver_name": "bank4",
+  "side": 4,
+  "code": 0,
+  "word": [
+    1
+  ],
+  "left_outputs": [
+    [
+      0
+    ]
+  ],
+  "right_outputs": [
+    [
+      4
+    ]
+  ]
+}

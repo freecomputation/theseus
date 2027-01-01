@@ -21,5 +21,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
           qemu-system-x86_64 --version
           sh continuity/build.sh "$RUNNER_TEMP/guests"
-      - run: python3 -u continuity/live.py "$RUNNER_TEMP/guests"
-      - run: python3 -u continuity/test44.py --all
+      - name: Compare all QEMU profiles and collision controls
+        shell: bash
+        run: |
+          set -eo pipefail
+          python3 -u continuity/live.py "$RUNNER_TEMP/guests" | tee "$RUNNER_TEMP/live"
+          grep -E '^(PROFILE |COLLISION |PASS live)' continuity/results.txt > "$RUNNER_TEMP/expected"
+          grep -E '^(PROFILE |COLLISION |PASS live)' "$RUNNER_TEMP/live" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+      - run: sh continuity/check.sh

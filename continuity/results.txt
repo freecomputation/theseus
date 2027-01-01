@@ -1,0 +1,31 @@
+Experiments 44 and 45 · Free Computation
+Selected build, boot and test lines, timestamps removed.
+https://github.com/freecomputation/theseus/actions/runs/53218823279
+Commit b08b20eae29c67b11751de3be7afbb22478323ad
+# PROFILE name mode labels installations observed_commands refusals transcript_sha256
+
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+COMPILE ring once 3 2 chain 3 2 pairs 5
+COMPILE shift once 4 2 chain 16 4 pairs 120
+COMPILE path4 once 2 1 chain 3 2 pairs 3
+COMPILE path5 once 3 2 chain 4 2 pairs 6
+COMPILE signed once 2 1 chain 6 3 pairs 3
+PACK 10 profiles 4597 u16 entries
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+PROFILE ring once 3 100 100 106 252f29a4136579fd4a08fb26882bb2f59577aaa09449ae639dd5917cd54371b8
+PROFILE ring chain 3 1124 1636 6 1ae9557a2b83b7396c22ee20ad5d540ecac56737fc60172c68c003b03dd7ed59
+PROFILE shift once 4 576 576 582 11bd45d63914d6f89909e731b9584b48459052f8fcc5bd64603045cd1f1f6591
+PROFILE shift chain 16 1600 2112 6 904ce11fddbe6fa8029bc9ed4d5cdb86e2ae6a0903eb0cb6b629f05febf94969
+PROFILE path4 once 2 96 96 102 40e877b77ce31f665ed47f204bd31d0c717177581163f2c277c575d844e0cda0
+PROFILE path4 chain 3 1120 1632 6 7f89f9afa90e39a239a73aafe6bd45ce6a026c13d0e9ce5594fc55c76fa7afa4
+PROFILE path5 once 3 280 280 286 ef97d00df28760a851242da55f9c35df18a68f9dc70d74b16685156c08fdf204
+PROFILE path5 chain 4 1304 1816 6 83a2fa6b11ecf08a9c57d7730b639fa6053f1ce002aa256a509224ba0997953d
+PROFILE signed once 2 72 72 78 588e10a00436b5af857ecb04d14ae3774c0f13f3990bc467c795befb1c7b4915
+PROFILE signed chain 6 1096 1608 6 d6ac78ec68a2d1fb916b57f0383411f253ce137607edede893d43933179823b4
+COLLISION TL shared 0 options [0, 1, 0, 1] required [0, 1]
+COLLISION LT shared 0 options [0, 1, 0, 1] required [0, 1]
+PASS live contracts
+PASS delayed replies, observer priority, zero bits, unreachable rows, mutations
+PASS 1099 labeled graphs, all orders 1 through 5
+PASS 65536 two-state machines x 8 masks = 524288 contracts

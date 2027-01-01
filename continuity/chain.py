@@ -101,11 +101,19 @@ def minimum_cover(model, graph, colors):
 
     candidates = sorted(independent_sets(graph), key=key)
 
-    @lru_cache(None)
-    def options(cell):
-        return [b for b in candidates if cell <= b]
-
     for budget in range(len(coloring), len(graph)):
+        # A largest block forces every image of the same size to
+        # be a separate whole block. If no such block can fit, reduce
+        # the upper bound on the largest size before branching.
+        maximum=max(len(b) for b in candidates
+                    if 1+sum(len(q)==len(b) for q in obligations(b))<=budget)
+        if maximum*budget<len(graph):
+            continue
+
+        @lru_cache(None)
+        def options(cell):
+            return [b for b in candidates if len(b)<=maximum and cell <= b]
+
         @lru_cache(None)
         def search(blocks):
             pending = needs(blocks)
