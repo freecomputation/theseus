@@ -48,6 +48,13 @@ fn exit(code: u32) -> ! {
     loop { core::hint::spin_loop(); }
 }
 
+// Prebuilt i686 core retains this reference even for panic=abort.
+// No unwinder exists here. Treat any attempt to use one as a failed trial.
+#[no_mangle]
+pub extern "C" fn rust_eh_personality() -> ! {
+    exit(2)
+}
+
 #[panic_handler]
 fn failure(_: &core::panic::PanicInfo) -> ! {
     print("FAIL\n");

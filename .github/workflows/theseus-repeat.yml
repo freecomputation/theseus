@@ -26,3 +26,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-x86
       - name: Run four two-processor trials
         run: sh repeat/run.sh "$RUNNER_TEMP/theseus-repeat"
+      - name: Verify the observed arithmetic, CPU order and negative controls
+        run: go run repeat/verify.go "$RUNNER_TEMP/theseus-repeat"
+      - name: Check source formatting on the build host
+        if: always()
+        run: |
+          rustfmt --edition 2021 repeat/guest.rs repeat/owner.rs
+          gofmt -w repeat/verify.go
+          for f in repeat/guest.rs repeat/owner.rs repeat/verify.go; do
+            echo "formatted $f"
+            sed 's/^/source|/' "$f"
+            echo "end-of-file $f"
+          done
