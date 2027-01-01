@@ -68,7 +68,7 @@ check-continuity: replay host-replay
 	python3 host/wire_test.py
 
 .PHONY: check-capstone check-all capstone bare
-check-capstone: check-retirecpu check-rejoin
+check-capstone: check-retirecpu check-rejoin check-autonomous
 	python3 -m native.reference --check
 	python3 -m flight.verify flight/results flight/ungated
 	python3 -m unittest flight.verify_test
@@ -105,3 +105,10 @@ check-rejoin:
 
 rejoin:
 	python3 -um rejoin.run -o "$(RUN)/rejoin.json"
+
+.PHONY: check-autonomous autonomous
+check-autonomous:
+	python3 -m autonomous.archive
+
+autonomous:
+	python3 -um autonomous.run -o "$(RUN)/autonomous.json"
