@@ -26,8 +26,14 @@ pub extern "C" fn tcp_encode(h: &Full, out: &mut Wire, reverse: u32) -> u32 {
 #[no_mangle]
 pub extern "C" fn tcp_decode(input: &Wire, h: &mut Full, reverse: u32) -> u32 {
     if reverse != 0 {
-        let w = core::array::from_fn(|i| input[337 - i]);
-        codec::decode(&w, h).is_some() as u32
+        let mut w = core::mem::MaybeUninit::<Wire>::uninit();
+        // Every byte is written once in bounds before the shared borrow.
+        unsafe {
+            for (i, b) in input.iter().rev().enumerate() {
+                w.as_mut_ptr().cast::<u8>().add(i).write_volatile(*b);
+            }
+            codec::decode(w.assume_init_ref(), h).is_some() as u32
+        }
     } else {
         codec::decode(input, h).is_some() as u32
     }

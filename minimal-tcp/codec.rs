@@ -16,13 +16,13 @@ fn digit(b: u8) -> u8 {
         b'a' + (b - 10)
     }
 }
-fn pack(src: &[u8], dst: &mut [u8]) -> Option<()> {
+pub fn pack(src: &[u8], dst: &mut [u8]) -> Option<()> {
     for (pair, out) in src.chunks_exact(2).zip(dst) {
         *out = nibble(pair[0])? << 4 | nibble(pair[1])?;
     }
     Some(())
 }
-fn expand(src: &[u8], dst: &mut [u8]) {
+pub fn expand(src: &[u8], dst: &mut [u8]) {
     for (&b, pair) in src.iter().zip(dst.chunks_exact_mut(2)) {
         pair[0] = digit(b >> 4);
         pair[1] = digit(b & 15);
