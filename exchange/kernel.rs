@@ -189,7 +189,8 @@ fn delay() {
     }
 }
 fn wait(data: bool) {
-    for _ in 0..1000000 {
+    // An IDE operation can outlast a million polls under TCG on a busy runner.
+    for _ in 0..10000000 {
         let st = get(0x1f7);
         if st & 0x80 == 0 {
             assert_eq!(st & 0x21, 0);
@@ -198,6 +199,10 @@ fn wait(data: bool) {
             }
         }
     }
+    say("ide-timeout");
+    field(data as u32);
+    field(get(0x1f7) as u32);
+    byte(10);
     panic!()
 }
 fn pio(v: u32, send: bool) {
