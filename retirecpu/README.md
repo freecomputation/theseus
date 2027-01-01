@@ -11,9 +11,9 @@ this experiment reserves cpu 1 and its memory at boot. the receiver
 is already waiting when linux starts. linux uses the halt command of
 `reboot(2)`, which prints `reboot: System halted`. its cpu remains
 parked and its memory stays in place. this is a cooperative transfer
-between two kernels on one virtual machine. replacing linux on the
-same cpu, reclaiming its memory and running on physical hardware
-remain open.
+between two kernels on one virtual machine. the [follow-up](../rejoin/)
+reuses the former linux processor after a per-cpu restart. reclaiming
+linux memory and running on physical hardware remain open.
 
 ## read the recording
 

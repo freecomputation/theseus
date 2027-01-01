@@ -1,14 +1,24 @@
 # theseus
 
-[linux halts, theseus continues · 60 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-cpu-retirement-720p.mp4) · [terminal session](retirecpu/results/theseus-cpu-retirement.cast) · [evidence and reproduction](retirecpu/)
+[watch cpu reuse · 63 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-cpu-reuse-720p.mp4) · [raw terminal](rejoin/results/theseus-cpu-reuse.cast) · [measurements and reproduction](rejoin/)
 
-linux halted on cpu 0 of a two-cpu virtual machine. theseus continued
-the computation on a reserved second cpu, answered the same tcp client
-and resumed an interrupted amd64 checksum program. the server used
-neither kexec nor a machine reset. the receiving kernel was already
-running. linux memory remained in place.
+**the processor that ran linux finished the computation under theseus.**
+linux halted on cpu 1 at step 777. theseus on cpu 0 continued to step
+1,554 and reinitialized cpu 1. cpu 1 then finished at step 4,003,
+answered the same tcp client and resumed an interrupted amd64 checksum
+program. the two-processor server vm stayed up without kexec or a
+machine reset. theseus was running before linux halted. the host
+harness controlled the timing of the transfer. physical hardware and
+general-purpose linux replacement remain open.
 
-[watch the live terminal recording · 2 min 13 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-capstone-720p.mp4) · [raw terminal session](demo/results/theseus.cast) · [reproduce both trials](demo/README.md)
+## additional terminal demonstrations
+
+[linux halts, theseus continues · 60 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-cpu-retirement-720p.mp4) · [terminal session](retirecpu/results/theseus-cpu-retirement.cast) · [evidence](retirecpu/)
+
+in this earlier experiment the linux processor stays halted. theseus
+completes the workload on a reserved second processor.
+
+[three kernels and 100 switches · 2 min 13 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-capstone-720p.mp4) · [raw terminal session](demo/results/theseus.cast) · [reproduce both trials](demo/README.md)
 
 a native compression job survived 100 direct switches between two
 builds of a research operating system. one linux client connection
@@ -33,7 +43,7 @@ the virtual machines, checkpoint records and swappable block driver.
 | --- | --- |
 | 11 · native execution | [one unchanged static elf](native/) runs on linux and both research kernels. timer interrupts suspend it inside native instructions |
 | 12 · live tcp | [both queues](flight/) move at every switch. the receiver gets each application record once, despite retransmissions |
-| 13 · linux departure | [linux halts on cpu 0](retirecpu/) and theseus continues on cpu 1 without kexec. the [three-kernel path](bridge/) uses kexec. same-cpu replacement of linux remains open |
+| 13 · linux departure | [linux halts](retirecpu/) without kexec. [theseus reuses the same virtual cpu](rejoin/) after a per-cpu init and startup ipi. the [three-kernel path](bridge/) uses kexec |
 | 14 · three kernels | [ccm runs on all three](bridge/README.md#one-tcp-connection-through-all-three-kernels). a stock netbsd cksum frame travels suspended through the middle stage. the client stays connected |
 | 15 · automatic recovery | [three pre-commit failures](capstone/README.md#rollback-before-commit) return control to the previous kernel for a clean retry |
 | 16 · physical hardware | [standalone bios cd](bare/) tested on three emulated cpu models. a physical run remains open |
