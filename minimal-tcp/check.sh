@@ -16,7 +16,7 @@ go build -o "$tmp/frames" minimal-tcp/frames.go
         grep -q 'fail handoff seal' "$log"
     done
 )
-for path in capstone/results capstone/repeat capstone/payload minimal-tcp/results/live "$@"; do
+for path in capstone/results capstone/repeat capstone/payload minimal-tcp/results/live minimal-tcp/results/payload "$@"; do
     if test "${path##*/}" = payload; then
         python3 -m capstone.verify --payload "$path"
     else
