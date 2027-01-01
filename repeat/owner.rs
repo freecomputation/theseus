@@ -18,6 +18,12 @@ pub enum Cpu {
 pub struct Ticket(u32);
 
 impl Ticket {
+    /// Decode an already issued, trusted mailbox message. A delayed
+    /// worker must keep this instance, never reread the current mailbox.
+    pub fn delivered(generation: u32) -> Self {
+        Self(generation)
+    }
+
     pub fn generation(self) -> u32 {
         self.0
     }
@@ -36,7 +42,7 @@ pub enum Result {
 impl Gate {
     /// Construct once per boot. Tickets from different boots or gates
     /// must never mix. The caller binds each ticket to its own message.
-    pub fn start() -> (Self, Ticket) {
+    pub const fn start() -> (Self, Ticket) {
         (Self(AtomicU32::new(0)), Ticket(0))
     }
 
@@ -86,7 +92,7 @@ mod tests {
     #[test]
     fn never_reopen_at_wrap() {
         let gate = Gate(AtomicU32::new((LAST - 1) << 2));
-        let old = Ticket(LAST - 1);
+        let old = Ticket::delivered(LAST - 1);
         let last = Ticket(LAST);
         reject(&gate, last);
         assert_eq!(gate.run(old, Cpu::Bsp, || true), Result::Next(last));

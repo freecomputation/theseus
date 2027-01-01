@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Test the 32-bit ownership gate
@@ -19,3 +19,10 @@ jobs:
           rustc --version
           rustc --edition=2021 -D warnings -O -C overflow-checks=yes --test repeat/owner.rs -o "$RUNNER_TEMP/owner"
           "$RUNNER_TEMP/owner" --nocapture --test-threads=1
+      - name: Install the i686 Rust libraries and QEMU
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+      - name: Run four two-processor trials
+        run: sh repeat/run.sh "$RUNNER_TEMP/theseus-repeat"
