@@ -2,6 +2,12 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 22b · recovering an unknown write position](recovery/) · [write traces](recovery/results.csv)
+
+a fresh process resumed at the exact next sector in 112 trials.
+six controls produced the same final file while rewriting completed
+bytes. run `make check-recovery` on linux to compare the offsets.
+
 [experiment 22 · unfinished writes](pending/) · [measurements](pending/results.csv)
 
 after the first 512 bytes of a 4,096-byte write, a fresh process

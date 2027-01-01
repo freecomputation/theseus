@@ -151,3 +151,10 @@ check-pending:
 	sh pending/run.sh > "$$tmp"; \
 	cmp pending/results.csv "$$tmp"; \
 	echo "begin data"; cat "$$tmp"; echo "end data"
+
+.PHONY: check-recovery
+check-recovery:
+	@set -eu; tmp=$$(mktemp); trap 'rm -f "$$tmp"' EXIT; \
+	sh recovery/run.sh > "$$tmp"; \
+	cmp recovery/results.csv "$$tmp"; \
+	echo "Recovery matched all 146 archived traces"

@@ -1,0 +1,40 @@
+name: Theseus recovery records
+on:
+  push:
+    branches: [main]
+    paths: ['recovery/**', 'pending/bridge.go', '.github/workflows/theseus-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: theseus
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: freecomputation/theseus-csm
+          ref: fcd319578a068da66b57a42c2ddef87a1318efef
+          path: theseus-csm
+          persist-credentials: false
+      - name: Compare five representations and trace every resumed write
+        working-directory: theseus
+        run: |
+          if ! command -v strace >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends strace
+          fi
+          strace -V
+          rustc --version
+          go version
+          rustfmt --edition 2021 --check recovery/trial.rs
+          sh recovery/run.sh > "$RUNNER_TEMP/trace.csv"
+          cmp recovery/results.csv "$RUNNER_TEMP/trace.csv"
+          echo "begin data"
+          cat "$RUNNER_TEMP/trace.csv"
+          echo "end data"
+          sha256sum "$RUNNER_TEMP/trace.csv"
