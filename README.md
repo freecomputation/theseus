@@ -9,6 +9,13 @@ its receiver needs 35 bits at a known generation from 7 through
 100, or 42 bits across all 100 live boundaries without that knowledge.
 these counts assume no other history is available before reporting.
 
+[experiment 23 · bounded TCP handoff](minimal-tcp/) · [capture](minimal-tcp/results/live/) · [partial output](minimal-tcp/results/payload/)
+
+the bounded endpoint needs 22 bytes of TCP information given its
+application context. two live runs used a 338-byte control record
+instead of 460 bytes, each with 100 switches on one TCP connection.
+run `make check-minimal-tcp` to replay all five captures.
+
 [experiment 22b · recovering an unknown write position](recovery/) · [write traces](recovery/results.csv)
 
 a fresh process resumed at the exact next sector in 112 trials.

@@ -162,3 +162,7 @@ check-recovery:
 .PHONY: check-equivalence
 check-equivalence:
 	sh equivalence/check.sh
+
+.PHONY: check-minimal-tcp
+check-minimal-tcp:
+	sh minimal-tcp/check.sh

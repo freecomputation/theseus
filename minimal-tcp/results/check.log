@@ -1,0 +1,47 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+go version go1.26.11 linux/amd64
+
+running 3 tests
+test tests::each_bit_has_a_distinguishing_continuation ... ok
+test tests::reject_malformed_or_inconsistent_context ... ok
+test tests::wraps_both_cursors_and_formats_both_roles ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+live/host.log: OK
+live/native.json: OK
+live/observer.json: OK
+live/peer.log: OK
+deny_cursor.log: OK
+deny_queue.log: OK
+payload/host.log: OK
+payload/native.json: OK
+payload/observer.json: OK
+payload/peer.log: OK
+verified 100 handoffs, 101 reports, port 48311, 4003 steps, repeats server=5 client=3, held=94, Linux inter-report gaps (us) median=165556 p99=764542 max=956979
+100 timer stops, 41 distinct pcs, 3 rollbacks, 131118 bytes matched
+rejected six altered logs, three reorderings and 22 re-sealed state changes
+capstone/results port=48311 isn=c9a355ec drops=8 retransmitted=8 full_sha256=f6f75c89e1b43a3a26a7230a00e2f16721dfdd22c92c15971fc66ad755657b47
+100 exact round trips at 375 and 338 bytes, including all 460 original bytes
+verified 100 handoffs, 101 reports, port 39679, 4003 steps, repeats server=5 client=3, held=94, Linux inter-report gaps (us) median=141097 p99=694086 max=758411
+100 timer stops, 39 distinct pcs, 3 rollbacks, 131118 bytes matched
+rejected six altered logs, three reorderings and 22 re-sealed state changes
+capstone/repeat port=39679 isn=d13e757a drops=8 retransmitted=8 full_sha256=0856fd60770e501d2edf5d1ade1caada651ce0200fc38d9e638915e09ee4e9b3
+100 exact round trips at 375 and 338 bytes, including all 460 original bytes
+verified 100 handoffs, 101 reports, port 43461, 4003 steps, repeats server=7 client=4, held=94, Linux inter-report gaps (us) median=375780 p99=1067400 max=1302017
+100 timer stops, 31 distinct pcs, 3 rollbacks, 131118 bytes matched
+checked 100 partial outputs, rejected two altered controls
+capstone/payload port=43461 isn=7f6dc1c6 drops=8 retransmitted=8 full_sha256=63fed61d5fcb52362345bc90d6bed72feee9aed73c839badbcd0fafd1ac17ba6
+rejected six altered logs, three reorderings and 22 re-sealed state changes
+100 exact round trips at 375 and 338 bytes, including all 460 original bytes
+verified 100 handoffs, 101 reports, port 40799, 4003 steps, repeats server=5 client=3, held=93, Linux inter-report gaps (us) median=49588.5 p99=586419 max=588164
+100 timer stops, 39 distinct pcs, 3 rollbacks, 131118 bytes matched
+rejected six altered logs, three reorderings and 22 re-sealed state changes
+minimal-tcp/results/live port=40799 isn=6df75700 drops=8 retransmitted=8 full_sha256=d8422e5b716f39c5920d6fdf834f6b06895a4ce5b13bb2e0be54aced6c27f15c
+100 exact round trips at 375 and 338 bytes, including all 460 original bytes
+verified 100 handoffs, 101 reports, port 34027, 4003 steps, repeats server=5 client=3, held=93, Linux inter-report gaps (us) median=31072.5 p99=554071 max=554323
+100 timer stops, 20 distinct pcs, 3 rollbacks, 131118 bytes matched
+checked 100 partial outputs, rejected two altered controls
+rejected six altered logs, three reorderings and 22 re-sealed state changes
+minimal-tcp/results/payload port=34027 isn=c659e985 drops=8 retransmitted=8 full_sha256=db1be16b4f508671d2ccdf43b16ad23f3663f92c6aab8e805a298a64908d6b19
+100 exact round trips at 375 and 338 bytes, including all 460 original bytes

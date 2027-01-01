@@ -1,0 +1,43 @@
+name: Theseus bounded TCP handoff
+on:
+  push:
+    branches: [tcp-23, main]
+    paths: ['minimal-tcp/**', '.github/workflows/theseus-minimal-tcp.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify archived states and rejection controls
+        run: |
+          rustc --version
+          go version
+          go vet minimal-tcp/frames.go
+          rustfmt --edition 2021 --check minimal-tcp/*.rs
+          test -z "$(gofmt -l minimal-tcp/frames.go)"
+          sh minimal-tcp/check.sh
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Prepare reference environment and run two guests
+        run: |
+          rustc --version
+          rustup target add i686-unknown-linux-gnu
+          sh minimal-tcp/build.sh "$RUNNER_TEMP/objects"
+          mkdir "$RUNNER_TEMP/capture"
+          sh minimal-tcp/fetch.sh "$RUNNER_TEMP/zlib.tgz"
+          docker run --rm -v "$RUNNER_TEMP/zlib.tgz:/zlib.tgz:ro" \
+             -v "$RUNNER_TEMP/objects:/objects:ro" -v "$RUNNER_TEMP/capture:/capture" \
+             -v "$PWD:/src:ro" -w /src debian:trixie-slim sh minimal-tcp/container.sh
+          (cd "$RUNNER_TEMP/capture/run" && sha256sum live/* payload/* deny*.log)
+          sh minimal-tcp/check.sh "$RUNNER_TEMP/capture/run/live" "$RUNNER_TEMP/capture/run/payload"
