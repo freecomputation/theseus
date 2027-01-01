@@ -8,7 +8,7 @@ dest=$(realpath "$dest")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' HUP INT TERM
-cp -r host capstone relay flight native runtime witness "$work/"
+cp -r host capstone relay flight native runtime witness stock stock_cases.py "$work/"
 cd "$work"
 # Bind the Rust entry points in place of exactly two 460-byte copy loops.
 sed -i '
