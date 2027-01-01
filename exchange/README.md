@@ -2,6 +2,9 @@
 
 Free Computation · theseus · Experiment 27
 
+[Experiment 29](../live.md) extends this runner to 16 boots. The
+original nine cases and their recorded results are retained below.
+
 Can a computation change its coordinator, scheduler, memory manager and
 device implementation at the same boundary? We tested this in a
 single-processor x86 virtual machine. Each kernel is an independently linked

@@ -2,7 +2,7 @@ name: Theseus kernel exchange
 on:
   push:
     branches: [main, exchange-27, exchange-29]
-    paths: ['exchange/**', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
+    paths: ['exchange/**', 'live-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,9 @@ jobs:
           cmp exchange/results.csv "$RUNNER_TEMP/trace.csv"
           grep -E '^(PASS|CONTROL) ' exchange/results.txt > "$RUNNER_TEMP/expected"
           grep -E '^(PASS|CONTROL) ' "$RUNNER_TEMP/out" | head -n 11 > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          grep -E '^(PASS|CONTROL|RESIDUAL) ' live-results.txt > "$RUNNER_TEMP/expected"
+          grep -E '^(PASS|CONTROL|RESIDUAL) ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"

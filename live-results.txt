@@ -1,0 +1,46 @@
+Free Computation, Experiment 29, 2027-01-01
+https://github.com/freecomputation/theseus/actions/runs/53195630384
+https://github.com/freecomputation/theseus/commit/8ae5a07e7f0d06a0c18fd303d576f416b2c3aa85
+
+Selected output. PASS reads exclude the additional recovery reads.
+Executable hashes are specific to this build.
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+go version go1.26.11 linux/amd64
+414629042881051404639d8d3ddc25edf894714d1a6af2631e3476c57d04c6e2  a.bin
+04e738c753a99a4526fbd753af2ae57f1ddc47513b785404470b55449a86535e  b.bin
+f69d224678b5cf8441b1fa17af3e08e0fd9147d57b26dfbcadf526ba6bf2cf47  ab.bin
+080d7ae1157854a960d8bde2cc33d0fe874bc16fb0c537c8d1d7e74db9c157ec  ba.bin
+6983ed835681904144c070d6b20d13e1ced45bb0c3308e761d41546e6d63ab5c  shortab.bin
+aed0ca778308ba5628f379ca88065627f0e3918c340a3254ebc6533f9344e573  shortba.bin
+1bcab414f8474da23c5b5a5016e2b5de720a8ce3d14d5b5adc602d0f645d18c5  fault.bin
+0465675bae0eacace8d622b2ced509ad6dfe8b535bed726cdc7be2fd215b2c2d  wrongword.bin
+87611b68fbafa01a683c8f50a971ecfb21bfb75acd0e7486301ba49ae2aaf3ce  wrongcursor.bin
+1dc3c14ef76788763da256de54d1b1f6e50756efff5a63878eef91cda98aa0a3  diskab.bin
+6e26245378ca01100f7140db11188f88f59968f7cf159fb8c0f84da41bcac040  diskba.bin
+e53518af4597671b20888476678da9510d5742d462e92c24e62ab18b6e0b8f10  flip.bin
+77bf79099ca13a58e9789ef6d1be1cbe2aa6fe86c02973ad2a49d1717ddd0f9c  spoiled.bin
+PASS a generations=101 replacements=0 snapshots=101 sectors=159 writes=159 reads=159 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS b generations=101 replacements=0 snapshots=101 sectors=159 writes=110 reads=110 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS fault generations=1 replacements=0 snapshots=1 sectors=1 writes=1 reads=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+PASS wrongword generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL wrongword first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+PASS wrongcursor generations=101 replacements=100 snapshots=101 sectors=159 writes=129 reads=129 exit=33 disk=9754271e7db93a889b8e50be268901aa8b027d0c47210dabec162d8b59fd40ee
+CONTROL wrongcursor first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8760c,2,3 divergent=100
+RESIDUAL diskab accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RESIDUAL diskba accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS stress-a generations=101 replacements=0 snapshots=101 sectors=201 writes=201 reads=201 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskab accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskab generations=101 replacements=100 snapshots=101 sectors=201 writes=151 reads=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskba accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskba generations=101 replacements=100 snapshots=101 sectors=201 writes=176 reads=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL flip accepted=100 bits=2749 recovery_bytes=51200 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+PASS flip generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL flip first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+CONTROL spoiled impossible observation rejected exit=35 disk=a2761208ade941e7d90b9e0b2e06ef6fb6776192476949a8b4d7df34737979c2

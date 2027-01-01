@@ -2,6 +2,12 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 29 · live recovery from disk](live.md) · [checked rows](exchange/live.csv) · [16-boot results](live-results.txt)
+
+both rust kernels recovered the latest request from a prior checkpoint,
+command, IDE read and residual bits. four switching runs matched their
+references across 400 handoffs. run `make check-exchange`.
+
 [experiment 28 · what the disk reveals](residual.md) · [100 alternate requests](exchange/residual.csv)
 
 given a checkpoint one request behind, the command and the completed
