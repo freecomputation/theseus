@@ -63,7 +63,9 @@ jobs:
           grep -E '^(EXTENDED|PHASE-CONTROL) ' phase-results.txt > "$RUNNER_TEMP/expected"
           grep -E '^(EXTENDED|PHASE-CONTROL) ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
-          test "$(grep -c '^SIDE ' "$RUNNER_TEMP/out")" = 21
+          grep '^SIDE ' side-results.txt > "$RUNNER_TEMP/expected"
+          grep '^SIDE ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"

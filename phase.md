@@ -117,6 +117,10 @@ takes 101 requests. Reversing the phase in the independent check accepts
 776 of the 779 prefixes as a different legal triple. Three are refused.
 The frame alone cannot identify a mistaken assumption shared outside it.
 
+[Experiment 34](side.md) changes the transmitted checks to cover the
+receiver’s local estimate. It reruns the wrong-start scenario at every
+cut while retaining the six-byte width.
+
 ## Reproduction and limits
 
 Use the [disposable QEMU setup](exchange/#reproduction) and run

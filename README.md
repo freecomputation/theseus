@@ -4,7 +4,14 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
-**[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · three-page supplement covering experiments 32 and 33
+**[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · four-page supplement covering experiments 32 through 34
+
+[experiment 34 · correcting the receiver’s assumption](side.md) · [104-boot results](side-results.txt)
+
+the receiver can be wrong about which kernel started the run.
+a six-byte handoff corrected 600 wrong phase estimates and, in separate
+runs, 600 single-bit faults. a wrong estimate and one damaged frame bit
+together caused rejection. the sender still needs the true generation.
 
 [experiment 33 · one trusted bit](phase.md) · [83-boot results](phase-results.txt)
 
