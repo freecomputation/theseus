@@ -1,0 +1,21 @@
+name: Theseus repeated ownership
+on:
+  push:
+    branches: [experiment-21]
+    paths: ['repeat/**', '.github/workflows/theseus-repeat.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the 32-bit ownership gate
+        run: |
+          rustc --version
+          rustc --edition=2021 -D warnings -O -C overflow-checks=yes --test repeat/owner.rs -o "$RUNNER_TEMP/owner"
+          "$RUNNER_TEMP/owner" --nocapture --test-threads=1
