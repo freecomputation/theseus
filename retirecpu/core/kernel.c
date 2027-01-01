@@ -5,7 +5,7 @@
 #include "wire.h"
 
 #define CONSOLE 0xe9
-#define TASK (BASE+0x20000)
+#define PRIVATE_TASK (BASE+0x20000)
 #define FRAME ((u8 *)(BASE+0x40000))
 #define FRAME_SIZE (512u<<10)
 #define READY (*(volatile u32 *)(BASE+0xf0000))
@@ -62,6 +62,9 @@ static uint64_t ticks(void) {
 #endif
 #ifdef REJOIN
 #include "../../rejoin/cpu.h"
+#ifdef RECLAIM
+#include "../../reclaim/ram.h"
+#endif
 #endif
 static const u8 *receive(void) {
     if (pci(0)!=0x11101af4) fail("device");
@@ -163,16 +166,21 @@ static unsigned validate(const struct header *h) {
    cannot address either the incoming BAR or this CPU's kernel memory. */
 static u32 execute(struct header *h,unsigned n) {
     u8 *s=h->snapshot;
-    u32 *r=(void *)(TASK+4096);
-    clear((void *)TASK,20480);
-    copy((void *)TASK,_binary_task_bin_start,
+    u32 task=PRIVATE_TASK;
+#ifdef RECLAIM
+    /* CPU 0 must stay in reserved memory while Linux still owns RAM. */
+    if (processor()==1) task=NEW_TASK;
+#endif
+    u32 *r=(void *)(task+4096);
+    clear((void *)task,20480);
+    copy((void *)task,_binary_task_bin_start,
          (u32)_binary_task_bin_end-(u32)_binary_task_bin_start);
     for (int i=0;i<4;i++) r[i]=big(s+76+8*i);
     copy((u8 *)r+64,h->program,28);
     struct cpu user={.edi=big(s+60), .esi=big(s+64), .cs=27, .flags=2,
                      .sp=16384, .ss=35};
-    segment(3,TASK,4095,0x40fa00);
-    segment(4,TASK+4096,16383,0x40f200);
+    segment(3,task,4095,0x40fa00);
+    segment(4,task+4096,16383,0x40f200);
     u32 total=4*n+3;
     while (user.edi<total) {
         u32 next=user.edi+777;
@@ -224,6 +232,9 @@ void kernel(void) {
         checkpoint(&h,1554);
         text("autonomous-active 1\n");
         observe_for(600000000ull);
+#ifdef RECLAIM
+        reclaim_ram();
+#endif
 #else
         grant("rejoin-active 1\n",'C');
 #endif

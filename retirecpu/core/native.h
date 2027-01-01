@@ -5,7 +5,12 @@ extern const u8 profile[], utility[];
 extern void enter64(void);
 #define ROOT (BASE+0x30000)
 #define SCRATCH ((u8 *)(BASE+0xc0000))
+#ifdef RECLAIM
+/* PTEs for the user arena now point into former Linux RAM. */
+#define ACTIVE ((u8 *)NEW_ARENA)
+#else
 #define ACTIVE ((u8 *)(BASE+0x100000))
+#endif
 
 static void resume_cksum(void) {
     const uint64_t *words=(const uint64_t *)FRAME;

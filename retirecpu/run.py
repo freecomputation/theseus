@@ -22,7 +22,11 @@ from .display import row, conclusions
 
 
 def build(root, initial, native, tcp, reject=False, *, rejoin=False, autonomous=False,
-          signal="normal"):
+          signal="normal", reclaim=None):
+    if reclaim is not None:
+        check(autonomous and reclaim in ("clean","dirty") and signal in ("normal","retry"),
+              "reclamation requires autonomous handoff")
+        (root/"reclaim").write_text(reclaim)
     check(signal == "normal" or (autonomous and signal in ("omit","wrong-digest","retry")), "signal mode")
     if autonomous:
         check(rejoin, "expected application processor layout")
@@ -59,6 +63,10 @@ def registers(qmp):
 
 def run(root, initial, *, deny=None):
     linux, core = root/"linux.log", root/"core.log"
+    reclaim = (root/"reclaim").exists()
+    if reclaim:
+        check((root/"reclaim").read_text()=="clean" and (root/"tcp").exists()
+              and (root/"chunk").exists(), "expected native and tcp for memory observation")
     with ExitStack() as stack:
         peer = Peer(stack,root) if (root/"tcp").exists() else None
         mon,ctl = socket.socketpair()
@@ -83,7 +91,10 @@ def run(root, initial, *, deny=None):
         if (root/"rejoin").exists():
             from rejoin.watch import Monitor, mapping
             if endpoints:
-                from autonomous.watch import Observer as Passive
+                if reclaim:
+                    from reclaim.watch import Observer as Passive
+                else:
+                    from autonomous.watch import Observer as Passive
                 check(not deny,"autonomous trials have no external grants")
                 watch = Passive(root)
             else:
@@ -131,7 +142,7 @@ def run(root, initial, *, deny=None):
                         print(f"{us()/1e6:7.3f}  qmp      linux and theseus both executing",flush=True)
                     if "panic" in line.lower() and "panic=" not in line:
                         raise RuntimeError("\n".join(lines[-15:]))
-                    if endpoints and line.startswith("autonomous-"):
+                    if endpoints and (line.startswith("autonomous-") or (reclaim and line.startswith("reclaim-"))):
                         watch.event(us(),owner,line)
                     if watch and not endpoints and owner=="theseus" and line.startswith("rejoin-"):
                         watch.event(us(),line)
@@ -200,12 +211,18 @@ def run(root, initial, *, deny=None):
                             ("core.bin","boot.elf","params","linux.bin","initrd")})
         if watch:
             record["autonomous" if endpoints else "rejoin"] = extra
+        if reclaim:
+            final = registers(qmp)
+            check(final==samples["finished"][1], "processors moved during memory scan")
+            watch.ram["scanned"] = [us(),final]
+            record["reclaim"] = watch.ram
         if frame:
+            arena = 0x400000 if reclaim else boot.CORE+0x100000
             counters=struct.unpack("<5I",read(boot.CORE+0xc0000+28,20))
             check(8<=counters[2]<=17, "native output size")
             record["resume"] = dict(counters=list(counters),
                 stdout=read(boot.CORE+0xc0000+64,counters[2]).decode("ascii"),
-                active=list(struct.unpack("<3Q",read(boot.CORE+0x100000+72,24))),
+                active=list(struct.unpack("<3Q",read(arena+72,24))),
                 tail=sha256(read(boot.CORE+0x1f0000,32768)).hexdigest())
         if peer:
             record["peer"]=peer_data

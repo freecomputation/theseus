@@ -51,6 +51,11 @@ if [ -f ../autonomous ]; then
     auto=-DAUTONOMOUS
     if grep -qx retry ../autonomous; then auto="$auto -DDAMAGED_COPY"; fi
 fi
+if [ -f ../reclaim ]; then
+    test -n "$auto"
+    auto="$auto -DRECLAIM"
+    if grep -qx dirty ../reclaim; then auto="$auto -DDIRTY_PAGE"; fi
+fi
 cc32 $auto $rejoin ${native:+-DRESUME} "$src/host/entry.S" "$src/host/digest.c" "$src/retirecpu/core/kernel.c"
 ld --gc-sections -m elf_i386 -z noexecstack --defsym=origin=0x12000000 \
    -T "$src/host/kernel.ld" -o ../core.elf entry.o kernel.o digest.o wire.o task.o $native

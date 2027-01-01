@@ -36,6 +36,8 @@ def launch_options(args, native):
 
 def display(us,owner,line):
     from retirecpu.display import row
+    if line.startswith("reclaim-"):
+        return f"{us/1e6:7.3f}  {owner:7}  {line}"
     if not line.startswith("autonomous-"):
         return row(us,owner,line,linux=1)
     kind, value = line.split()
