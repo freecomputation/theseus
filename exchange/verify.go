@@ -232,6 +232,17 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var s state
 	var cursor, raw, commands, sectors, changes uint32
 	var totalBits, extra uint32
+	var cuts []string
+	label := "reference"
+	if live && !bad && mode != "flip" {
+		all := strings.Split(strings.TrimSpace(string(file("exchange/live.csv"))), "\n")
+		verify(len(all) == 201, "live fixture length")
+		cuts = all[1:101]
+		if stress {
+			label = "stress"
+			cuts = all[101:]
+		}
+	}
 	var trace strings.Builder
 	fmt.Fprintln(&trace, "generation,input,cmd,steps,pc,halt,r0,r1,r2,r3,stream,sector,next")
 	k := start
@@ -302,6 +313,10 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			}
 			first := le.Uint32(disk[(8+cursor)*512:])
 			line(sc, "recover", g+1, first, y, width, packed, x)
+			if cuts != nil {
+				row := fmt.Sprintf("%s,%d,%d,%08x,%08x,%d,%08x,%08x,%08x", label, g+1, cursor, first, y, width, packed, x, s[8])
+				verify(cuts[g] == row, "live fixture mismatch %s", row)
+			}
 			totalBits += width
 			extra++
 			recoveryBytes = 512
@@ -347,9 +362,13 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	}
 	verify(err != nil && q.ProcessState.ExitCode() == status, "unexpected exit %v", err)
 	verify(bytes.Equal(file(drive), disk), "disk mismatch, including outside scratch sectors")
+	if mode == "spoiled" {
+		fmt.Printf("CONTROL spoiled impossible observation rejected exit=%d disk=%x\n", status, sha256.Sum256(disk))
+		return trace.String()
+	}
 	if live {
 		if !bad {
-			verify(extra == 100 && (stress || totalBits == 2749), "recovery count or width")
+			verify(extra == 100 && (stress && totalBits == 1639 || !stress && totalBits == 2749), "recovery count or width")
 		}
 		fmt.Printf("RESIDUAL %s accepted=%d bits=%d recovery_bytes=%d disk=%x\n", mode, extra, totalBits, extra*512, sha256.Sum256(disk))
 	}
@@ -384,6 +403,7 @@ func main() {
 	for i := 2; i <= 101; i++ {
 		verify(flipped[i] != base[i], "flip failed to diverge at %d", i)
 	}
+	fmt.Printf("CONTROL flip first difference %s divergent=100\n", flipped[2])
 	trial(root, "spoiled", 0, true, true)
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }
