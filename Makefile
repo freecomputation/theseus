@@ -130,3 +130,10 @@ check-quorum:
 .PHONY: check-fence
 check-fence:
 	python3 -m fence.verify
+
+.PHONY: iso check-iso
+iso:
+	sh boot/build.sh
+
+check-iso: iso
+	python3 -m boot.test

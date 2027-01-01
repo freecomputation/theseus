@@ -1,5 +1,7 @@
 # theseus
 
+[download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
+
 [experiment 20 · startup failure and late arrival](fence/)
 
 [experiment 19 · recovery on the restarted processor](quorum/) · [engineering paper](quorum/Theseus.pdf)
