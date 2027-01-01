@@ -45,7 +45,12 @@ CHECK
 fi
 rejoin=
 if [ -f ../rejoin ]; then rejoin=-DREJOIN; fi
-cc32 $rejoin ${native:+-DRESUME} "$src/host/entry.S" "$src/host/digest.c" "$src/retirecpu/core/kernel.c"
+auto=
+if [ -f ../autonomous ]; then
+    test -n "$rejoin"
+    auto=-DAUTONOMOUS
+fi
+cc32 $auto $rejoin ${native:+-DRESUME} "$src/host/entry.S" "$src/host/digest.c" "$src/retirecpu/core/kernel.c"
 ld --gc-sections -m elf_i386 -z noexecstack --defsym=origin=0x12000000 \
    -T "$src/host/kernel.ld" -o ../core.elf entry.o kernel.o digest.o wire.o task.o $native
 objcopy -O binary ../core.elf ../core.bin

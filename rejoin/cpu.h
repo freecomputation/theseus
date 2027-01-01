@@ -24,7 +24,12 @@ static void restart_ap(void) {
     volatile u32 *hi=(volatile u32 *)0xfee00310;
     volatile u32 *lo=(volatile u32 *)0xfee00300;
     if (processor()!=0) fail("wrong issuer");
+#ifdef AUTONOMOUS
+    text("autonomous-staged 0\n");
+    observe_for(600000000ull);
+#else
     grant("rejoin-staged 0\n",'B');
+#endif
     for (unsigned i=0;i<2;i++) {
         *hi=0x01000000;
         *lo=i ? 0x8500 : 0xc500;

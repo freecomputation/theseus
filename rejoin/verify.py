@@ -55,10 +55,10 @@ def registers(samples):
     check(samples["active"][1][0] == samples["finished"][1][0], "CPU 0 moved after handoff")
 
 
-def wire_clock(data, release):
+def wire_clock(data, release, *, section="rejoin"):
     # The shared verifier has already checked the entire TCP exchange and
     # rebuilt both WIRETCP1 records. Anchor the packet clock at peer.begin().
-    offset = data["rejoin"]["wire_us"]
+    offset = data[section]["wire_us"]
     if not data["tcp"]:
         check(offset is None, "unexpected wire clock")
         return

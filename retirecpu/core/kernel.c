@@ -57,6 +57,9 @@ static uint64_t ticks(void) {
     __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi) :: "memory");
     return (uint64_t)hi<<32 | lo;
 }
+#ifdef AUTONOMOUS
+#include "../../autonomous/console.h"
+#endif
 #ifdef REJOIN
 #include "../../rejoin/cpu.h"
 #endif
@@ -67,6 +70,11 @@ static const u8 *receive(void) {
         fail("bar");
     bar&=~15u;
     text("retirecpu-ready theseus "); decimal(bar); text("\n");
+#ifdef AUTONOMOUS
+    serial(CONSOLE_RX);
+    READY=1;
+    shutdown_record((const u8 *)bar);
+#else
     READY=1;
     const volatile u32 *commit=(const volatile u32 *)bar;
     /* Two little endian words spelling TCPU0001. Ignore transient reads
@@ -80,6 +88,7 @@ static const u8 *receive(void) {
     uint64_t start=ticks();
     while (ticks()-start<6000000000ull) __asm__ volatile("pause");
 #endif
+#endif
     text("retirecpu-adopt theseus\n");
     return (const u8 *)bar;
 }
@@ -89,6 +98,10 @@ struct header {
     u8 wire[55], previous[32], tcp, reserved[187], hash[32];
 };
 _Static_assert(sizeof(struct header)==512,"transfer header");
+
+#ifdef AUTONOMOUS
+#include "../../autonomous/check.h"
+#endif
 
 static u32 wire_crc(const u8 *p) {
     u32 crc=~0u;
@@ -176,6 +189,9 @@ static u32 execute(struct header *h,unsigned n) {
             if (next==1554) {
                 copy(BACK,h,sizeof(*h));
                 digest((const u8 *)BACK+8,472,BACK->hash);
+#ifdef AUTONOMOUS
+                before_start(BACK);
+#endif
                 restart_ap();
             }
             copy(FINAL,s,136);
@@ -203,13 +219,22 @@ void kernel(void) {
         if (!same(h.magic,"TCPU0001",8) || !same(hash,h.hash,32) ||
             big(h.snapshot+60)!=1554 || big(h.snapshot+64)!=2) fail("reschedule");
         n=(h.program[2]<<8)|h.program[3];
+#ifdef AUTONOMOUS
+        checkpoint(&h,1554);
+        text("autonomous-active 1\n");
+        observe_for(600000000ull);
+#else
         grant("rejoin-active 1\n",'C');
+#endif
         goto resumed;
     }
 #endif
     const u8 *bar=receive();
     copy(&h,bar,sizeof(h));
     n=validate(&h);
+#ifdef AUTONOMOUS
+    checkpoint(&h,777);
+#endif
     if (h.native) {
         u8 hash[32];
         copy(FRAME,bar+4096,FRAME_SIZE);
@@ -229,7 +254,11 @@ resumed:
 #endif
 #ifdef REJOIN
     if (processor()!=1) fail("wrong finisher");
+#ifdef AUTONOMOUS
+    text("autonomous-finished 1\n");
+#else
     text("rejoin-finished 1\n");
+#endif
 #endif
     text("retirecpu-pass steps="); decimal(4*n+3);
     text(" sum="); decimal(sum); text("\n");

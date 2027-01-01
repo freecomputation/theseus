@@ -17,6 +17,7 @@ if [ -f "$d/chunk" ]; then
 fi
 if [ -f "$d/tcp" ]; then touch "$root/tcp"; fi
 if [ -f "$d/reject" ]; then touch "$root/reject"; fi
+if [ -f "$d/autonomous" ]; then cp "$d/autonomous" "$root/autonomous"; fi
 cp "$BUSYBOX" "$root/bin/busybox"
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -ldflags="-s -w" -o "$root/guest" ./retirecpu/guest
 cat >"$root/init" <<'INIT'

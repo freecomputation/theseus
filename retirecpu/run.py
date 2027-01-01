@@ -21,7 +21,12 @@ from .peer import Peer
 from .display import row, conclusions
 
 
-def build(root, initial, native, tcp, reject=False, *, rejoin=False):
+def build(root, initial, native, tcp, reject=False, *, rejoin=False, autonomous=False,
+          signal="normal"):
+    check(signal == "normal" or (autonomous and signal in ("omit","wrong-digest")), "signal mode")
+    if autonomous:
+        check(rejoin, "expected application processor layout")
+        (root/"autonomous").write_text(signal)
     if rejoin:
         check(not reject, "incompatible trial modes")
         (root/"rejoin").touch()
@@ -61,8 +66,13 @@ def run(root, initial, *, deny=None):
             stack.enter_context(s)
         fds = [ctl.fileno()]
         cmd = [os.environ.get("QEMU","qemu-system-x86_64"),*boot.machine(root),
-               "-chardev",f"socket,id=qmp,fd={ctl.fileno()}","-mon","chardev=qmp,mode=control",
-               "-serial",f"file:{linux}"]
+               "-chardev",f"socket,id=qmp,fd={ctl.fileno()}","-mon","chardev=qmp,mode=control"]
+        endpoints = ()
+        if (root/"autonomous").exists():
+            from autonomous.wiring import console
+            endpoints = console(root,stack,cmd,fds)
+        else:
+            cmd += ["-serial",f"file:{linux}"]
         if peer:
             fds.append(peer.fd)
             cmd += ["-chardev",f"socket,id=wire,fd={peer.fd}","-serial","chardev:wire"]
@@ -72,7 +82,12 @@ def run(root, initial, *, deny=None):
         watch = None
         if (root/"rejoin").exists():
             from rejoin.watch import Monitor, mapping
-            watch = Monitor(root,initial,stack,fds,cmd,deny)
+            if endpoints:
+                from autonomous.watch import Observer as Passive
+                check(not deny,"autonomous trials have no external grants")
+                watch = Passive(root)
+            else:
+                watch = Monitor(root,initial,stack,fds,cmd,deny)
         if deny:
             check(watch and not peer and not (root/"chunk").exists(), "deny uses ccm rejoin")
         lid = 1 if watch else 0
@@ -81,6 +96,10 @@ def run(root, initial, *, deny=None):
         stack.callback(vm.wait)
         stack.callback(vm.kill)
         ctl.close()
+        for endpoint in endpoints:
+            endpoint.close()
+        if endpoints:
+            print("server   console linked inside vm   no host grants",flush=True)
         qmp = Observer(mon,stack)
         if watch:
             watch.maps.append(mapping(qmp))
@@ -112,7 +131,9 @@ def run(root, initial, *, deny=None):
                         print(f"{us()/1e6:7.3f}  qmp      linux and theseus both executing",flush=True)
                     if "panic" in line.lower() and "panic=" not in line:
                         raise RuntimeError("\n".join(lines[-15:]))
-                    if watch and owner=="theseus" and line.startswith("rejoin-"):
+                    if endpoints and line.startswith("autonomous-"):
+                        watch.event(us(),owner,line)
+                    if watch and not endpoints and owner=="theseus" and line.startswith("rejoin-"):
                         watch.event(us(),line)
                     if line.startswith("retirecpu-") or "System halted" in line:
                         now=us()
@@ -178,7 +199,7 @@ def run(root, initial, *, deny=None):
                     images={p:sha256((root/p).read_bytes()).hexdigest() for p in
                             ("core.bin","boot.elf","params","linux.bin","initrd")})
         if watch:
-            record["rejoin"] = extra
+            record["autonomous" if endpoints else "rejoin"] = extra
         if frame:
             counters=struct.unpack("<5I",read(boot.CORE+0xc0000+28,20))
             check(8<=counters[2]<=17, "native output size")

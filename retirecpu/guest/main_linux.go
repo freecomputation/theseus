@@ -179,7 +179,27 @@ func main() {
 	copy(bar[8:512], header[8:])
 	// A single aligned amd64 atomic publication follows all shared data.
 	atomic.StoreUint64((*uint64)(unsafe.Pointer(&bar[0])), binary.LittleEndian.Uint64([]byte("TCPU0001")))
+	if enabled("/autonomous") {
+		// The digest includes the fresh workload nonce. Fault cases are
+		// chosen in the disposable image, before the machine starts.
+		mode := text("/autonomous")
+		if mode == "wrong-digest" {
+			digest[0] ^= 1
+		}
+		if mode != "omit" {
+			fmt.Printf("autonomous-release %x\n", digest)
+		}
+	}
 	fmt.Println("retirecpu-halt linux")
+	if enabled("/autonomous") {
+		// Linux tcdrain: finish the tty writer before the kernel takes
+		// the same UART for its synchronous shutdown printk.
+		const tcsbrk = 0x5409
+		_, _, err := syscall.Syscall(syscall.SYS_IOCTL, os.Stdout.Fd(), tcsbrk, 1)
+		if err != 0 {
+			panic(err)
+		}
+	}
 	must(syscall.Reboot(syscall.LINUX_REBOOT_CMD_HALT))
 	panic("unexpected halt return")
 }
