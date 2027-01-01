@@ -30,6 +30,7 @@ sed -i 's/entry.o kernel.o digest.o wire.o$/& "$CODEC"/' host/build.sh
 grep -F '"$CODEC"' host/build.sh
 export CODEC="$objects/compact.o"
 python3 -u -m capstone.run --save "$dest/live"
+python3 -u -m capstone.run --payload --save "$dest/payload"
 for mode in deny_queue deny_cursor; do
     export CODEC="$objects/$mode.o"
     if python3 -u -m capstone.run --save "$dest/$mode" >"$dest/$mode.log" 2>&1; then

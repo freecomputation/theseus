@@ -17,7 +17,7 @@ go build -o "$tmp/frames" minimal-tcp/frames.go
     done
 )
 for path in capstone/results capstone/repeat capstone/payload minimal-tcp/results/live "$@"; do
-    if test "$path" = capstone/payload; then
+    if test "${path##*/}" = payload; then
         python3 -m capstone.verify --payload "$path"
     else
         python3 -m capstone.verify "$path"

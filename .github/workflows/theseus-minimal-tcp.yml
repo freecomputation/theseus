@@ -40,5 +40,10 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP/zlib.tgz:/zlib.tgz:ro" \
              -v "$RUNNER_TEMP/objects:/objects:ro" -v "$RUNNER_TEMP/capture:/capture" \
              -v "$PWD:/src:ro" -w /src debian:trixie-slim sh minimal-tcp/container.sh
-          (cd "$RUNNER_TEMP/capture/run" && sha256sum live/* deny*.log)
-          sh minimal-tcp/check.sh "$RUNNER_TEMP/capture/run/live"
+          (cd "$RUNNER_TEMP/capture/run" && sha256sum live/* payload/* deny*.log)
+          sh minimal-tcp/check.sh "$RUNNER_TEMP/capture/run/live" "$RUNNER_TEMP/capture/run/payload"
+          (cd "$RUNNER_TEMP/capture/run"; for f in payload/*; do
+            echo "begin $f"
+            fold -w 512 "$f" | sed 's/^/evidence|/'
+            echo "end $f"
+          done)
