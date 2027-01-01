@@ -201,6 +201,44 @@ fn snapshot(addr:u32)->[u32;9]{core::array::from_fn(|j|load(addr+4*j as u32))}
 fn check(s:&[u32;9],code:u32)->u32{
     s.iter().fold(MAGIC^code,|c,w|c.rotate_left(3)^w)
 }
+
+// At generation g (1..100) exactly 10g additions and XORs have run.
+// The next operation is subtraction. One compile-time prefix table
+// recovers r3 without replaying either task or accessing disk history.
+const fn xor_table()->[u32;101]{
+    let mut tab=[0;101];
+    let mut n=1;
+    let mut acc=0;
+    let mut history=0;
+    while n<=1000{
+        acc+=1001-n as u32;
+        history^=acc;
+        if n%10==0{tab[n/10]=history}
+        n+=1;
+    }
+    tab
+}
+const PREFIX:[u32;101]=xor_table();
+fn restore(g:u32,stream:u32)->[u32;9]{
+    assert!((1..COUNT).contains(&g));
+    let n=10*g;
+    [g,40*g,4,0,1001-n,1,n*(2001-n)/2,PREFIX[g as usize],stream]
+}
+
+fn receive()->Option<([u32;9],usize)>{
+    let (s,code,offset)=if cfg!(compact){
+        let head=load(MAIL);
+        let g=head>>3;
+        if !(1..COUNT).contains(&g){return None}
+        (restore(g,load(MAIL+4)),head&7,8)
+    }else{
+        (snapshot(MAIL),load(MAIL+36),40)
+    };
+    if load(MAIL+offset+4)!=MAGIC || check(&s,code)!=load(MAIL+offset) ||
+        !(1..COUNT).contains(&s[0]) {return None}
+    Some((s,rotor::decode(code as usize)?))
+}
+
 fn handoff()->!{
     let s=snapshot(LIVE);
     let code=rotor::encode(load(LIVE+36) as usize).unwrap() as u32;
@@ -208,10 +246,17 @@ fn handoff()->!{
     wipe(OTHER,SLOT);
     // A installs forward, then encodes. B stages the frame first and
     // installs backward. Both publish the accept tag last.
+    let offset=if cfg!(compact){8}else{40};
     let stage=||{
-        for (j,v) in s.iter().enumerate(){store(dest+4*j as u32,*v)}
-        store(dest+36,code);
-        store(dest+40,check(&s,code)^(cfg!(fault) as u32));
+        if cfg!(compact){
+            assert_eq!(s,restore(s[0],s[8]));
+            store(dest,(s[0]<<3)|code);
+            store(dest+4,s[8]);
+        }else{
+            for (j,v) in s.iter().enumerate(){store(dest+4*j as u32,*v)}
+            store(dest+36,code);
+        }
+        store(dest+offset,check(&s,code)^(cfg!(fault) as u32));
     };
     if B{stage()}
     for k in (0..CODE).step_by(4){
@@ -220,7 +265,7 @@ fn handoff()->!{
     }
     if !B{stage()}
     for j in (0..CODE).step_by(4){assert_eq!(load(OTHER+j),load(TARGET_IMAGE+j))}
-    store(dest+44,MAGIC);
+    store(dest+offset+4,MAGIC);
     unsafe{asm!("jmp {}",in(reg) OTHER+4096,in("eax")BASE,options(noreturn))}
 }
 
@@ -233,13 +278,11 @@ pub extern "C" fn start(origin:u32)->!{
     if origin==BOOT{
         persist(&model::START,rotor::decode(rotor::START_CODE).unwrap());
     }else{
-        let s=snapshot(MAIL);
-        let code=load(MAIL+36);
-        if load(MAIL+44)!=MAGIC || check(&s,code)!=load(MAIL+40) ||
-            !(1..COUNT).contains(&s[0]) || rotor::decode(code as usize).is_none(){
+        if let Some((s,raw))=receive(){
+            persist(&s,raw);
+        }else{
             say("reject");field(B as u32);byte(10);exit(17)
         }
-        persist(&s,rotor::decode(code as usize).unwrap());
     }
     wipe(MAIL,4096);wipe(OTHER,SLOT);
     loop{

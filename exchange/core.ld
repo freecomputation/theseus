@@ -9,5 +9,6 @@ SECTIONS {
         *(.text*) *(.rodata*) *(.data*) *(.got*) *(.bss*)
     } :code
     ASSERT(. < ORIGIN_ADDR + 65536, "kernel too large")
+    .pad ORIGIN_ADDR + 65535 : { BYTE(0) } :code
     /DISCARD/ : { *(.note*) *(.comment*) *(.eh_frame*) }
 }

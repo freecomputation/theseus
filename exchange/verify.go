@@ -62,7 +62,8 @@ func(m *monitor)inspect(dir string,k uint32,task [9]uint32,raw uint32,code []byt
  old:=m.dump(0x600000-base,0x80000,dump)
  verify(zero(old),"inactive image, stack or data survived g=%d",task[0])
  v:=m.dump(base,0x80000,dump)
- verify(len(code)==0x10000&&bytes.Equal(v[:0x10000],code),"unexpected kernel image")
+ verify(len(code)==0x10000,"wrong image size")
+ for j,b:=range code{if v[j]!=b{panic(fmt.Sprintf("image mismatch at %#x, expected %x, found %x",j,code[j:j+16],v[j:j+16]))}}
  verify(zero(v[0x10000:0x11000]),"inbox retained")
  frame:=0x20000+k*0xf000
  word:=func(i uint32)uint32{return le.Uint32(v[i:])}
@@ -117,7 +118,9 @@ func trial(root,mode string,start uint32,swap,bad bool)string{
  drive:=filepath.Join(dir,"disk.raw");must(os.WriteFile(drive,disk,0600))
  sock:=filepath.Join(dir,"qmp")
  ctx,cancel:=context.WithTimeout(context.Background(),90*time.Second);defer cancel()
- q:=exec.CommandContext(ctx,os.Args[1],"-machine","pc","-accel","tcg","-cpu","max","-m","64M","-smp","1","-display","none","-nic","none","-no-reboot","-monitor","none","-serial","stdio","-qmp","unix:"+sock+",server=on,wait=off","-device","isa-debug-exit,iobase=0xf4,iosize=4","-drive","file="+drive+",format=raw,if=ide,index=0","-kernel",filepath.Join(root,mode+".elf"),"-device","loader,file="+root+"/ab.bin,addr=0x800000,force-raw=on","-device","loader,file="+root+"/ba.bin,addr=0x900000,force-raw=on")
+ prefix:=""
+ if strings.HasPrefix(mode,"short"){prefix="short"}
+ q:=exec.CommandContext(ctx,os.Args[1],"-machine","pc","-accel","tcg","-cpu","max","-m","64M","-smp","1","-display","none","-nic","none","-no-reboot","-monitor","none","-serial","stdio","-qmp","unix:"+sock+",server=on,wait=off","-device","isa-debug-exit,iobase=0xf4,iosize=4","-drive","file="+drive+",format=raw,if=ide,index=0","-kernel",filepath.Join(root,mode+".elf"),"-device","loader,file="+root+"/"+prefix+"ab.bin,addr=0x800000,force-raw=on","-device","loader,file="+root+"/"+prefix+"ba.bin,addr=0x900000,force-raw=on")
  q.Stderr=os.Stderr
  in,e:=q.StdinPipe();must(e);out,e:=q.StdoutPipe();must(e)
  sc:=bufio.NewScanner(out);must(q.Start())
@@ -150,7 +153,7 @@ func trial(root,mode string,start uint32,swap,bad bool)string{
   cursor=next;raw=2*cursor+cmd
   if swap&&!bad&&g<100{
    k^=1;changes++;raw=2*cursor
-   image=file(filepath.Join(root,[]string{"ab.bin","ba.bin"}[k]))
+   image=file(filepath.Join(root,prefix+[]string{"ab.bin","ba.bin"}[k]))
   }
  }
  verify(!sc.Scan(),"extra serial output %q",sc.Text());must(sc.Err())
@@ -164,7 +167,7 @@ func trial(root,mode string,start uint32,swap,bad bool)string{
 func main(){
  root:=os.Args[2]
  ref:=trial(root,"a",0,false,false)
- for i,name:=range []string{"b","ab","ba"}{
+ for i,name:=range []string{"b","ab","ba","shortab","shortba"}{
   verify(trial(root,name,uint32(1-i%2),i>0,false)==ref,"different trace %s",name)
  }
  trial(root,"fault",0,true,true)
