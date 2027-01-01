@@ -2,6 +2,12 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 30 · exact-width handoffs](packed.md) · [31-boot results](packed-results.txt) · [continuum of rates](continuum.md)
+
+1,200 packed replacements matched their uninterrupted references in
+QEMU. the width sweep used every field size from 1 to 32 bits and
+filled 204 bytes exactly. run `make check-exchange`.
+
 [experiment 29 · live recovery from disk](live.md) · [checked rows](exchange/live.csv) · [16-boot results](live-results.txt)
 
 both rust kernels recovered the latest request from a prior checkpoint,

@@ -1,0 +1,74 @@
+Free Computation, Experiment 30, 2027-01-01
+https://github.com/freecomputation/theseus/actions/runs/53196663760
+https://github.com/freecomputation/theseus/commit/114b7d85c4a46fe1ff03790d515db7bde6fe7f77
+
+Selected output from the 31-boot build. Executable hashes are build-specific.
+The sweep-a baseline printed the peer's default capacity of 400 even though
+it never allocated a guest residual stream. The main build reports zero for
+that baseline. All other PACK fields are checked unchanged.
+
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+go version go1.26.11 linux/amd64
+d74675789f0b1f75559d1f54b651270451d5e674f6c8358f0e3e1b10efd0e6cd  a.bin
+f35f1274e14142919358e10ee812978ab1c958fd3081e2b14e43038311423f83  b.bin
+6f494a564edbf0c1de62b1b9d87c42b89b43d1c8d3b3b78b4ff99ef542cc2f98  ab.bin
+4afcdf9c471901a8d440f7c3c6e9c532f1113bc8be28da44d9cf183f795c4302  ba.bin
+388f00519b274fff9705482852b762e14f055099d30b46d756134faeb515eabe  shortab.bin
+abb3fc390e00ed575bec71ed5a4cf9422f4bc0cc582efe2fc0886387d308e39d  shortba.bin
+7d1150824e7b63cb6364220d9bd84d41ea16677e85eecc5211521580c854e4a9  fault.bin
+b56435bc7f248a4feca163105094b57eb0f14126185e5686a0cab62458d5c9a3  wrongword.bin
+acb4fd89960814051d4492024f10ecc9341e607f49a6521ac0f971aef6cf7509  wrongcursor.bin
+da52b1a7df9e794eb74c4c9e5c7febe43228106e2258d7dc83226ea9c818dd1e  diskab.bin
+a15edfc8ff0a540da4e164337bc40b4eda5dd9f64a32e99f807e6bf8f6e202ab  diskba.bin
+3d2052874b9acab15ed508210c2d994644704e84b302ca11bce713f9cfbbe3dd  flip.bin
+c05cf861c1d3ba65af999c36a82ae27662e76cdce882ab433b355d6a9ce763de  spoiled.bin
+9eb7759beeaef8bfd3822244f87e2bbef9f38de7a973ecbae850ccf3333c2ac3  packab.bin
+361ce3cf8ed353184bd22babb90d02926390c8fd29d764a48cdd2450e0401eb0  packba.bin
+ef0a477a89e66556873fc0891a72c254fdfd5c2455b25be56d26afac582e2c6e  oneflip.bin
+624936f6720684ef0ae33ffd41a8b405481bb89d847998362ee133fc15cdb369  limited.bin
+b71b3c7ab34f00a43be907250d3db5a5b67a6c84efdd4f6dacb4c2843e10cea2  fitab.bin
+3e5661742ea11b8c98af56d7398e2a17d4dbe031052e5ae7c89160e9b119beae  fitba.bin
+865e46b2212055891e3839e77fda988209d44f91bdaa90f7484006e831af4130  edgeab.bin
+e8c9117816b9d9b4f393be51dff0cf7bdcad5a67511c2d52da289684595eb7ad  edgeba.bin
+5f53043ec84aa5f7a7686118800c4be1c008474529a103183ecfe06bda40dee4  spanab.bin
+caf5f3e2bf68a8fae16b0a3abde4f7586bd757a2b0bf4958e5965e1abab039be  spanba.bin
+PASS a generations=101 replacements=0 snapshots=101 sectors=159 writes=159 reads=159 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS b generations=101 replacements=0 snapshots=101 sectors=159 writes=110 reads=110 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS fault generations=1 replacements=0 snapshots=1 sectors=1 writes=1 reads=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+PASS wrongword generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL wrongword first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+PASS wrongcursor generations=101 replacements=100 snapshots=101 sectors=159 writes=129 reads=129 exit=33 disk=9754271e7db93a889b8e50be268901aa8b027d0c47210dabec162d8b59fd40ee
+CONTROL wrongcursor first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8760c,2,3 divergent=100
+RESIDUAL diskab accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RESIDUAL diskba accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS stress-a generations=101 replacements=0 snapshots=101 sectors=201 writes=201 reads=201 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskab accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskab generations=101 replacements=100 snapshots=101 sectors=201 writes=151 reads=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskba accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskba generations=101 replacements=100 snapshots=101 sectors=201 writes=176 reads=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL flip accepted=100 bits=2749 recovery_bytes=51200 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+PASS flip generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL flip first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+CONTROL spoiled impossible observation rejected exit=35 disk=a2761208ade941e7d90b9e0b2e06ef6fb6776192476949a8b4d7df34737979c2
+PACK sweep-a accepted=0 bits=0 bytes=0 allocation=400 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK packab accepted=100 bits=2749 bytes=344 allocation=400 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-packab accepted=100 bits=1639 bytes=205 allocation=400 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-packab accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK packba accepted=100 bits=2749 bytes=344 allocation=400 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-packba accepted=100 bits=1639 bytes=205 allocation=400 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-packba accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK fitab accepted=100 bits=2749 bytes=344 allocation=344 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-edgeab accepted=100 bits=1639 bytes=205 allocation=205 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-spanab accepted=100 bits=1632 bytes=204 allocation=204 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK fitba accepted=100 bits=2749 bytes=344 allocation=344 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-edgeba accepted=100 bits=1639 bytes=205 allocation=205 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-spanba accepted=100 bits=1632 bytes=204 allocation=204 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK sweep-oneflip accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=aa8cfbf25de6f24762b309b74271f936432064e9dea273e0521f314f2d04d8c7
+PACK limited accepted=0 bits=0 bytes=0 allocation=4 tail=0 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4

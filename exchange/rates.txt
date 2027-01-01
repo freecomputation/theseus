@@ -1,0 +1,18 @@
+exhaustive_pairs 349524
+target,n,k,bytes,tail
+zero,8,1,1,7
+zero,32,1,1,7
+zero,256,1,1,7
+zero,4096,1,1,7
+third,8,3,1,5
+third,32,11,2,5
+third,256,86,11,2
+third,4096,1366,171,2
+inverse_sqrt_two,8,5,1,3
+inverse_sqrt_two,32,22,3,2
+inverse_sqrt_two,256,181,23,3
+inverse_sqrt_two,4096,2896,362,0
+one,8,8,1,0
+one,32,32,4,0
+one,256,256,32,0
+one,4096,4096,512,0

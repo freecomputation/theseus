@@ -445,6 +445,9 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	verify(err != nil && q.ProcessState.ExitCode() == status, "unexpected exit %v", err)
 	verify(bytes.Equal(file(drive), disk), "disk mismatch, including outside scratch sectors")
 	if dense || sweep {
+		if !dense {
+			capacity = 0
+		}
 		if dense && !bad {
 			want := uint32(2749)
 			if stress {
