@@ -35,3 +35,25 @@ static void before_start(const struct header *saved) {
     if (!same(hash,saved->hash,32)) fail("staged header");
     checkpoint(saved,1554);
 }
+
+/* Keep the source on the live supervisor stack until a byte-for-byte
+   readback succeeds. Do not derive the seal from the destination. */
+static void publish(struct header *live) {
+    u8 *refused=(u8 *)(BASE+0xf3000);
+    clear(refused,512);
+    digest((const u8 *)live+8,472,live->hash);
+    for (unsigned attempt=0;attempt<2;attempt++) {
+        copy(BACK,live,sizeof(*live));
+        __asm__ volatile("" ::: "memory");
+#ifdef DAMAGED_COPY
+        if (!attempt) ((volatile u8 *)BACK)[103]^=1;
+#endif
+        if (same(BACK,live,sizeof(*live))) {
+            before_start(BACK);
+            return;
+        }
+        copy(refused,BACK,sizeof(*live));
+        text("autonomous-retry 0\n");
+    }
+    fail("no intact copy");
+}

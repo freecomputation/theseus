@@ -23,7 +23,7 @@ WIDTH, HEIGHT = 88, 22
 PROMPT = "freecomputation / theseus $ "
 
 
-def record(path, status, test=False, retirecpu=False, rejoin=False):
+def record(path, status, test=False, retirecpu=False, rejoin=False, autonomous=False):
     commands = ['"$QEMU" --version | head -1', "time python3 -u -m demo.bridge",
                 "clear", "time python3 -u -m demo.swap",
                 "clear", "cat demo/quote.txt"]
@@ -32,6 +32,10 @@ def record(path, status, test=False, retirecpu=False, rejoin=False):
                     "clear", "cat demo/quote.txt"]
     if rejoin:
         commands = [commands[0], "python3 -um rejoin.run -o build/rejoin.json",
+                    "clear", "cat demo/quote.txt"]
+    if autonomous:
+        commands = [commands[0], "python3 -um autonomous.standalone --native -o build/s.json",
+                    "clear", "python3 -um autonomous.run --retry -o build/auto.json",
                     "clear", "cat demo/quote.txt"]
     if test:
         commands = ["tty", "stty size", "clear", "cat demo/quote.txt"]
@@ -91,7 +95,7 @@ def record(path, status, test=False, retirecpu=False, rejoin=False):
         try:
             prompt()
             pause(1.1)
-            hold = 10 if rejoin else 9 if retirecpu else 5
+            hold = 10 if (rejoin or autonomous) else 9 if retirecpu else 5
             for cmd in commands:
                 os.write(fd,cmd.encode())
                 pause(.35 if cmd=="clear" else 1.1)
@@ -118,6 +122,7 @@ if __name__=="__main__":
     p.add_argument("--test",action="store_true",help="test just the terminal, without QEMU")
     p.add_argument("--retirecpu",action="store_true",help="record the two-vcpu linux handoff")
     p.add_argument("--rejoin",action="store_true",help="record CPU reuse with the live client")
+    p.add_argument("--autonomous",action="store_true",help="record standalone and retry trials")
     args=p.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        record(args.dest,Path(folder)/"status",args.test,args.retirecpu,args.rejoin)
+        record(args.dest,Path(folder)/"status",args.test,args.retirecpu,args.rejoin,args.autonomous)

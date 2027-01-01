@@ -23,7 +23,7 @@ from .display import row, conclusions
 
 def build(root, initial, native, tcp, reject=False, *, rejoin=False, autonomous=False,
           signal="normal"):
-    check(signal == "normal" or (autonomous and signal in ("omit","wrong-digest")), "signal mode")
+    check(signal == "normal" or (autonomous and signal in ("omit","wrong-digest","retry")), "signal mode")
     if autonomous:
         check(rejoin, "expected application processor layout")
         (root/"autonomous").write_text(signal)

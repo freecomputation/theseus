@@ -187,10 +187,11 @@ static u32 execute(struct header *h,unsigned n) {
             record("retirecpu-state theseus ",s,136);
 #ifdef REJOIN
             if (next==1554) {
+#ifdef AUTONOMOUS
+                publish(h);
+#else
                 copy(BACK,h,sizeof(*h));
                 digest((const u8 *)BACK+8,472,BACK->hash);
-#ifdef AUTONOMOUS
-                before_start(BACK);
 #endif
                 restart_ap();
             }

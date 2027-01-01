@@ -49,6 +49,7 @@ auto=
 if [ -f ../autonomous ]; then
     test -n "$rejoin"
     auto=-DAUTONOMOUS
+    if grep -qx retry ../autonomous; then auto="$auto -DDAMAGED_COPY"; fi
 fi
 cc32 $auto $rejoin ${native:+-DRESUME} "$src/host/entry.S" "$src/host/digest.c" "$src/retirecpu/core/kernel.c"
 ld --gc-sections -m elf_i386 -z noexecstack --defsym=origin=0x12000000 \

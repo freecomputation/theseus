@@ -1,0 +1,139 @@
+{
+  "initial": 1000,
+  "native": true,
+  "nonce": "ffcf86c8c2f8d9260ac86fa6f66c14e6",
+  "args": [
+    "-machine",
+    "pc",
+    "-cpu",
+    "max",
+    "-accel",
+    "tcg",
+    "-m",
+    "320",
+    "-smp",
+    "2,sockets=1,cores=2,threads=1",
+    "-display",
+    "none",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-monitor",
+    "none",
+    "-kernel",
+    "$trial/boot.elf",
+    "-object",
+    "memory-backend-memfd,id=exchange,size=1M,share=on",
+    "-device",
+    "ivshmem-plain,addr=4,memdev=exchange",
+    "-device",
+    "loader,file=$trial/params,addr=0x200000,force-raw=on",
+    "-device",
+    "loader,file=$trial/linux.bin,addr=0x1000000,force-raw=on",
+    "-device",
+    "loader,file=$trial/initrd,addr=0xa000000,force-raw=on",
+    "-device",
+    "loader,file=$trial/core.bin,addr=0x12000000,force-raw=on",
+    "-device",
+    "loader,file=$trial/tail,addr=0x121f0000,force-raw=on",
+    "-chardev",
+    "socket,id=console,fd=$com1,logfile=$trial/linux.log",
+    "-serial",
+    "chardev:console",
+    "-chardev",
+    "socket,id=listen,fd=$com3",
+    "-device",
+    "isa-serial,index=2,chardev=listen",
+    "-serial",
+    "null",
+    "-debugcon",
+    "file:$trial/core.log"
+  ],
+  "timeline": [
+    [
+      792868,
+      "theseus",
+      "retirecpu-ready theseus 4261412864"
+    ],
+    [
+      23610499,
+      "linux",
+      "retirecpu-release linux 6.12.117+deb13-cloud-amd64"
+    ],
+    [
+      23712032,
+      "linux",
+      "retirecpu-state linux 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b3ffcf86c8c2f8d9260ac86fa6f66c14e60000000000000309000000050000000000000000000003260000000000000001000000000002acaf00000000000162e79b9f3c7bc5fdc2af496a431ad4868c00ddfdbdfee6689cd5e7c3aa733cb62811"
+    ],
+    [
+      23890921,
+      "linux",
+      "retirecpu-cksum linux pc=602a9f sha256=29e6b517fb5edc1b56281bec2cbe8b9c573c69952b8a64c7afebdbe9350f691d"
+    ],
+    [
+      23890964,
+      "linux",
+      "autonomous-release 17792d3e1540724b46b43dfa6e0c9629e870cac43411d2322ac490b15a76077d"
+    ],
+    [
+      23906193,
+      "linux",
+      "retirecpu-halt linux"
+    ],
+    [
+      23923356,
+      "linux",
+      "[   10.203751] reboot: System halted"
+    ],
+    [
+      24119928,
+      "theseus",
+      "autonomous-halt 17792d3e1540724b46b43dfa6e0c9629e870cac43411d2322ac490b15a76077d"
+    ],
+    [
+      24622784,
+      "theseus",
+      "retirecpu-adopt theseus"
+    ],
+    [
+      24684883,
+      "theseus",
+      "retirecpu-cksum theseus carried=29e6b517fb5edc1b56281bec2cbe8b9c573c69952b8a64c7afebdbe9350f691d"
+    ],
+    [
+      24684926,
+      "theseus",
+      "retirecpu-state theseus 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b3ffcf86c8c2f8d9260ac86fa6f66c14e60000000000000612000000020000000000000000000002640000000000000001000000000004c65a000000000001c588f113685fd7c69b17e6c5aa4006553961ac353cf15573cf7303cf8698af45b848"
+    ],
+    [
+      24745971,
+      "theseus",
+      "autonomous-staged 0"
+    ],
+    [
+      25075763,
+      "theseus",
+      "autonomous-active 1"
+    ],
+    [
+      25326099,
+      "theseus",
+      "retirecpu-state theseus 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b3ffcf86c8c2f8d9260ac86fa6f66c14e60000000000000fa3000000060000000100000000000000000000000000000001000000000007a31400000000000328f024c8c743d32966185f1aafb7915047399a1c0f12238dd2051aabeaad64307b60"
+    ],
+    [
+      25356600,
+      "theseus",
+      "retirecpu-cksum theseus 2983389000 65536"
+    ],
+    [
+      25356634,
+      "theseus",
+      "autonomous-finished 1"
+    ],
+    [
+      25356637,
+      "theseus",
+      "retirecpu-pass steps=4003 sum=500500"
+    ]
+  ]
+}

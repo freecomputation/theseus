@@ -1,0 +1,82 @@
+{
+  "initial": 1000,
+  "native": false,
+  "nonce": "ebfa300cac2c7f1b9434876d7a765d88",
+  "args": [
+    "-machine",
+    "pc",
+    "-cpu",
+    "max",
+    "-accel",
+    "tcg",
+    "-m",
+    "320",
+    "-smp",
+    "2,sockets=1,cores=2,threads=1",
+    "-display",
+    "none",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-monitor",
+    "none",
+    "-kernel",
+    "$trial/boot.elf",
+    "-object",
+    "memory-backend-memfd,id=exchange,size=1M,share=on",
+    "-device",
+    "ivshmem-plain,addr=4,memdev=exchange",
+    "-device",
+    "loader,file=$trial/params,addr=0x200000,force-raw=on",
+    "-device",
+    "loader,file=$trial/linux.bin,addr=0x1000000,force-raw=on",
+    "-device",
+    "loader,file=$trial/initrd,addr=0xa000000,force-raw=on",
+    "-device",
+    "loader,file=$trial/core.bin,addr=0x12000000,force-raw=on",
+    "-chardev",
+    "socket,id=console,fd=$com1,logfile=$trial/linux.log",
+    "-serial",
+    "chardev:console",
+    "-chardev",
+    "socket,id=listen,fd=$com3",
+    "-device",
+    "isa-serial,index=2,chardev=listen",
+    "-serial",
+    "null",
+    "-debugcon",
+    "file:$trial/core.log"
+  ],
+  "timeline": [
+    [
+      490185,
+      "theseus",
+      "retirecpu-ready theseus 4261412864"
+    ],
+    [
+      15387017,
+      "linux",
+      "retirecpu-release linux 6.12.107+deb13-cloud-amd64"
+    ],
+    [
+      15481014,
+      "linux",
+      "retirecpu-state linux 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b3ebfa300cac2c7f1b9434876d7a765d880000000000000309000000050000000000000000000003260000000000000001000000000002acaf00000000000162e7f88d5b7c43bb6b1d1c58b979899b759ce0e2ec68d0bdaabaad74e7b869f4d7d8"
+    ],
+    [
+      15481049,
+      "linux",
+      "retirecpu-halt linux"
+    ],
+    [
+      15496279,
+      "linux",
+      "[    8.088461] reboot: System halted"
+    ],
+    [
+      15588013,
+      "theseus",
+      "retirecpu-fail missing release"
+    ]
+  ]
+}

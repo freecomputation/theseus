@@ -16,31 +16,35 @@ from bridge.verify import snapshots
 
 def launch_options(args, native):
     """Check the recorded QEMU arguments as well as the actual launch."""
-    check(len(args) % 2 == 1 and args.count("-no-reboot") == 1, "expected -no-reboot")
-    pairs = [arg for arg in args if arg != "-no-reboot"]
-    options = list(zip(pairs[::2], pairs[1::2]))
-    allowed = {"-machine", "-cpu", "-m", "-kernel", "-object", "-device", "-chardev",
-               "-debugcon", "-serial", "-accel", "-smp", "-display", "-nic", "-monitor"}
-    check(all(key in allowed for key, value in options), "unexpected QEMU option")
-    for key, value in (("-machine", "pc"), ("-accel", "tcg"), ("-nic", "none"),
-                       ("-display", "none"), ("-monitor", "none"),
-                       ("-smp", "2,sockets=1,cores=2,threads=1")):
-        check([v for k, v in options if k == key] == [value], key)
-    check([v for k, v in options if k == "-serial"] == ["chardev:console", "null"],
-          "expected console and disconnected COM2")
-    check([v for k, v in options if k == "-chardev"] == [
-        "socket,id=console,fd=$com1,logfile=$trial/linux.log",
-        "socket,id=listen,fd=$com3"], "unexpected console wiring")
-    check([v for k, v in options if k == "-debugcon"] == ["file:$trial/core.log"],
-          "expected theseus log")
-    files = ["params", "linux.bin", "initrd", "core.bin"] + (["tail"] if native else [])
-    devices = [v for k, v in options if k == "-device"]
-    check(devices[0] == "ivshmem-plain,addr=4,memdev=exchange" and
-          devices[-1] == "isa-serial,index=2,chardev=listen" and
-          len(devices) == len(files)+2, "unexpected guest devices")
-    for name, loader in zip(files, devices[1:-1]):
-        check(re.fullmatch(re.escape(f"loader,file=$trial/{name},")+r"addr=0x[0-9a-f]+,force-raw=on",
-                           loader), "unexpected guest loader")
+    expected = ["-machine","pc","-cpu","max","-accel","tcg","-m","320",
+                "-smp","2,sockets=1,cores=2,threads=1","-display","none","-no-reboot",
+                "-nic","none","-monitor","none","-kernel","$trial/boot.elf",
+                "-object","memory-backend-memfd,id=exchange,size=1M,share=on",
+                "-device","ivshmem-plain,addr=4,memdev=exchange"]
+    loaders = [("params",0x200000),("linux.bin",0x1000000),
+               ("initrd",0xa000000),("core.bin",0x12000000)]
+    if native:
+        loaders.append(("tail",0x121f0000))
+    for name,addr in loaders:
+        expected.extend(["-device",f"loader,file=$trial/{name},addr={addr:#x},force-raw=on"])
+    expected.extend(["-chardev","socket,id=console,fd=$com1,logfile=$trial/linux.log",
+                     "-serial","chardev:console","-chardev","socket,id=listen,fd=$com3",
+                     "-device","isa-serial,index=2,chardev=listen","-serial","null",
+                     "-debugcon","file:$trial/core.log"])
+    check(args == expected, "unexpected standalone launch options")
+
+
+def display(us,owner,line):
+    from retirecpu.display import row
+    if not line.startswith("autonomous-"):
+        return row(us,owner,line,linux=1)
+    kind, value = line.split()
+    label = {"autonomous-release":"published seal "+value[:16],
+             "autonomous-halt":"halt received   seal "+value[:16],
+             "autonomous-staged":"cpu 0 checked state   restarting cpu 1",
+             "autonomous-active":"cpu 1 running theseus",
+             "autonomous-finished":"cpu 1 finished"}[kind]
+    return f"{us/1e6:7.3f}  {owner:7}  {label}"
 
 
 def run(root, initial, native, *, expected_failure=None):
@@ -58,6 +62,7 @@ def run(root, initial, native, *, expected_failure=None):
         for fd, label in zip(fds, ("$com1", "$com3")):
             args = [re.sub(rf"fd={fd}(?=,|$)", "fd="+label, arg) for arg in args]
         launch_options(args, native)
+        print("server   qmp=off   monitor=none   nic=none   stdin=/dev/null",flush=True)
         vm = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, pass_fds=fds)
         stack.callback(vm.wait)
         stack.callback(vm.kill)
@@ -82,7 +87,7 @@ def run(root, initial, native, *, expected_failure=None):
                     if owner == "theseus" or line.startswith(("retirecpu-", "autonomous-")) or "System halted" in line:
                         us = (time.monotonic_ns() - start) // 1000
                         timeline.append([us, owner, line])
-                        print(f"{us/1e6:7.3f}  {owner:7}  {line[:75]}", flush=True)
+                        print(display(us,owner,line), flush=True)
                         if line.startswith("retirecpu-fail"):
                             check(owner == "theseus" and line == expected_failure, line)
                             done = us
