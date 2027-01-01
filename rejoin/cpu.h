@@ -19,7 +19,11 @@ static void grant(const char *label, char command) {
 
 /* Exactly one target, the parked application processor in our guest.
    Its second vector is reserved in the boot memory map. */
+#ifdef START_MODE
+#include "../fence/owner.h"
+#else
 static void restart_ap(void) __attribute__((noreturn));
+#endif
 static void restart_ap(void) {
     volatile u32 *hi=(volatile u32 *)0xfee00310;
     volatile u32 *lo=(volatile u32 *)0xfee00300;
@@ -37,7 +41,16 @@ static void restart_ap(void) {
         for (int j=0;j<10000;j++) __asm__ volatile("pause");
     }
     *hi=0x01000000;
+#ifdef START_MODE
+    DENIED=0;
+    __atomic_store_n(&OWNER,OPEN,__ATOMIC_SEQ_CST);
+#if START_MODE != 1
+    *lo=0x609;
+#endif
+    decide();
+#else
     /* No stack or data access after releasing the second processor. */
     __asm__ volatile("movl $0x609,0xfee00300; cli; 1: hlt; jmp 1b" ::: "memory");
     __builtin_unreachable();
+#endif
 }

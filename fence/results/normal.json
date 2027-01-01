@@ -1,0 +1,122 @@
+{
+  "initial": 1000,
+  "native": false,
+  "nonce": "040fc2afbd1c5188ae5ff062cc3c9050",
+  "args": [
+    "-machine",
+    "pc",
+    "-cpu",
+    "max",
+    "-accel",
+    "tcg",
+    "-m",
+    "320",
+    "-smp",
+    "2,sockets=1,cores=2,threads=1",
+    "-display",
+    "none",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-monitor",
+    "none",
+    "-kernel",
+    "$trial/boot.elf",
+    "-object",
+    "memory-backend-memfd,id=exchange,size=1M,share=on",
+    "-device",
+    "ivshmem-plain,addr=4,memdev=exchange",
+    "-device",
+    "loader,file=$trial/params,addr=0x200000,force-raw=on",
+    "-device",
+    "loader,file=$trial/linux.bin,addr=0x1000000,force-raw=on",
+    "-device",
+    "loader,file=$trial/initrd,addr=0xa000000,force-raw=on",
+    "-device",
+    "loader,file=$trial/core.bin,addr=0x12000000,force-raw=on",
+    "-chardev",
+    "socket,id=console,fd=$com1,logfile=$trial/linux.log",
+    "-serial",
+    "chardev:console",
+    "-chardev",
+    "socket,id=listen,fd=$com3",
+    "-device",
+    "isa-serial,index=2,chardev=listen",
+    "-serial",
+    "null",
+    "-debugcon",
+    "file:$trial/core.log"
+  ],
+  "timeline": [
+    [
+      957662,
+      "theseus",
+      "retirecpu-ready theseus 4261412864"
+    ],
+    [
+      30659069,
+      "linux",
+      "retirecpu-release linux 6.12.117+deb13-cloud-amd64"
+    ],
+    [
+      31313715,
+      "linux",
+      "retirecpu-state linux 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b3040fc2afbd1c5188ae5ff062cc3c90500000000000000309000000050000000000000000000003260000000000000001000000000002acaf00000000000162e7d335efd5b960de84dfcb320660f267b95fccd8dfbea9222903d177af28e35dd7"
+    ],
+    [
+      31373848,
+      "linux",
+      "autonomous-release dc8d8fd02df8097b28b974f521f5bbafb11efc7d30dd23d53cfed930492e149c"
+    ],
+    [
+      31373914,
+      "linux",
+      "retirecpu-halt linux"
+    ],
+    [
+      31474028,
+      "linux",
+      "[   18.792191] reboot: System halted"
+    ],
+    [
+      32181945,
+      "theseus",
+      "autonomous-halt dc8d8fd02df8097b28b974f521f5bbafb11efc7d30dd23d53cfed930492e149c"
+    ],
+    [
+      32702532,
+      "theseus",
+      "retirecpu-adopt theseus"
+    ],
+    [
+      32720815,
+      "theseus",
+      "retirecpu-state theseus 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b3040fc2afbd1c5188ae5ff062cc3c90500000000000000612000000020000000000000000000002640000000000000001000000000004c65a000000000001c5885a7142756c11fff8a85d58d39f16a9556484043372a3ee8c09dd54c0cf0ae688"
+    ],
+    [
+      32720870,
+      "theseus",
+      "autonomous-staged 0"
+    ],
+    [
+      33048083,
+      "theseus",
+      "autonomous-active 1"
+    ],
+    [
+      33314548,
+      "theseus",
+      "retirecpu-state theseus 5443434d303030319934d13ae2a6f4bfe3952fccbb20e91de5d4abd017cc4bdf12214e26b403f2b3040fc2afbd1c5188ae5ff062cc3c90500000000000000fa3000000060000000100000000000000000000000000000001000000000007a31400000000000328f0e42cec243dd6daa32523849c52c5a0c06e6072df387df0c806c74618fd2bcc8e"
+    ],
+    [
+      33334096,
+      "theseus",
+      "autonomous-finished 1"
+    ],
+    [
+      33334139,
+      "theseus",
+      "retirecpu-pass steps=4003 sum=500500"
+    ]
+  ]
+}

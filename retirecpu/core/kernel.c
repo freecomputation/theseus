@@ -222,6 +222,9 @@ static u32 execute(struct header *h,unsigned n) {
 #endif
 
 void kernel(void) {
+#ifdef START_MODE
+    if (processor()==1) enter_ap();
+#endif
     clear(gdt,sizeof(gdt)); clear(idt,sizeof(idt)); clear(tss,sizeof(tss));
     install();
     struct header h;
@@ -274,11 +277,16 @@ resumed:
     resume_cksum();
 #endif
 #ifdef REJOIN
+#ifdef START_MODE
+    if (OWNER!=(processor() ? AP : BSP)) fail("wrong owner");
+    text("autonomous-finished "); decimal(processor()); text("\n");
+#else
     if (processor()!=1) fail("wrong finisher");
 #ifdef AUTONOMOUS
     text("autonomous-finished 1\n");
 #else
     text("rejoin-finished 1\n");
+#endif
 #endif
 #endif
     text("retirecpu-pass steps="); decimal(4*n+3);

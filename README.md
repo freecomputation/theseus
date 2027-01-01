@@ -1,5 +1,7 @@
 # theseus
 
+[experiment 20 · startup failure and late arrival](fence/)
+
 [experiment 19 · recovery on the restarted processor](quorum/) · [engineering paper](quorum/Theseus.pdf)
 
 [watch memory reuse · 1 min 20 s](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus-ram-reuse-720p.mp4) · [raw terminal](reclaim/theseus-ram-reuse.cast) · [measurements and reproduction](reclaim/)

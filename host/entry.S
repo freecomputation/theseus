@@ -15,6 +15,16 @@ entry:
     mov %eax,%cr3
 #endif
     mov $(BASE+0x20000),%esp
+#ifdef START_MODE
+    /* The BSP can still be polling on its original stack. */
+    mov $1,%eax
+    cpuid
+    shr $24,%ebx
+    test %ebx,%ebx
+    jz 9f
+    mov $(BASE+0xe0000),%esp
+9:
+#endif
 #ifdef EXPERIMENT
     sub $12,%esp
     push %edx

@@ -36,7 +36,7 @@ def launch_options(args, native):
 
 def display(us,owner,line):
     from retirecpu.display import row
-    if line.startswith("reclaim-"):
+    if line.startswith(("reclaim-", "fence-")):
         return f"{us/1e6:7.3f}  {owner:7}  {line}"
     if not line.startswith("autonomous-"):
         return row(us,owner,line,linux=1)
@@ -44,8 +44,8 @@ def display(us,owner,line):
     label = {"autonomous-release":"published seal "+value[:16],
              "autonomous-halt":"halt received   seal "+value[:16],
              "autonomous-staged":"cpu 0 checked state   restarting cpu 1",
-             "autonomous-active":"cpu 1 running theseus",
-             "autonomous-finished":"cpu 1 finished"}[kind]
+             "autonomous-active":f"cpu {value} running theseus",
+             "autonomous-finished":f"cpu {value} finished"}[kind]
     return f"{us/1e6:7.3f}  {owner:7}  {label}"
 
 
@@ -110,7 +110,7 @@ def run(root, initial, native, *, expected_failure=None):
                 args=args, timeline=timeline)
 
 
-def verify(data):
+def verify(data, *, startup=None):
     """Verify guest output, without inferring register values or memory contents."""
     check(set(data) == {"initial", "native", "nonce", "args", "timeline"}, "capture fields")
     n, native = data["initial"], data["native"]
@@ -125,7 +125,11 @@ def verify(data):
         last = us
         check(owner in ("linux", "theseus"), "unexpected channel")
         events.append((owner, line))
-    check(len(events) == (17 if native else 14), "event count")
+    if startup is not None:
+        check(not native and startup in ("normal", "missing", "late"), "startup profile")
+    finisher = 0 if startup in ("missing", "late") else 1
+    extra = [("theseus", "fence-denied 1")] if startup == "late" else []
+    check(len(events) == (17 if native else 14) + len(extra), "event count")
     release = events[1][1]
     check(re.fullmatch(r"retirecpu-release linux [0-9]\S+", release), "linux release")
     expected = [("theseus", "retirecpu-ready theseus 4261412864"),
@@ -148,9 +152,10 @@ def verify(data):
     expected += [("linux", "retirecpu-halt linux"), ("linux", halt),
                  ("theseus", "autonomous-halt "+seal), ("theseus", "retirecpu-adopt theseus")]
     expected += carry + [("theseus", "retirecpu-state theseus "+b.hex()),
-                         ("theseus", "autonomous-staged 0"), ("theseus", "autonomous-active 1"),
+                         ("theseus", "autonomous-staged 0"), *extra,
+                         ("theseus", f"autonomous-active {finisher}"),
                          ("theseus", "retirecpu-state theseus "+c.hex())]
-    expected += output + [("theseus", "autonomous-finished 1"), ("theseus", f"retirecpu-pass steps={4*n+3} sum={n*(n+1)//2}")]
+    expected += output + [("theseus", f"autonomous-finished {finisher}"), ("theseus", f"retirecpu-pass steps={4*n+3} sum={n*(n+1)//2}")]
     check(events == expected, "guest output or order")
     return f"console verified   ccm 777 -> 1554 -> {4*n+3}" + (f"   cksum {result}" if native else "")
 

@@ -126,3 +126,7 @@ check-quorum:
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	gcc -std=c11 -O2 -Wall -Wextra -Werror quorum/test.c -o "$$tmp/test"; "$$tmp/test"
 	python3 -m quorum.verify
+
+.PHONY: check-fence
+check-fence:
+	python3 -m fence.verify

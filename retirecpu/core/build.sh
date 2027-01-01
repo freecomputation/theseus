@@ -60,6 +60,11 @@ if [ -f ../reclaim ]; then
     fi
     if grep -qx dirty ../reclaim; then auto="$auto -DDIRTY_PAGE"; fi
 fi
+if [ -f ../startup ]; then
+    test -n "$auto" && test ! -f ../reclaim && test ! -f ../tcp && test -z "$native" || exit 1
+    mode=$(cat ../startup)
+    case "$mode" in [0-2]) auto="$auto -DSTART_MODE=$mode" ;; *) exit 1 ;; esac
+fi
 cc32 $auto $rejoin ${native:+-DRESUME} "$src/host/entry.S" "$src/host/digest.c" "$src/retirecpu/core/kernel.c"
 ld --gc-sections -m elf_i386 -z noexecstack --defsym=origin=0x12000000 \
    -T "$src/host/kernel.ld" -o ../core.elf entry.o kernel.o digest.o wire.o task.o $native
