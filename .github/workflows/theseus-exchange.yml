@@ -1,0 +1,36 @@
+name: Theseus kernel exchange
+on:
+  push:
+    branches: [exchange-27]
+    paths: ['exchange/**', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exchange:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Run kernels with independent register, memory and disk checks
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+          sh exchange/run.sh "$RUNNER_TEMP/trace.csv"
+          echo "begin data"
+          cat "$RUNNER_TEMP/trace.csv"
+          echo "end data"
+          sha256sum "$RUNNER_TEMP/trace.csv"
+      - name: Format sources
+        if: always()
+        run: |
+          rustfmt --edition 2021 --config skip_children=true exchange/kernel.rs
+          gofmt -w exchange/verify.go
+          for f in exchange/kernel.rs exchange/verify.go; do
+            echo "formatted $f"
+            sed 's/^/source|/' "$f"
+            echo "end-of-file $f"
+          done

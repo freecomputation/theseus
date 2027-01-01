@@ -1,0 +1,172 @@
+// Drive each disposable VM over COM1. QMP is read-only with respect to
+// the guest. The expected machine is independent of both Rust modules.
+package main
+import(
+"bytes"
+"bufio"
+"context"
+"crypto/sha256"
+"encoding/binary"
+"encoding/json"
+"fmt"
+"math/bits"
+"net"
+"os"
+"os/exec"
+"path/filepath"
+"regexp"
+"strconv"
+"strings"
+"time"
+)
+func must(err error){ if err!=nil{panic(err)} }
+func verify(ok bool, format string, a ...any){ if !ok{panic(fmt.Sprintf(format,a...))} }
+func file(p string) []byte {v,e:=os.ReadFile(p);must(e);return v}
+func zero(v []byte) bool {for _,x:=range v{if x!=0{return false}}; return true}
+var le=binary.LittleEndian
+
+type monitor struct{ net.Conn; src *json.Decoder; dst *json.Encoder }
+func connect(sock string)*monitor{
+ c,e:=net.DialTimeout("unix",sock,3*time.Second);must(e)
+ m:=&monitor{c,json.NewDecoder(c),json.NewEncoder(c)}
+ var hello map[string]any
+ must(m.src.Decode(&hello));verify(hello["QMP"]!=nil,"no greeting")
+ m.call("qmp_capabilities",map[string]any{})
+ return m
+}
+func(m *monitor)call(name string,args map[string]any)any{
+ must(m.SetDeadline(time.Now().Add(5*time.Second)))
+ must(m.dst.Encode(map[string]any{"execute":name,"arguments":args}))
+ for{
+ var msg map[string]any
+ must(m.src.Decode(&msg))
+ if msg["event"]!=nil{continue}
+ v,ok:=msg["return"];verify(ok,"QMP %s: %v",name,msg)
+ return v
+ }
+}
+func(m *monitor)dump(addr uint32,size int,path string)[]byte{
+ m.call("pmemsave",map[string]any{"val":addr,"size":size,"filename":path})
+ v:=file(path);verify(len(v)==size,"short dump");return v
+}
+func number(s string)uint32{x,e:=strconv.ParseUint(s,16,32);must(e);return uint32(x)}
+var regs=regexp.MustCompile(`\b(EIP|ESP|CR[034])=([0-9a-fA-F]+)`)
+func(m *monitor)inspect(dir string,k uint32,task [9]uint32,raw uint32,code []byte){
+ base:=uint32(0x200000)*(k+1);pd:=base+0x11000
+ region:=func(x uint32)bool{return x>=base&&x<base+0x80000}
+ st:=m.call("human-monitor-command",map[string]any{"command-line":"info registers"}).(string)
+ reg:=map[string]uint32{}
+ for _,pair:=range regs.FindAllStringSubmatch(st,-1){reg[pair[1]]=number(pair[2])}
+ verify(len(reg)==5&&region(reg["EIP"])&&reg["EIP"]<base+0x10000&&region(reg["ESP"])&&reg["ESP"]>base+0x30000&&reg["CR0"]>>31==1&&reg["CR3"]==pd&&(reg["CR4"]>>4)&1==k,"wrong CPU context: %s",st)
+ dump:=filepath.Join(dir,"sample")
+ old:=m.dump(0x600000-base,0x80000,dump)
+ verify(zero(old),"inactive image, stack or data survived g=%d",task[0])
+ v:=m.dump(base,0x80000,dump)
+ verify(len(code)==0x10000&&bytes.Equal(v[:0x10000],code),"unexpected kernel image")
+ verify(zero(v[0x10000:0x11000]),"inbox retained")
+ frame:=0x20000+k*0xf000
+ word:=func(i uint32)uint32{return le.Uint32(v[i:])}
+ verify(word(0x17000)==1<<(15*k),"allocation bitmap")
+ verify(word(0x11010)&^0x60==base+0x16003&&word(0x16000)&^0x60==base+frame+3,"task mapping")
+ for i:=uint32(0);i<4;i++{
+ want:=pd+4096*(i+1)+3
+ if k==1{want=i<<22|0x83}else{
+  for j:=uint32(0);j<1024;j++{verify(word(0x12000+4096*i+j*4)&^0x60==i<<22|j<<12|3,"identity map")}
+ }
+ verify(word(0x11000+4*i)&^0x60==want,"PDE %d",i)
+ }
+ for i,w:=range task{verify(word(frame+uint32(i)*4)==w,"live task[%d] expected %x",i,w)}
+ verify(word(frame+36)==raw,"driver state %d vs %d",word(frame+36),raw)
+}
+type state [9]uint32
+// Arithmetic loop specification. Each four-step body adds, XORs,
+// subtracts, then branches. 4003 is the halt, with PC left at 6.
+func(s *state) advance(request uint32){
+ s[8]=bits.RotateLeft32(s[8],5)^(request+s[0])
+ s[0]++
+ target:=s[0]*40
+ if target>4003{target=4003}
+ for s[1]<target{
+  t:=s[1];s[1]++
+  switch t{
+  case 0:s[4]=1000;s[2]=1
+  case 1:s[5]=1;s[2]=2
+  case 4002:s[3]=1
+  default:
+   switch (t-2)%4{case 0:s[6]+=s[4];s[2]=3
+   case 1:s[7]^=s[6];s[2]=4
+   case 2:s[4]--;s[2]=5
+   case 3:s[2]=2;if s[4]==0{s[2]=6}}
+  }
+ }
+}
+func(s state) write(disk []byte,request,sector uint32){
+ off:=(8+sector)*512
+ word:=s[0]*0x01010101 ^ s[6] ^ s[8] ^ request ^ sector*0x9e3779b9
+ for j:=uint32(0);j<128;j++{le.PutUint32(disk[off+4*j:],bits.RotateLeft32(word,int(j))^j)}
+}
+func line(sc *bufio.Scanner,name string,want ...uint32){
+ if !sc.Scan(){must(sc.Err());panic("EOF awaiting "+name)}
+ fields:=strings.Fields(sc.Text())
+ verify(len(fields)==1+len(want)&&fields[0]==name,"expected %s, got %q",name,sc.Text())
+ for i,x:=range want{verify(len(fields[i+1])==8&&number(fields[i+1])==x,"expected %s field %d = %x, got %q",name,i,x,sc.Text())}
+}
+func trial(root,mode string,start uint32,swap,bad bool)string{
+ dir:=filepath.Join(root,mode);must(os.Mkdir(dir,0700))
+ disk:=bytes.Repeat([]byte{0xa5},1<<20)
+ drive:=filepath.Join(dir,"disk.raw");must(os.WriteFile(drive,disk,0600))
+ sock:=filepath.Join(dir,"qmp")
+ ctx,cancel:=context.WithTimeout(context.Background(),90*time.Second);defer cancel()
+ q:=exec.CommandContext(ctx,os.Args[1],"-machine","pc","-accel","tcg","-cpu","max","-m","64M","-smp","1","-display","none","-nic","none","-no-reboot","-monitor","none","-serial","stdio","-qmp","unix:"+sock+",server=on,wait=off","-device","isa-debug-exit,iobase=0xf4,iosize=4","-drive","file="+drive+",format=raw,if=ide,index=0","-kernel",filepath.Join(root,mode+".elf"),"-device","loader,file="+root+"/ab.bin,addr=0x800000,force-raw=on","-device","loader,file="+root+"/ba.bin,addr=0x900000,force-raw=on")
+ q.Stderr=os.Stderr
+ in,e:=q.StdinPipe();must(e);out,e:=q.StdoutPipe();must(e)
+ sc:=bufio.NewScanner(out);must(q.Start())
+ var m *monitor
+ var s state
+ var cursor,raw,commands,sectors,changes uint32
+ var trace strings.Builder
+ fmt.Fprintln(&trace,"generation,input,cmd,steps,pc,halt,r0,r1,r2,r3,stream,sector,next")
+ k:=start
+ image:=file(filepath.Join(root,mode+".bin"))
+ rnd:=uint32(0x9a3145b7)
+ plan:=uint32(0x73afc518)
+ for g:=uint32(0);g<=100;g++{
+  if bad&&g==1{line(sc,"reject",1);break}
+  line(sc,"ready",k,g,s[8],cursor,0x220000+0x20f000*k,0x211000+0x200000*k)
+  if m==nil{m=connect(sock);defer m.Close()}
+  m.inspect(dir,k,s,raw,image)
+  rnd^=rnd<<13;rnd^=rnd>>17;rnd^=rnd<<5
+  plan=1664525*plan+1013904223
+  cmd:=plan>>31
+  _,e:=fmt.Fprintf(in,"%08x%x",rnd,cmd);must(e)
+  s.advance(rnd)
+  for j:=uint32(0);j<=cmd;j++{s.write(disk,rnd,(cursor+j)%8)}
+  n:=1+cmd
+  if k==1&&cursor<7{n=1}
+  sectors+=1+cmd;commands+=n
+  next:=(cursor+1+cmd)%8
+  line(sc,"done",append(s[:],cursor,next,n,n)...)
+  fmt.Fprintf(&trace,"%d,%08x,%d,%d,%d,%d,%d,%d,%d,%d,%08x,%d,%d\n",s[0],rnd,cmd,s[1],s[2],s[3],s[4],s[5],s[6],s[7],s[8],cursor,next)
+  cursor=next;raw=2*cursor+cmd
+  if swap&&!bad&&g<100{
+   k^=1;changes++;raw=2*cursor
+   image=file(filepath.Join(root,[]string{"ab.bin","ba.bin"}[k]))
+  }
+ }
+ verify(!sc.Scan(),"extra serial output %q",sc.Text());must(sc.Err())
+ err:=q.Wait();status:=33
+ if bad{status=35}else{verify(s[6]==500500&&s[1]==4003&&s[3]==1,"incomplete")}
+ verify(err!=nil&&q.ProcessState.ExitCode()==status,"unexpected exit %v",err)
+ verify(bytes.Equal(file(drive),disk),"disk mismatch, including outside scratch sectors")
+ fmt.Printf("PASS %s generations=%d replacements=%d snapshots=%d sectors=%d writes=%d reads=%d exit=%d disk=%x\n",mode,s[0],changes,s[0],sectors,commands,commands,status,sha256.Sum256(disk))
+ return trace.String()
+}
+func main(){
+ root:=os.Args[2]
+ ref:=trial(root,"a",0,false,false)
+ for i,name:=range []string{"b","ab","ba"}{
+  verify(trial(root,name,uint32(1-i%2),i>0,false)==ref,"different trace %s",name)
+ }
+ trial(root,"fault",0,true,true)
+ must(os.WriteFile(os.Args[3],[]byte(ref),0600))
+}
