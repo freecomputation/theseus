@@ -6,6 +6,12 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[experiment 42 · replacing the witness](relay/replacement.md)** · [trial record](relay/results42.txt) · [research article](https://freecomputation.org/witness.html)
+
+the process checking and committing each result can itself be replaced.
+theseus and linux remain booted while fresh workers recover from a surviving
+sqlite journal. the controller and storage remain trusted.
+
 **[experiments 37–41 · from adaptive reads to cross-OS continuity](relay/)** · [trial record](relay/results.txt) · [independent audit](relay/audit.py)
 
 theseus and linux alternated ownership 600 times across three workloads.

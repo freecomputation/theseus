@@ -2,6 +2,8 @@
 
 Free Computation · 1 January 2027 · Experiments 37–41
 
+[Next · Experiment 42. Replacing the witness](replacement.md)
+
 [Recorded run](https://github.com/freecomputation/theseus/actions/runs/53213257755) · [Trial log](results.txt) · [Independent audit](audit.py) · [Proofs](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/probes.md) · [Website](https://freecomputation.org/relay.html)
 
 Two independent implementations of a bounded workload exchanged ownership
