@@ -272,6 +272,30 @@ theorem dense_lower {n : Nat} (hs : Steerable mix) (reply : Fin n → Report)
 
 theorem bits : 2^41 < (3345779523584 : Nat) ∧ (3345779523584 : Nat) ≤ 2^42 := by decide
 
+
+-- Exact capacity with the concrete rolling task and no externally supplied
+-- generation. A decoder may use any code for each reachable report.
+def supports (n : Nat) : Prop :=
+  ∃ reply : Fin n → Report, ∀ g, 1 ≤ g → g ≤ 100 → ∀ s, Reach rolling g s →
+    ∃ z, reply z = (g, s.stream, s.cursor)
+
+theorem capacity (n : Nat) : supports n ↔ 3345779523584 ≤ n := by
+  constructor
+  · intro witness
+    obtain ⟨reply, h⟩ := witness
+    exact dense_lower steer reply h
+  · intro hn
+    refine ⟨fun z => recover z.val, ?_⟩
+    intro g h e s hr
+    obtain ⟨lt, eq⟩ := dense_upper g h e s hr
+    exact ⟨⟨number (g, s.stream, s.cursor), Nat.lt_of_lt_of_le lt hn⟩, eq⟩
+
+theorem fixed_width : ¬ supports (2^41) ∧ supports (2^42) := by
+  rw [capacity, capacity]
+  decide
+
+#print axioms capacity
+#print axioms fixed_width
 #print axioms steer
 #print axioms dense_upper
 #print axioms dense_lower
