@@ -48,3 +48,18 @@ jobs:
           name: sealed-records
           path: ${{ runner.temp }}/transfer
       - run: python3 -u relay/voyage.py arrive "$RUNNER_TEMP/guests" "$RUNNER_TEMP/transfer"
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build independent guests
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          qemu-system-x86_64 --version
+          sh relay/build.sh "$RUNNER_TEMP/guests"
+      - run: python3 -u relay/migrate.py "$RUNNER_TEMP/guests"
