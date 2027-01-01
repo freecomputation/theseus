@@ -6,6 +6,14 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[experiments 37–41 · from adaptive reads to cross-OS continuity](relay/)** · [trial record](relay/results.txt) · [independent audit](relay/audit.py)
+
+theseus and linux alternated ownership 600 times across three workloads.
+in separate tests, linux recovered from 115 losses of the theseus guest.
+a trusted external witness checked each proposal and owned the output
+journal. the [inspection proofs](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/probes.md)
+establish when 17, 48 or 49 bit probes are needed.
+
 [experiment 36 · reading the last bit only when necessary](lazy.md) · [interactive example](https://freecomputation.org/last-bit.html) · [158-boot results](lazy-results.txt)
 
 the sender still writes seven bytes. in 1,200 handoffs the receiver

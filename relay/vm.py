@@ -23,7 +23,8 @@ class VM:
             deadline = time.monotonic()+90
             while True:
                 line = self.line(deadline)
-                if line == 'THESEUS' if osname == 'T' else line.startswith('LINUX '):
+                if ((osname == 'T' and line == 'THESEUS') or
+                        (osname == 'L' and line.startswith('LINUX '))):
                     print('BOOT', line, flush=True)
                     break
                 print('boot:', line[:120], flush=True)

@@ -2,7 +2,7 @@ name: Cross-OS continuity
 on:
   push:
     branches: [main, relay-41]
-    paths: ['relay/**', '.github/workflows/relay.yml', 'exchange/*.rs', 'equivalence/model.rs']
+    paths: ['relay/**', '.github/workflows/relay.yml', 'exchange/*.rs', 'equivalence/model.rs', 'exchange/results.csv']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,4 +22,11 @@ jobs:
           qemu-system-x86_64 --version
           sh relay/build.sh "$RUNNER_TEMP/guests"
       - name: Run live trials
-        run: python3 -u relay/test.py "$RUNNER_TEMP/guests"
+        run: |
+          set -eo pipefail
+          python3 relay/audit.py
+          python3 -u relay/test.py "$RUNNER_TEMP/guests" | tee "$RUNNER_TEMP/observed"
+          python3 relay/audit.py "$RUNNER_TEMP/observed"
+          grep -E '^(E37 |E38 |TRIAL |WIRE |BASELINES |PASS )' relay/results.txt > "$RUNNER_TEMP/expected"
+          grep -E '^(E37 |E38 |TRIAL |WIRE |BASELINES |PASS )' "$RUNNER_TEMP/observed" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"

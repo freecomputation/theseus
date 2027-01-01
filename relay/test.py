@@ -218,9 +218,12 @@ with ExitStack() as stack:
     for a,b in [(t,l),(l,t)]:
         for cut in (1,2,49,100,101):
             trial(temp/('false'+a.name+str(cut)),ref,[a,b],'false',cut)
+    # A new source kernel for every crash. Linux remains available.
     for mode in ('mid','before','after'):
         for cut in (range(1,102) if mode=="mid" else (1,2,49,50,99,100,101)):
-            trial(temp/(mode+str(cut)),ref,[start('T'),l],mode,cut)
+            source=start('T')
+            trial(temp/(mode+str(cut)),ref,[source,l],mode,cut)
+            source.stop()
     for a,b in [(t,l),(l,t)]:
         trial(temp/('alt'+a.name),ref,[a,b],'alternate')
     for name,seq in [('edges', [((0,0xffffffff,1,0x80000000)[i%4],1) for i in range(101)]),
