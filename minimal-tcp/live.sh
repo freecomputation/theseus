@@ -37,5 +37,6 @@ for mode in deny_queue deny_cursor; do
         exit 1
     fi
     cat "$dest/$mode.log"
+    grep -q 'adopt 1 owner 4280320 attempt 1' "$dest/$mode.log"
     grep -q 'fail handoff seal' "$dest/$mode.log"
 done

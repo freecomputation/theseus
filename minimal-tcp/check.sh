@@ -8,7 +8,15 @@ rustc --edition 2021 --test -D warnings minimal-tcp/replay.rs -o "$tmp/tests"
 "$tmp/tests" --test-threads=1
 rustc --edition 2021 -O -D warnings -C overflow-checks=yes minimal-tcp/replay.rs -o "$tmp/replay"
 go build -o "$tmp/frames" minimal-tcp/frames.go
-for path in capstone/results capstone/repeat capstone/payload "$@"; do
+(
+    cd minimal-tcp/results
+    sha256sum -c SHA256SUMS
+    for log in deny_queue.log deny_cursor.log; do
+        grep -q 'adopt 1 owner 4280320 attempt 1' "$log"
+        grep -q 'fail handoff seal' "$log"
+    done
+)
+for path in capstone/results capstone/repeat capstone/payload minimal-tcp/results/live "$@"; do
     if test "$path" = capstone/payload; then
         python3 -m capstone.verify --payload "$path"
     else

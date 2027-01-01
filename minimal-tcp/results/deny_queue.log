@@ -1,0 +1,31 @@
+native elf 47608 87b97e9142ae5305f20d788df87050f4f20835f5f8b28af65c407bf943462180
+native input 131072 da548682a72b59be65c0ee9cec4a031ead161bb065691a61c7c81120bc2f2a25
+native output 131118 f9ddaae8900e3d73908f48a51e8da8fbc604edee29a2dc55b30e117a795d75f5
+alpha e3b566d2a00b17cd01955349aef951e19165b40bf13435852cbc6a90728b8e5c
+beta 0bf30eb070fd48662776666a68deb97df4cff1a70d193d0463020d9017977414
+linux-reference 6.12.124+deb13-cloud-amd64
+native-start elf 87b97e9142ae5305f20d788df87050f4f20835f5f8b28af65c407bf943462180 input da548682a72b59be65c0ee9cec4a031ead161bb065691a61c7c81120bc2f2a25
+native-exit bytes 131118 sha256 f9ddaae8900e3d73908f48a51e8da8fbc604edee29a2dc55b30e117a795d75f5
+linux-pass compression, decompression and full byte comparison
+client qemu pid 2429
+server qemu pid 2432
+   0.127 generation 1 alpha
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/tmp.FwLaJ186i1/capstone/run.py", line 101, in <module>
+    trial(Path(tmp).resolve(),args.save,args.payload)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.FwLaJ186i1/capstone/run.py", line 92, in trial
+    record(root, path, expected, payload)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.FwLaJ186i1/capstone/run.py", line 77, in record
+    observation = observe(root, inspect=inspector, progress=report if progress else None)
+  File "/tmp/tmp.FwLaJ186i1/flight/run.py", line 146, in observe
+    check(host.poll() is None and peer.poll() is None and "fail " not in log
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          and "witness-error" not in peerlog, (log[-500:],peerlog[-300:]))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.FwLaJ186i1/relay/verify.py", line 31, in check
+    raise Mismatch(detail)
+relay.verify.Mismatch: ('9aabbccddeeff0000000000000028000000040000000000000000000003df000000000000000100000000000026e3000000000000059783a1f6bb31124597fa473df90fac314bb0def68a5f10472a5198451a44713b1d\nsent 1 alpha bc8613d3549ea9d4576657522cb7922d8548168f30e0a9543440fb8904494f10\nqueues 2826430467 69 3692337275 32 0\njump 4194304\nreject 1 vector 6\nrollback 1 to alpha\njump 4194304\nadopt 1 owner 4280320 attempt 1\nkernel beta base 4194304 sha256 0bf30eb070fd48662776666a68deb97df4cff1a70d193d0463020d9017977414\nfail handoff seal\n', 'witness-ready\nstart flight\nwitness-connected 192.0.2.2:56321 192.0.2.1:9070\nwitness-tx hello 89ca716f76a6b3e9cb514040497b927f\nflight-tx 2 1f1a2554de21b7613acaf4b33c060480\n')

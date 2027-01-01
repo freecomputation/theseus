@@ -19,18 +19,9 @@ jobs:
           rustc --version
           go version
           go vet minimal-tcp/frames.go
+          rustfmt --edition 2021 --check minimal-tcp/*.rs
+          test -z "$(gofmt -l minimal-tcp/frames.go)"
           sh minimal-tcp/check.sh
-      - name: Inspect sources
-        if: always()
-        run: |
-          rustfmt --edition 2021 minimal-tcp/*.rs
-          if ls minimal-tcp/*.go > /dev/null 2>&1; then gofmt -w minimal-tcp/*.go; fi
-          for f in minimal-tcp/*.rs minimal-tcp/*.go; do
-            test -f "$f" || continue
-            echo "begin $f"
-            sed 's/^/source|/' "$f"
-            echo "end $f"
-          done
   live:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -50,8 +41,4 @@ jobs:
              -v "$RUNNER_TEMP/objects:/objects:ro" -v "$RUNNER_TEMP/capture:/capture" \
              -v "$PWD:/src:ro" -w /src debian:trixie-slim sh minimal-tcp/container.sh
           (cd "$RUNNER_TEMP/capture/run" && sha256sum live/* deny*.log)
-          (cd "$RUNNER_TEMP/capture/run"; for f in live/* deny*.log; do
-            echo "begin $f"
-            fold -w 512 "$f" | sed 's/^/evidence|/'
-            echo "end $f"
-          done)
+          sh minimal-tcp/check.sh "$RUNNER_TEMP/capture/run/live"
