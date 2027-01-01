@@ -5,6 +5,7 @@ use core::arch::{asm, global_asm};
 use core::ptr::{read_volatile as read, write_volatile as write};
 #[path = "../equivalence/model.rs"]
 mod model;
+mod packed;
 mod residual;
 mod rotor;
 const B: bool = cfg!(beta);
@@ -356,9 +357,10 @@ fn handoff(request: u32, cmd: u32) -> ! {
     // A installs forward, then encodes. B stages the frame first and
     // installs backward. Both publish the accept tag last.
     let offset = if cfg!(compact) { 8 } else { 40 };
-    let stage = || {
+    let mut staged = false;
+    let mut stage = || {
         if cfg!(residual) {
-            residual::stage(dest, request, cmd);
+            staged = residual::stage(dest, request, cmd);
             return;
         }
         if cfg!(compact) {
@@ -388,7 +390,11 @@ fn handoff(request: u32, cmd: u32) -> ! {
     for j in (0..CODE).step_by(4) {
         assert_eq!(load(OTHER + j), load(TARGET_IMAGE + j))
     }
-    if cfg!(residual) {
+    if cfg!(dense) {
+        if staged {
+            packed::publish(cmd);
+        }
+    } else if cfg!(residual) {
         store(dest + 8, residual::TAG);
     } else {
         store(dest + offset + 4, MAGIC);
@@ -405,6 +411,9 @@ pub extern "C" fn start(origin: u32) -> ! {
     }
     let page = memory();
     if origin == BOOT {
+        if cfg!(dense) {
+            packed::init();
+        }
         persist(&model::START, rotor::decode(rotor::START_CODE).unwrap());
     } else {
         let result = if cfg!(residual) {

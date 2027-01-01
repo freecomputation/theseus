@@ -1,7 +1,7 @@
 name: Theseus kernel exchange
 on:
   push:
-    branches: [main, exchange-27, exchange-29]
+    branches: [main, exchange-27, exchange-29, exchange-30]
     paths: ['exchange/**', 'live-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
   workflow_dispatch:
 permissions:
@@ -26,14 +26,15 @@ jobs:
         run: |
           cmp ../arbiter-synthesis/synthesis/generated/rotor.rs exchange/rotor.rs
           sha256sum exchange/rotor.rs
-          rustfmt --edition 2021 --config skip_children=true --check exchange/kernel.rs exchange/residual.rs
+          rustfmt --edition 2021 --config skip_children=true --check exchange/kernel.rs exchange/residual.rs exchange/packed.rs
+          python3 exchange/widths.py | cmp exchange/widths.csv -
           gofmt -d exchange/verify.go
           test -z "$(gofmt -l exchange/verify.go)"
           go vet exchange/verify.go
           rustup target add i686-unknown-linux-gnu
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86
-      - name: Run sixteen independent boots and compare every report
+      - name: Run 25 independent boots and compare every report
         working-directory: theseus
         run: |
           set -eo pipefail

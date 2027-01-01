@@ -211,16 +211,30 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	prefix := ""
-	boot := strings.TrimPrefix(mode, "stress-")
-	stress := boot != mode
-	live := strings.HasPrefix(boot, "disk") || boot == "flip" || boot == "spoiled"
+	stress := strings.HasPrefix(mode, "stress-")
+	sweep := strings.HasPrefix(mode, "sweep-")
+	boot := strings.TrimPrefix(strings.TrimPrefix(mode, "stress-"), "sweep-")
+	alter := boot == "oneflip"
+	if alter {
+		boot = "packab"
+	}
+	dense := strings.HasPrefix(boot, "pack") || boot == "limited"
+	live := dense || strings.HasPrefix(boot, "disk") || boot == "flip" || boot == "spoiled"
 	if live {
 		prefix = "disk"
 	}
+	if dense {
+		prefix = "pack"
+	}
+	beta := prefix + "ba.bin"
+	if alter {
+		beta = "oneflip.bin"
+	}
 	if strings.HasPrefix(mode, "short") || strings.HasPrefix(mode, "wrong") {
 		prefix = "short"
+		beta = "shortba.bin"
 	}
-	q := exec.CommandContext(ctx, os.Args[1], "-machine", "pc", "-accel", "tcg", "-cpu", "max", "-m", "64M", "-smp", "1", "-display", "none", "-nic", "none", "-no-reboot", "-monitor", "none", "-serial", "stdio", "-qmp", "unix:"+sock+",server=on,wait=off", "-device", "isa-debug-exit,iobase=0xf4,iosize=4", "-drive", "file="+drive+",format=raw,if=ide,index=0,id=scratch", "-kernel", filepath.Join(root, boot+".elf"), "-device", "loader,file="+root+"/"+prefix+"ab.bin,addr=0x800000,force-raw=on", "-device", "loader,file="+root+"/"+prefix+"ba.bin,addr=0x900000,force-raw=on")
+	q := exec.CommandContext(ctx, os.Args[1], "-machine", "pc", "-accel", "tcg", "-cpu", "max", "-m", "64M", "-smp", "1", "-display", "none", "-nic", "none", "-no-reboot", "-monitor", "none", "-serial", "stdio", "-qmp", "unix:"+sock+",server=on,wait=off", "-device", "isa-debug-exit,iobase=0xf4,iosize=4", "-drive", "file="+drive+",format=raw,if=ide,index=0,id=scratch", "-kernel", filepath.Join(root, boot+".elf"), "-device", "loader,file="+root+"/"+prefix+"ab.bin,addr=0x800000,force-raw=on", "-device", "loader,file="+root+"/"+beta+",addr=0x900000,force-raw=on")
 	q.Stderr = os.Stderr
 	in, e := q.StdinPipe()
 	must(e)
@@ -234,7 +248,23 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var totalBits, extra uint32
 	var cuts []string
 	label := "reference"
-	if live && !bad && mode != "flip" {
+	pool := bytes.Repeat([]byte{0xa5}, 404)
+	var fields [][]string
+	if dense || sweep {
+		all := strings.Split(strings.TrimSpace(string(file("exchange/widths.csv"))), "\n")
+		verify(len(all) == 301, "width fixture")
+		begin := 1
+		if stress {
+			begin = 101
+		}
+		if sweep {
+			begin = 201
+		}
+		for _, row := range all[begin : begin+100] {
+			fields = append(fields, strings.Split(row, ","))
+		}
+	}
+	if live && !bad && mode != "flip" && !sweep {
 		all := strings.Split(strings.TrimSpace(string(file("exchange/live.csv"))), "\n")
 		verify(len(all) == 201, "live fixture length")
 		cuts = all[1:101]
@@ -262,7 +292,11 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		m.inspect(dir, k, s, raw, image)
 		if live {
 			prior := m.dump(0xa00000, 8, filepath.Join(dir, "prior"))
-			verify(le.Uint32(prior) == g<<3|cursor && le.Uint32(prior[4:]) == s[8], "checkpoint %d", g)
+			pos := uint32(0)
+			if dense {
+				pos = totalBits
+			}
+			verify(le.Uint32(prior) == pos<<10|g<<3|cursor && le.Uint32(prior[4:]) == s[8], "checkpoint %d", g)
 		}
 		rd, wr := m.ioStats()
 		rnd ^= rnd << 13
@@ -277,6 +311,10 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				cmd = 0
 			}
 		}
+		if sweep && g < 100 {
+			rnd = number(fields[g][2])
+		}
+		before := s[8]
 		_, e := fmt.Fprintf(in, "%08x%x", rnd, cmd)
 		must(e)
 		s.advance(rnd)
@@ -299,7 +337,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		var recoveryBytes uint64
 		if live && g < 100 {
 			x := rnd
-			if mode == "flip" && g == 0 {
+			if mode == "flip" && g == 0 || alter && g == 1 {
 				x ^= 1 << 31
 			}
 			y := x ^ (x + g)
@@ -310,6 +348,33 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				i := bits.Len32(mask) - 1
 				packed = packed<<1 | (x>>i)&1
 				mask ^= 1 << i
+			}
+			if dense {
+				line(sc, "sealed")
+				verify(zero(m.dump(0x200000+0x200000*k, 0x80000, filepath.Join(dir, "old"))), "former slot")
+				verify(zero(m.dump(0x410000-0x200000*k, 4096, filepath.Join(dir, "mail"))), "legacy inbox")
+				head := totalBits<<10 | g<<3 | cursor
+				if !bad {
+					row := fields[g]
+					verify(row[3] == fmt.Sprint(totalBits) && row[4] == fmt.Sprint(width) && row[2] == fmt.Sprintf("%08x", rnd), "width fixture %d", g)
+					head |= 1<<31 | cmd<<30
+					for i := uint32(0); i < width; i++ {
+						pos := totalBits + i
+						mask := byte(1 << (pos % 8))
+						pool[pos/8] &^= mask
+						if packed>>i&1 != 0 {
+							pool[pos/8] |= mask
+						}
+					}
+				}
+				data := m.dump(0xa00000, 412, filepath.Join(dir, "sealed"))
+				verify(le.Uint32(data) == head && le.Uint32(data[4:]) == before && bytes.Equal(data[8:], pool), "physical stream %s cut %d", mode, g+1)
+				_, e = fmt.Fprint(in, "b")
+				must(e)
+				if bad {
+					line(sc, "reject", 1)
+					break
+				}
 			}
 			first := le.Uint32(disk[(8+cursor)*512:])
 			line(sc, "recover", g+1, first, y, width, packed, x)
@@ -332,6 +397,9 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			must(e)
 		}
 		fmt.Fprintf(&trace, "%d,%08x,%d,%d,%d,%d,%d,%d,%d,%d,%08x,%d,%d\n", s[0], rnd, cmd, s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], cursor, next)
+		if alter && g == 1 {
+			s[8] ^= 1 << 31
+		}
 		cursor = next
 		raw = 2*cursor + cmd
 		if g == 0 {
@@ -348,7 +416,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			k ^= 1
 			changes++
 			raw = 2 * cursor
-			image = file(filepath.Join(root, prefix+[]string{"ab.bin", "ba.bin"}[k]))
+			image = file(filepath.Join(root, []string{prefix + "ab.bin", beta}[k]))
 		}
 	}
 	verify(!sc.Scan(), "extra serial output %q", sc.Text())
@@ -362,6 +430,20 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	}
 	verify(err != nil && q.ProcessState.ExitCode() == status, "unexpected exit %v", err)
 	verify(bytes.Equal(file(drive), disk), "disk mismatch, including outside scratch sectors")
+	if dense || sweep {
+		if dense && !bad {
+			want := uint32(2749)
+			if stress {
+				want = 1639
+			}
+			if sweep {
+				want = 1632
+			}
+			verify(extra == 100 && totalBits == want, "packed length")
+		}
+		fmt.Printf("PACK %s accepted=%d bits=%d bytes=%d tail=%d exit=%d disk=%x\n", mode, extra, totalBits, (totalBits+7)/8, -totalBits&7, status, sha256.Sum256(disk))
+		return trace.String()
+	}
 	if mode == "spoiled" {
 		fmt.Printf("CONTROL spoiled impossible observation rejected exit=%d disk=%x\n", status, sha256.Sum256(disk))
 		return trace.String()
@@ -405,5 +487,18 @@ func main() {
 	}
 	fmt.Printf("CONTROL flip first difference %s divergent=100\n", flipped[2])
 	trial(root, "spoiled", 0, true, true)
+	sweep := trial(root, "sweep-a", 0, false, false)
+	for i, name := range []string{"packab", "packba"} {
+		verify(trial(root, name, uint32(i), true, false) == ref, "reference packed")
+		verify(trial(root, "stress-"+name, uint32(i), true, false) == stress, "stress packed")
+		verify(trial(root, "sweep-"+name, uint32(i), true, false) == sweep, "sweep packed")
+	}
+	changed := strings.Split(strings.TrimSpace(trial(root, "sweep-oneflip", 0, true, false)), "\n")
+	want := strings.Split(strings.TrimSpace(sweep), "\n")
+	verify(len(changed) == 102, "one-bit trace")
+	for i := 1; i <= 101; i++ {
+		verify((changed[i] == want[i]) == (i <= 2), "one-bit divergence %d", i)
+	}
+	trial(root, "limited", 0, true, true)
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }
