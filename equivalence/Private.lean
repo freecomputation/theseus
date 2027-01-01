@@ -1,8 +1,8 @@
 import Lean
 
 /- Independent lower bound for *private* transfer at a known generation.
-   The successor can use only the transferred code and a common next input
-   to determine the next (first sector, stream word). -/
+   The successor can use only the transferred code to reconstruct the
+   pre-dispatch pair (stream word, first sector). -/
 namespace PrivateChannel
 
 abbrev Word := Fin 4294967296
@@ -16,10 +16,6 @@ abbrev Mix := Nat → Word → Word → Word
 -- Inputs can set the next stream word arbitrarily from each old word.
 def Steerable (mix : Mix) : Prop :=
   ∀ (g : Nat) (old target : Word), ∃ input, mix g old input = target
-
--- A single common probe distinguishes all earlier stream words.
-def Observable (mix : Mix) : Prop :=
-  ∀ (g : Nat) (a b : Word), mix g a 0 = mix g b 0 → a = b
 
 inductive Reach (mix : Mix) : Nat → Register → Prop where
   | start : Reach mix 0 ⟨0, 0⟩
@@ -73,16 +69,16 @@ theorem sufficient (w : Word) (c : Nat) (hc : c < 8) :
   have r : (8*w.val+c)%8 = c := by omega
   simp [restore, pack, q, r]
 
-theorem necessary {Code : Type} (hs : Steerable mix) (ho : Observable mix)
-    (g : Nat) (hg : 7 ≤ g) (send : Register → Code) (reply : Code → Nat × Word)
-    (correct : ∀ s, Reach mix g s → reply (send s) = (s.cursor, mix g s.stream 0))
+theorem necessary {Code : Type} (hs : Steerable mix)
+    (g : Nat) (hg : 7 ≤ g) (send : Register → Code) (reply : Code → Word × Nat)
+    (correct : ∀ s, Reach mix g s → reply (send s) = (s.stream, s.cursor))
     (x y : Packed) (same : send (restore x) = send (restore y)) : x = y := by
   have all (i : Packed) : Reach mix g (restore i) :=
     reachable hs g hg (restore i).stream (i.val % 8) (by omega)
   have eq := congrArg reply same
   rw [correct _ (all x), correct _ (all y)] at eq
-  have hc : x.val % 8 = y.val % 8 := congrArg Prod.fst eq
-  have hw : (restore x).stream = (restore y).stream := ho g _ _ (congrArg Prod.snd eq)
+  have hc : x.val % 8 = y.val % 8 := congrArg Prod.snd eq
+  have hw : (restore x).stream = (restore y).stream := congrArg Prod.fst eq
   have hq : x.val / 8 = y.val / 8 := congrArg Fin.val hw
   exact Fin.ext (by omega)
 
@@ -114,11 +110,11 @@ private theorem size {n m : Nat} (f : Fin n → Fin m)
       simp only [shrink] at h
       split at h <;> split at h <;> omega
 
-theorem lower_bound {n : Nat} (hs : Steerable mix) (ho : Observable mix)
-    (g : Nat) (hg : 7 ≤ g) (send : Register → Fin n) (reply : Fin n → Nat × Word)
-    (correct : ∀ s, Reach mix g s → reply (send s) = (s.cursor, mix g s.stream 0)) :
+theorem lower_bound {n : Nat} (hs : Steerable mix)
+    (g : Nat) (hg : 7 ≤ g) (send : Register → Fin n) (reply : Fin n → Word × Nat)
+    (correct : ∀ s, Reach mix g s → reply (send s) = (s.stream, s.cursor)) :
     34359738368 ≤ n :=
-  size (fun i : Packed => send (restore i)) (necessary hs ho g hg send reply correct)
+  size (fun i : Packed => send (restore i)) (necessary hs g hg send reply correct)
 
 #print axioms sufficient
 #print axioms lower_bound

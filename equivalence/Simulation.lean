@@ -95,20 +95,20 @@ def erase : List Event → List Request
   | .reject :: es => erase es
   | .feed i :: es => i :: erase es
 
--- Return the first sector and the complete logical state after *each*
+-- Return the pre-dispatch pair and complete logical state after *each*
 -- step, together with the final state even for administrative-only scripts.
 abbrev Transcript (C W D : Type) :=
-  List (Nat × Visible C W D) × Visible C W D
+  List (W × Nat × Visible C W D) × Visible C W D
 
-def recordRound (first : Nat) (s : Visible C W D) (r : Transcript C W D) :
+def recordRound (old : W) (first : Nat) (s : Visible C W D) (r : Transcript C W D) :
     Transcript C W D :=
-  ((first, s) :: r.1, r.2)
+  ((old, first, s) :: r.1, r.2)
 
 def uninterrupted (s : Visible C W D) : List Request → Transcript C W D
   | [] => ([], s)
   | i :: is =>
       let t := ideal p s i
-      recordRound s.cursor t (uninterrupted t is)
+      recordRound s.body.stream s.cursor t (uninterrupted t is)
 
 def switching (s : Physical C W D) :
     List Event → Transcript C W D
@@ -117,7 +117,7 @@ def switching (s : Physical C W D) :
   | .reject :: es => switching s es
   | .feed i :: es =>
       let t := concrete p s i
-      recordRound (s.raw / 2) (project t) (switching t es)
+      recordRound s.body.stream (s.raw / 2) (project t) (switching t es)
 
 theorem equivalence (s : Physical C W D)
     (es : List Event) :
