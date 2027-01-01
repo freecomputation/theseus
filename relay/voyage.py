@@ -43,6 +43,63 @@ def execute(path,vm,inputs):
     return token
 
 
+def variations(source,root,guests,transfer,manifest):
+    """Generate an unpublished prefix, its 32 one-bit changes and a cancelling change."""
+    from witness import Log
+    import os
+    suffix=workloads()['mixed'][2:]
+    for order in ('TL','LT'):
+        if source:
+            seed=int.from_bytes(os.urandom(4),'little')
+            print('SEED',order,'%08x'%seed)
+        outcomes=[]
+        for j in range(34):
+            tag='vary%s%02d'%(order,j)
+            path=root/tag
+            payload=transfer/tag
+            if source:
+                first=seed^(0 if not j else 1<<((j-1)%32))
+                second=32 if j==33 else 0
+                Log(path).db.close()
+                token=execute(path,guests[order[0]],[(1,first,0),(2,second,0)])
+                body,digest=export(path,token,tag)
+                payload.write_bytes(body)
+                assert sha256(payload.read_bytes()).hexdigest()==digest
+                manifest['digests'][tag]=digest
+                path.unlink()
+            else:
+                restore(path,tag,payload.read_bytes(),manifest['digests'][tag])
+                payload.unlink()
+                token=execute(path,guests[order[1]],[(i,x,c) for i,(x,c) in enumerate(suffix,3)])
+                with closing(connect(path)) as db:
+                    events=state(db)['events']
+                # The first report reveals x1. Recover it for audit only after completion.
+                first=int(events[0].split()[9],16)
+                if not j:
+                    seed=first
+                assert first==seed^(0 if not j else 1<<((j-1)%32))
+                prefix=[(first,0),(32 if j==33 else 0,0)]
+                rows,images=[None],[None]
+                expected=predicted(prefix+suffix,lambda r,d:(rows.append(r),images.append(d)))
+                got=inspect(path,101,token,rows,images)
+                assert got==expected
+                values=[int(r.split()[9],16) for r in events]
+                if j==0:
+                    base=events
+                    streams=values
+                elif j==33:
+                    assert events[0]!=base[0] and events[1:]==base[1:]
+                    assert got[1]==outcomes[0][1] and got[0]!=outcomes[0][0]
+                else:
+                    assert all((a^b)==1<<((j-1+5*k)%32)
+                               for k,(a,b) in enumerate(zip(streams,values)))
+                outcomes.append(got)
+                print('VARY',order,j,'%08x'%first,'%08x'%values[-1],*got)
+        if not source:
+            assert len(set(h for h,d in outcomes))==34
+            print('PASS variation',order,'32 persistent differences and one cancellation')
+
+
 def voyage(role,base,transfer):
     from witness import Log
     boot=sha256(Path('/proc/sys/kernel/random/boot_id').read_bytes()).hexdigest()
@@ -86,12 +143,13 @@ def voyage(role,base,transfer):
                         got=inspect(path,101,token,rows,images)
                         assert got==expected
                         print('ARRIVE',tag,cut,101-cut,*got)
+            variations(source,root,guests,transfer,manifest)
         if source:
             assert not list(root.iterdir())
             (transfer/'manifest').write_text(json.dumps(manifest))
             print('PASS departure: source databases removed, workers and guests stopped')
         else:
-            print('PASS arrival: six cross-runner continuations')
+            print('PASS arrival: 74 cross-runner continuations')
 
 
 if __name__=='__main__':
