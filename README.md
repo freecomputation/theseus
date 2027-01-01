@@ -6,6 +6,12 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+[experiment 36 · reading the last bit only when necessary](lazy.md) · [interactive example](https://freecomputation.org/last-bit.html) · [158-boot results](lazy-results.txt)
+
+the sender still writes seven bytes. in 1,200 handoffs the receiver
+skipped 612 final byte loads while preserving the required behavior.
+a tentative repair in the first six bytes forces the remaining read.
+
 [experiment 35 · two faults at once](split.md) · [144-boot results](split-results.txt)
 
 the receiver recovered a damaged frame and a wrong starting estimate

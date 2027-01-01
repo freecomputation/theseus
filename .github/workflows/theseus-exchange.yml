@@ -2,7 +2,7 @@ name: Theseus kernel exchange
 on:
   push:
     branches: [main, exchange-27, exchange-29, exchange-30, exchange-31, exchange-32, exchange-34, exchange-35, exchange-36]
-    paths: ['exchange/**', 'live-results.txt', 'packed-results.txt', 'ring-results.txt', 'shield-results.txt', 'phase-results.txt', 'side-results.txt', 'split-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
+    paths: ['exchange/**', 'live-results.txt', 'packed-results.txt', 'ring-results.txt', 'shield-results.txt', 'phase-results.txt', 'side-results.txt', 'split-results.txt', 'lazy-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -72,6 +72,9 @@ jobs:
           grep -E '^(SPLIT|SPLIT-CONTROL) ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           test "$(grep -c '^LAZY ' "$RUNNER_TEMP/out")" -eq 14
+          grep '^LAZY ' lazy-results.txt > "$RUNNER_TEMP/expected"
+          grep '^LAZY ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"

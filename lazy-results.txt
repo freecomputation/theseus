@@ -1,0 +1,294 @@
+Free Computation, Experiment 36, 2027-01-01
+https://github.com/freecomputation/theseus/actions/runs/53210280072
+https://github.com/freecomputation/theseus/commit/4b1224aca4eb34adb2758a8d7c71eeedb51c84d3
+
+Runner stdout from QEMU version through the final boot, timestamps removed.
+The 158 boots include the previous 144. Image hashes are build-specific.
+The LAZY rows count conditional seventh-byte loads, not cache transactions.
+The steady reference is archived in exchange/results.csv.
+
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
+rustc 1.100.1 (20ddd0171 2026-11-25)
+go version go1.26.11 linux/amd64
+
+running 5 tests
+test tests::all_prefixes_and_single_errors ... ok
+test tests::joint_errors_in_the_frame_and_phase ... ok
+test tests::classify_double_errors_after_the_rank_check ... ok
+test tests::both_extended_formats ... ok
+test tests::separate_frame_errors_from_bad_estimates ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+1fb1e357d9574a157e5992b860d18dc8b97ff14c2d2e177fe01055f2838812a9  a.bin
+ef3657c8f007b48a4e82f10ca063eb77b65c22e9444994b973965e3ff89d0d70  b.bin
+2dbbdb350941e045c34c07ecd072016872229a551384348c689c0da9b10aff69  ab.bin
+5e8aab1f0b02a1e5c5e575d8b0034188772c374d01199ec1b8df1f10783c65be  ba.bin
+42ea05a9a079bf8ea7a0ac0256476ba6c6787b7aba49284f9de40f9e05c63587  shortab.bin
+13a74d2d525f6debd121d2fd5ecc73027e92e46d6245e4fcddb8e3deda9e5b0d  shortba.bin
+a3851c2a026abff6a991cc9a4d5abb4ea981067c12bd7201a08d7976154b1a16  fault.bin
+877dacbcb44cf39db6c6e35a2b231eb8271e2e4a08afd4a168dae8a2bbf8cb5b  wrongword.bin
+9fa20cc5d4b3517a558a5367a704f9a2eb4e76a2450d097389258c466036f63b  wrongcursor.bin
+8905372f3a48531bcdeeb6d91550db52e1049574735dc5f7c915c897ba4aa3c8  diskab.bin
+27498791e6f904e4fe44b7579ad74b95cef43f96c33add67221459b25ccc4511  diskba.bin
+26360d35970fc712020212ff0979f379538ef9c5aa48883b0c82abc69ad2183e  flip.bin
+36900fd494b1220cf9ec294779159b0987d0132aa270e337149c0245914f6f33  spoiled.bin
+c5108231bcca102d9af34c03b975ec631d6a77b80e7dabf5a675771f451b47f6  packab.bin
+f8378a9448b5ef4326279131cca1c16890a8c87694b9f53ecb0813c4759dc540  packba.bin
+907978bec120e51deec3079f65d682f2b73e3cf006d2691e6c926f21dd4460b6  oneflip.bin
+505984c09c6e85f19549bf20ebf085060e312f225a969f9d42ce6549044ad438  limited.bin
+0603cd6c2b45ccad83d20c883b2077da6996d97771670c13dd2193b30776f3c6  fitab.bin
+90a61e4aad1d93bc1b994fd5958ca67c0dfcbfda9c67ec9e30d1f76b4b954402  fitba.bin
+7d847f97262f2514728ca9a611dec7494a6368c6ecff6c096bea4f512348d6a2  edgeab.bin
+45174031540cca49f42a01fcfc7fc9465be60193bf200b8c36cd13e85cf63f33  edgeba.bin
+2df9b845e2e49493677bd5cf1d5760ce662a2312593832dab15b09c22a4de31a  spanab.bin
+38fc3bca264f7e38585ccb3045b8a6ca3a322ba1561ef31409eb8e18ef3daaa5  spanba.bin
+e8c5c6ff5b791fcbbe7c283877c41df2c57682ad5d7753dd54f8a6e24873f34e  ringab.bin
+a4228494decf17dd7062ef06c0ba3fc8cda44301d9997d2a42f318577b51faac  ringba.bin
+6c5ba24505e0ac6cef44a968eef3f842f211554f14ebcdda4cc8f9b7e35171a2  dirty.bin
+5674264797d209d59e45fd71aae54884ac6b7d729dfe1d8c8f055c17a01023a4  shieldab.bin
+08e3d6c93f5a7e808813b1f58591ae8d352a8998da850aa7b055c1a93b16dfeb  shieldba.bin
+17fb45ac8bd901b66b4342eb8969a2ca71bf513af5cf39c9118b07dcfbc20beb  mendab.bin
+f1d61c788639438a9ba8dbaa15e93f1753efcddc2e620034bd26267f4195d0b9  mendba.bin
+42bcfc86cb8f996e753b37a14869756e67aabc262624ee5c719583b5229c8397  hole.bin
+bdb44faf10a589a0e10f11ea89b4b11a863c32b990a3fb2c05f57546f4ed77ed  far.bin
+1d789f0ae6754737827388021992c994db15a9a609db306aee1e40f222b28928  alias.bin
+185bb55d8372168441d1c6f0be83b50f818a5e74460142ec0a649637eb87d31e  wideab.bin
+d0ff1ed2b2a49a314c8e71c825a8be2b9dd4d771a94eb739c8935b886e3245ba  wideba.bin
+bdc53b4b135fa06d444aab85ab315fe660fac68362b188e64448b34358626dd3  healab.bin
+06d4df3c0d18d6de4ff5d4868b2e598694bffa4c530deae032984f8430d7d036  healba.bin
+eee9203ba13fca17389110341eede4a720b8a79e71bf2cad8e6991446dbcfbc6  phaseab.bin
+8c42919c514c03d3207a378137ec357fb3b40ccb293c4fe05e894ce9783e6fdd  phaseba.bin
+9f8c5412c6ac7c11e328730af70eb4ade6799604979b044dde0285ecb93255f5  phaseab2.bin
+36d327e9215b241bbac2c3bc1c7b678242a32257233a6d196563f065941997e7  phaseba2.bin
+2fe0283cdea4dd3a53942c5423e3d0f0c38fdb50a9ca054bef296d296d5c0faf  pairab.bin
+01523b91854f9c94c2e986bd245c9a7508e6c40d1f66dbee890c2154731e5178  pairba.bin
+da695424455120bcda8fbda0a8569efaf6ce6c240ac31e7c6d428c99146270b3  pairab2.bin
+58519bcfef0ef01e8bd62dd4d4375016501f65a37c6058383f9dce5529ff1ea1  pairba2.bin
+27728d53f42fad077c72c95e13cd99a1b4ad36ced3e568ae4c7f31deab8f9b68  wdouble.bin
+dcefc85bd5555558da0e2a36c9ab1ac0ed846a87e5cd5d4b4a134831807b272a  wmixed.bin
+4d7d17e7b76775ef5bed372f3a8484a3d94c0c8d2cbc4bc31f5f4b55e30ae893  wpadding.bin
+cdc54a523f94b8160bb085ed8661bc82dd8c2a6fe93d0d5620eef172301dd593  pdouble.bin
+2267d133942ab90a49281376c83b910f1d865682dc50aff52a6d3b22909d004e  pmixed.bin
+b7f3c08ef1c1a6fd687c5e612d40f943e5edfa7487cd9edc2e11374f560136a7  sideab.bin
+ad3c6f36e013d502df6745c157d53029c8afdf424564bed0939217ce67da365c  sideba.bin
+e1a2e4986eeb579d093c35f4d56a2c254cc653c61405838a0ceff8ce69e5c309  sideab2.bin
+1a893fd60aa86fe884ed9cd81903d72487db7cffdd9e98810a6cb036ff815495  sideba2.bin
+8452d3019b7d8c3ac94bf3269a675908601db6debd8b519ce97f1339dee1f71a  fixab.bin
+4e986179742ee6c068fe4c041a1a0b35226704ea5e023527e59cce79370587d0  fixba.bin
+02b9971d352eef679f8f970fc408c6d38f55e62bd55e9947191fd14fb2869a47  fixab2.bin
+e4f7184881f5ff0dc5d72d6b49476643edd2524608f77585352d2e1adebe8370  fixba2.bin
+e1a2e4986eeb579d093c35f4d56a2c254cc653c61405838a0ceff8ce69e5c309  skewab.bin
+1a893fd60aa86fe884ed9cd81903d72487db7cffdd9e98810a6cb036ff815495  skewba.bin
+b7f3c08ef1c1a6fd687c5e612d40f943e5edfa7487cd9edc2e11374f560136a7  skewab2.bin
+ad3c6f36e013d502df6745c157d53029c8afdf424564bed0939217ce67da365c  skewba2.bin
+c21c37fe77b272b7d0a35a2feb087517340f486b171c3b998cf5cfd43d72a649  sdouble.bin
+2b3f93d40aeeb51ed0b5828f710aeeb1cd7eac2245abd16a669f5d5b392b4b88  joint.bin
+e0762f01b58244600298beae46049eb371b61b5d2ac59a5eff0bc8790c524fec  jointpar.bin
+f86ac22c7a9f26164c2314e21256f8d9cdfc3ee89a288c85e6742f0e18a42b37  bareab.bin
+9c1314ac5c209e5a0d2c23135493f0bb6f18d5adab59b58a737eeb8596f6e51a  bareba.bin
+875f38759e301f9f7f61f96a5c52ece46f05dbaeccc3b3ba7cba39db52abde89  bareab2.bin
+5fe8dca07c61f1fb752d19798c4edbcf4cb8950a89464c0b20823423edd121f5  bareba2.bin
+73308b06f30ae364826b44aa95ad4f06d5d812b6b21ced87abea981f1966c43c  blindab.bin
+fe8426196d79c53bd31a7d7b836a8a613cf1c649cefe9d825f154fd8378c0a69  blindba.bin
+2e4cb6025d75e34c405b24c22da5859df64c477355f78264745ebc1d1b0856aa  blindab2.bin
+eca39141969436665739af190cf45d2572416b114d2f03597dd6fb05fb8fe434  blindba2.bin
+bff2a5afbf4a3c95384f042ddb10d1884c18c69a9e78dfb9ecff971f607c2327  guardab.bin
+da77662aeaa561b436bbda3edad9aff7171f7f46e8af3eddda1964874c0fb0b5  guardba.bin
+2f3eb74708ecce2188a258eeacb514409b773fa27475b49d32f86e106db07abf  guardab2.bin
+2b42964ec87620f1362944555d21f48324b682afd2b7cf578e54c540705072fc  guardba2.bin
+637a9aebdb75417f205f055f30d609b3ab716def5d780f8807d92347fe5e3d0c  guardfixab.bin
+dc8cb1f26a8be53ef4bde29acb006bea08d45ebebe001774cf6b908025d37a6d  guardfixba.bin
+c2fc616c5cf3f24be7d905b5808433cf6243f15b0b91f18be4d51a12de7c244a  guardfixab2.bin
+7a8632f1b0dedf41f8a5b64374f5b8b99c3966a976f1520031893e748985b69b  guardfixba2.bin
+2f3eb74708ecce2188a258eeacb514409b773fa27475b49d32f86e106db07abf  guardbadab.bin
+2b42964ec87620f1362944555d21f48324b682afd2b7cf578e54c540705072fc  guardbadba.bin
+bff2a5afbf4a3c95384f042ddb10d1884c18c69a9e78dfb9ecff971f607c2327  guardbadab2.bin
+da77662aeaa561b436bbda3edad9aff7171f7f46e8af3eddda1964874c0fb0b5  guardbadba2.bin
+c2fc616c5cf3f24be7d905b5808433cf6243f15b0b91f18be4d51a12de7c244a  guardbothab.bin
+7a8632f1b0dedf41f8a5b64374f5b8b99c3966a976f1520031893e748985b69b  guardbothba.bin
+637a9aebdb75417f205f055f30d609b3ab716def5d780f8807d92347fe5e3d0c  guardbothab2.bin
+dc8cb1f26a8be53ef4bde29acb006bea08d45ebebe001774cf6b908025d37a6d  guardbothba2.bin
+802eb318770859dbc93dbfd0bfd0d5f6e8b08320eae4dee45f75c02829a792d7  collision.bin
+8adbb00448c6bda8b2c9c976a534f8baca2387cab66bd8068ab0d182eb5bd1e6  guarddouble.bin
+2b0799312033b81e840f29f5603cff7a1425a3308b70512f3b291297cd6268eb  guardmixed.bin
+26f5f030b7b5018c752bbc1d02d4ebfceece7c241e8070e9c4f83edb755c3299  guardpad.bin
+0d6a8bf2aa939a1ef1ca4abd8ef2d9c875423b3eb0867796bac440f5b487f4e3  lazyguardbadab.bin
+10f3a740bde8ac2f985b9dc9c7dd0bfa9869f939f1bd0732b7a19b4dec986ff1  lazyguardbadba.bin
+5e2a0f75e3bdf8e505fcb8b8d92487ce49b5b78496fc235c264f55aa00e6ffdc  lazyguardbadab2.bin
+7d77419225d31ffcb00fc7208f9c92b832e4763e801733fa7148a148eda76ac1  lazyguardbadba2.bin
+be152098b163a2c6c3d06ff3f6be70956849535315971f052b4215a1a7a20dd9  lazyguardbothab.bin
+b3a1f4ec7c52bc53486f7fbe04816de8b6292759f0401a59b952b71044ef0447  lazyguardbothba.bin
+eb31554a399df2bc78237182537ffd1dab9c46faab3e52de1dd6fbacdaed060d  lazyguardbothab2.bin
+3d699a2be24e13ecbf25dc7d56836ca82937003a08bc90138e6553fce31cf6f7  lazyguardbothba2.bin
+8d79d2a7a397460a35be3657ab0e471405c0e899777f8fc95aae94bfd59fc779  lazyguarddouble.bin
+f366db56d80a92fbb720bdadf38ef3df8695fc812270672656a32e84798cab4b  lazyguardmixed.bin
+PASS a generations=101 replacements=0 snapshots=101 sectors=159 writes=159 reads=159 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS b generations=101 replacements=0 snapshots=101 sectors=159 writes=110 reads=110 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS fault generations=1 replacements=0 snapshots=1 sectors=1 writes=1 reads=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+PASS wrongword generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL wrongword first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+PASS wrongcursor generations=101 replacements=100 snapshots=101 sectors=159 writes=129 reads=129 exit=33 disk=9754271e7db93a889b8e50be268901aa8b027d0c47210dabec162d8b59fd40ee
+CONTROL wrongcursor first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8760c,2,3 divergent=100
+RESIDUAL diskab accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RESIDUAL diskba accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS stress-a generations=101 replacements=0 snapshots=101 sectors=201 writes=201 reads=201 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskab accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskab generations=101 replacements=100 snapshots=101 sectors=201 writes=151 reads=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskba accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskba generations=101 replacements=100 snapshots=101 sectors=201 writes=176 reads=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL flip accepted=100 bits=2749 recovery_bytes=51200 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+PASS flip generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL flip first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+CONTROL spoiled impossible observation rejected exit=35 disk=a2761208ade941e7d90b9e0b2e06ef6fb6776192476949a8b4d7df34737979c2
+PACK sweep-a accepted=0 bits=0 bytes=0 allocation=0 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK packab accepted=100 bits=2749 bytes=344 allocation=400 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-packab accepted=100 bits=1639 bytes=205 allocation=400 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-packab accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK packba accepted=100 bits=2749 bytes=344 allocation=400 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-packba accepted=100 bits=1639 bytes=205 allocation=400 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-packba accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK fitab accepted=100 bits=2749 bytes=344 allocation=344 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-edgeab accepted=100 bits=1639 bytes=205 allocation=205 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-spanab accepted=100 bits=1632 bytes=204 allocation=204 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK fitba accepted=100 bits=2749 bytes=344 allocation=344 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-edgeba accepted=100 bits=1639 bytes=205 allocation=205 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-spanba accepted=100 bits=1632 bytes=204 allocation=204 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK sweep-oneflip accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=aa8cfbf25de6f24762b309b74271f936432064e9dea273e0521f314f2d04d8c7
+PACK limited accepted=0 bits=0 bytes=0 allocation=4 tail=0 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+RING ringab accepted=100 retired=100 bits=2749 allocation=4 split=82 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RING stress-ringab accepted=100 retired=100 bits=1639 allocation=4 split=47 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RING sweep-ringab accepted=100 retired=100 bits=1632 allocation=4 split=49 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+RING ringba accepted=100 retired=100 bits=2749 allocation=4 split=82 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RING stress-ringba accepted=100 retired=100 bits=1639 allocation=4 split=47 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RING sweep-ringba accepted=100 retired=100 bits=1632 allocation=4 split=49 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+RING dirty accepted=0 retired=0 bits=0 allocation=4 split=0 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SHIELD shieldab inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-shieldab inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-shieldab inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD shieldba inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-shieldba inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-shieldba inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD mendab inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-mendab inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-mendab inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD mendba inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-mendba inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-mendba inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD hole inspected=1 accepted=0 corrected=0 positions=0 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SHIELD far inspected=1 accepted=0 corrected=0 positions=0 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SHIELD alias inspected=100 accepted=100 corrected=1 positions=1 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=bad413905832d22bbb412a7f04d4f2b8568345d786c3dbd88e058fb7e5f25bcb
+EXTENDED wideab inspected=100 accepted=100 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-wideab inspected=100 accepted=100 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-wideab inspected=100 accepted=100 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED wideba inspected=100 accepted=100 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-wideba inspected=100 accepted=100 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-wideba inspected=100 accepted=100 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED healab inspected=100 accepted=100 corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-healab inspected=100 accepted=100 corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-healab inspected=100 accepted=100 corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED healba inspected=100 accepted=100 corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-healba inspected=100 accepted=100 corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-healba inspected=100 accepted=100 corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED phaseab inspected=100 accepted=100 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-phaseab inspected=100 accepted=100 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-phaseab inspected=100 accepted=100 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED phaseba inspected=100 accepted=100 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-phaseba inspected=100 accepted=100 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-phaseba inspected=100 accepted=100 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED pairab inspected=100 accepted=100 corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-pairab inspected=100 accepted=100 corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-pairab inspected=100 accepted=100 corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED pairba inspected=100 accepted=100 corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+EXTENDED stress-pairba inspected=100 accepted=100 corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+EXTENDED sweep-pairba inspected=100 accepted=100 corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+EXTENDED wdouble inspected=1 accepted=0 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+EXTENDED wmixed inspected=1 accepted=0 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+EXTENDED wpadding inspected=1 accepted=0 corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+EXTENDED pdouble inspected=1 accepted=0 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+EXTENDED pmixed inspected=1 accepted=0 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+EXTENDED shift inspected=99 accepted=99 corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=158 reads=128 writes=128 exit=33 disk=f7b496073ea913dddade43c1c667c659e3aa23829f8363e5952bcf96d0d7e322
+PHASE-CONTROL requests=100 first_changed_report=3,28e4388f,0,120,4,0,971,1,29565,6711,67e8760d,2,3
+SIDE sideab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SIDE stress-sideab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SIDE sweep-sideab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SIDE sideba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SIDE stress-sideba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SIDE sweep-sideba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SIDE fixab inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SIDE stress-fixab inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=48 frame_bits=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SIDE sweep-fixab inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SIDE fixba inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SIDE stress-fixba inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=48 frame_bits=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SIDE sweep-fixba inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SIDE skewab inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SIDE stress-skewab inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SIDE sweep-skewab inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SIDE skewba inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SIDE stress-skewba inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SIDE sweep-skewba inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SIDE sdouble inspected=1 accepted=0 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SIDE joint inspected=1 accepted=0 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SIDE jointpar inspected=1 accepted=0 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SPLIT bareab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-bareab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-bareab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT bareba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-bareba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-bareba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT blindab inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-blindab inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-blindab inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT blindba inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-blindba inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-blindba inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=48 frame_bits=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardab inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardba inspected=100 accepted=100 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardfixab inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardfixab inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=49 frame_bits=49 frame_bytes=7 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardfixab inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardfixba inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardfixba inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=49 frame_bits=49 frame_bytes=7 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardfixba inspected=100 accepted=100 frame_corrected=100 hint_corrected=0 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardbadab inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardbadab inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=49 frame_bytes=7 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardbadab inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardbadba inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardbadba inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=49 frame_bytes=7 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardbadba inspected=100 accepted=100 frame_corrected=0 hint_corrected=100 positions=0 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardbothab inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardbothab inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardbothab inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guardbothba inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SPLIT stress-guardbothba inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SPLIT sweep-guardbothba inspected=100 accepted=100 frame_corrected=100 hint_corrected=100 positions=49 frame_bits=49 frame_bytes=7 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SPLIT guarddouble inspected=1 accepted=0 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SPLIT guardmixed inspected=1 accepted=0 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SPLIT guardpad inspected=1 accepted=0 frame_corrected=0 hint_corrected=0 positions=0 frame_bits=49 frame_bytes=7 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SPLIT collision inspected=99 accepted=99 frame_corrected=1 hint_corrected=99 positions=1 frame_bits=48 frame_bytes=6 sectors=158 reads=128 writes=128 exit=33 disk=f7b496073ea913dddade43c1c667c659e3aa23829f8363e5952bcf96d0d7e322
+SPLIT-CONTROL requests=100 first_changed_report=3,28e4388f,0,120,4,0,971,1,29565,6711,67e8760d,2,3
+LAZY lazyguardbadab inspected=100 accepted=100 extra_reads=0 repaired=0 disagreements=100 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+LAZY stress-lazyguardbadab inspected=100 accepted=100 extra_reads=0 repaired=0 disagreements=100 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+LAZY sweep-lazyguardbadab inspected=100 accepted=100 extra_reads=0 repaired=0 disagreements=100 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+LAZY lazyguardbadba inspected=100 accepted=100 extra_reads=0 repaired=0 disagreements=100 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+LAZY stress-lazyguardbadba inspected=100 accepted=100 extra_reads=0 repaired=0 disagreements=100 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+LAZY sweep-lazyguardbadba inspected=100 accepted=100 extra_reads=0 repaired=0 disagreements=100 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+LAZY lazyguardbothab inspected=100 accepted=100 extra_reads=98 repaired=98 disagreements=100 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+LAZY stress-lazyguardbothab inspected=100 accepted=100 extra_reads=98 repaired=98 disagreements=100 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+LAZY sweep-lazyguardbothab inspected=100 accepted=100 extra_reads=98 repaired=98 disagreements=100 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+LAZY lazyguardbothba inspected=100 accepted=100 extra_reads=98 repaired=98 disagreements=100 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+LAZY stress-lazyguardbothba inspected=100 accepted=100 extra_reads=98 repaired=98 disagreements=100 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+LAZY sweep-lazyguardbothba inspected=100 accepted=100 extra_reads=98 repaired=98 disagreements=100 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+LAZY lazyguarddouble inspected=1 accepted=0 extra_reads=1 repaired=0 disagreements=0 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+LAZY lazyguardmixed inspected=1 accepted=0 extra_reads=1 repaired=0 disagreements=0 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4

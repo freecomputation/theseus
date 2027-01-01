@@ -2,7 +2,11 @@
 
 Free Computation · theseus · Experiment 27
 
-[Experiment 35](../split.md) extends the suite to 144 boots. A
+[Experiment 36](../lazy.md) extends the suite to 158 boots. The
+receiver reads byte seven only for a tentative prefix repair. See
+the [record](../lazy-results.txt) and [interactive example](https://freecomputation.org/last-bit.html).
+
+[Experiment 35](../split.md) extended the suite to 144 boots. A
 [second decoder](split.rs) uses the same six bytes to correct a damaged
 message even when the starting identity is wrong. A 49th transmitted bit
 guarantees rejection of every double frame error with either estimate.
