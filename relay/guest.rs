@@ -22,6 +22,7 @@ pub fn run() -> ! {
     say("THESEUS\n");
     loop {
         let op = input(1);
+        if op == 6 { probe(); continue; }
         if op == 0 {
             persist(&model::START, 0);
             active = true;
@@ -60,4 +61,55 @@ pub fn run() -> ! {
         }
         report(&snapshot(LIVE),load(LIVE+36)/2);
     }
+}
+
+// Experiments 37 and 38. Model a bit query with one volatile load from
+// an expanded mailbox. Staging this array is separate from decoding it.
+fn probe() {
+    let last = input(2) as usize;
+    assert!((1..32).contains(&last));
+    let mut slots = [0u8; 49];
+    for j in 0..7 {
+        let v = input(2);
+        for k in 0..8 {
+            if 8*j+k < 49 {
+                unsafe { write(&mut slots[8*j+k], ((v >> k)&1) as u8) };
+            }
+        }
+    }
+    let mut count = 0;
+    let mut get = |i: usize| {
+        count += 1;
+        unsafe { read(&slots[i-1]) }
+    };
+    let mut w = [0u8; 7];
+    let mut parity = 0;
+    for i in (32..=47).chain(core::iter::once(49)) {
+        let b = get(i);
+        parity ^= b;
+        w[(i-1)/8] |= b << ((i-1)%8);
+    }
+    let index = ((w[4] as u32) >> 6) | ((w[5] as u32) << 2);
+    let limit = if w[6] == 1 {388} else {391};
+    let mut result = None;
+    if parity != 0 || index < limit {
+        for i in (1..32).chain(core::iter::once(48)) {
+            if i != last {
+                w[(i-1)/8] |= get(i) << ((i-1)%8);
+            }
+        }
+        let mut alt = w;
+        alt[(last-1)/8] |= 1 << ((last-1)%8);
+        let a = ready::guard_decode(w,false);
+        let b = ready::guard_decode(alt,false);
+        result = match (a,b) {
+            (Some(x),Some(_)) => Some(x),
+            (None,None) => None,
+            _ => if get(last)==0 {a} else {b},
+        };
+    }
+    say("P");
+    field(count);
+    if let Some((g,c,s,_)) = result {field(g);field(c);field(s);}
+    byte(10);
 }
