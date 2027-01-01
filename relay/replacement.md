@@ -160,3 +160,5 @@ run just the two audit scripts without arguments. The [matrix audit](audit42.py)
 checks the recorded case counts and both digests against the previous
 experiment. Only the live suite exercises the actual process deaths,
 guest serial protocols and database recovery.
+
+[Next · Experiment 43. Can the original journal disappear?](journal.md)

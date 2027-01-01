@@ -6,6 +6,13 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[experiment 43 · replacing the journal](relay/journal.md)** · [evidence](relay/results43.txt) · [research article](https://freecomputation.org/journal.html)
+
+the original guest, witness, controller and journal can all retire.
+a separate runner resumed from the transferred evidence. two distinct
+histories also produced identical reports from the second request onward
+and identical final disks. [what the successor needs to know](relay/journal.md#the-question-and-its-scope)
+
 **[experiment 42 · replacing the witness](relay/replacement.md)** · [trial record](relay/results42.txt) · [research article](https://freecomputation.org/witness.html)
 
 the process checking and committing each result can itself be replaced.

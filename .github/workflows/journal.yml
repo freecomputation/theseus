@@ -21,7 +21,16 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
           qemu-system-x86_64 --version
           sh relay/build.sh "$RUNNER_TEMP/guests"
-      - run: python3 -u relay/voyage.py depart "$RUNNER_TEMP/guests" "$RUNNER_TEMP/transfer"
+      - shell: bash
+        run: |
+          set -eo pipefail
+          python3 -u relay/voyage.py depart "$RUNNER_TEMP/guests" "$RUNNER_TEMP/transfer" | tee "$RUNNER_TEMP/depart.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-depart
+          path: ${{ runner.temp }}/depart.txt
+          retention-days: 1
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: sealed-records
@@ -47,7 +56,16 @@ jobs:
         with:
           name: sealed-records
           path: ${{ runner.temp }}/transfer
-      - run: python3 -u relay/voyage.py arrive "$RUNNER_TEMP/guests" "$RUNNER_TEMP/transfer"
+      - shell: bash
+        run: |
+          set -eo pipefail
+          python3 -u relay/voyage.py arrive "$RUNNER_TEMP/guests" "$RUNNER_TEMP/transfer" | tee "$RUNNER_TEMP/arrive.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-arrive
+          path: ${{ runner.temp }}/arrive.txt
+          retention-days: 1
+          if-no-files-found: error
   local:
     runs-on: ubuntu-24.04
     timeout-minutes: 16
@@ -62,4 +80,28 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
           qemu-system-x86_64 --version
           sh relay/build.sh "$RUNNER_TEMP/guests"
-      - run: python3 -u relay/migrate.py "$RUNNER_TEMP/guests"
+      - shell: bash
+        run: |
+          set -eo pipefail
+          python3 -u relay/migrate.py "$RUNNER_TEMP/guests" | tee "$RUNNER_TEMP/local.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-local
+          path: ${{ runner.temp }}/local.txt
+          retention-days: 1
+          if-no-files-found: error
+  audit:
+    needs: [local, arrive]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: evidence-*
+          path: ${{ runner.temp }}/evidence
+          merge-multiple: true
+      - run: |
+          python3 relay/audit43.py "$RUNNER_TEMP"/evidence/*.txt
+          python3 relay/audit43.py
