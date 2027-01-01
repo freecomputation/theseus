@@ -18,7 +18,27 @@ jobs:
         run: |
           rustc --version
           rustup target add i686-unknown-linux-gnu
+          sh minimal-tcp/build.sh "$RUNNER_TEMP/objects"
+          mkdir "$RUNNER_TEMP/capture"
           curl -fsSL --retry 3 https://zlib.net/fossils/zlib-1.3.1.tar.gz -o "$RUNNER_TEMP/zlib.tgz"
-          sha256sum "$RUNNER_TEMP/zlib.tgz"
+          echo "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23  $RUNNER_TEMP/zlib.tgz" | sha256sum -c -
           docker run --rm -v "$RUNNER_TEMP/zlib.tgz:/zlib.tgz:ro" \
+             -v "$RUNNER_TEMP/objects:/objects:ro" -v "$RUNNER_TEMP/capture:/capture" \
              -v "$PWD:/src:ro" -w /src debian:trixie-slim sh minimal-tcp/container.sh
+          (cd "$RUNNER_TEMP/capture/run" && sha256sum live/* deny*.log)
+          (cd "$RUNNER_TEMP/capture/run"; for f in live/* deny*.log; do
+            echo "begin $f"
+            fold -w 512 "$f" | sed 's/^/evidence|/'
+            echo "end $f"
+          done)
+      - name: Inspect sources
+        if: always()
+        run: |
+          rustfmt --edition 2021 minimal-tcp/*.rs
+          if ls minimal-tcp/*.go > /dev/null 2>&1; then gofmt -w minimal-tcp/*.go; fi
+          for f in minimal-tcp/*.rs minimal-tcp/*.go; do
+            test -f "$f" || continue
+            echo "begin $f"
+            sed 's/^/source|/' "$f"
+            echo "end $f"
+          done

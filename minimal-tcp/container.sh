@@ -22,4 +22,4 @@ cd /src
 export ZLIB=/tmp/zlib-1.3.1
 tar xzf /zlib.tgz -C /tmp
 (cd "$ZLIB" && sha256sum -c /src/runtime/sources.sha256 --quiet)
-python3 -u -m capstone.run --save /tmp/live
+sh minimal-tcp/live.sh /objects /capture/run
