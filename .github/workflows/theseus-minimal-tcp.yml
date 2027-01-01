@@ -14,6 +14,30 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Verify archived states and rejection controls
+        run: |
+          rustc --version
+          go version
+          go vet minimal-tcp/frames.go
+          sh minimal-tcp/check.sh
+      - name: Inspect sources
+        if: always()
+        run: |
+          rustfmt --edition 2021 minimal-tcp/*.rs
+          if ls minimal-tcp/*.go > /dev/null 2>&1; then gofmt -w minimal-tcp/*.go; fi
+          for f in minimal-tcp/*.rs minimal-tcp/*.go; do
+            test -f "$f" || continue
+            echo "begin $f"
+            sed 's/^/source|/' "$f"
+            echo "end $f"
+          done
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Prepare reference environment and run two guests
         run: |
           rustc --version
@@ -31,14 +55,3 @@ jobs:
             fold -w 512 "$f" | sed 's/^/evidence|/'
             echo "end $f"
           done)
-      - name: Inspect sources
-        if: always()
-        run: |
-          rustfmt --edition 2021 minimal-tcp/*.rs
-          if ls minimal-tcp/*.go > /dev/null 2>&1; then gofmt -w minimal-tcp/*.go; fi
-          for f in minimal-tcp/*.rs minimal-tcp/*.go; do
-            test -f "$f" || continue
-            echo "begin $f"
-            sed 's/^/source|/' "$f"
-            echo "end $f"
-          done
