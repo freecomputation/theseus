@@ -12,7 +12,12 @@ def run(path):
     log=Log(path)
     emit(log.g)
     expected=json.loads(input())
-    epoch=log.claim(expected)
+    def pause(point):
+        if len(sys.argv)>2 and sys.argv[2]==point:
+            emit(['paused',point])
+            input()
+
+    epoch=log.claim(expected,pause)
     if epoch is None:
         emit(None)
         return

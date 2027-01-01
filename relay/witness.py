@@ -57,7 +57,7 @@ class Log:
             a=row[0].split()
             self.g,self.c,self.s=[int(a[i],16) for i in (1,10,9)]
 
-    def claim(self,expected=None):
+    def claim(self,expected=None,checkpoint=None):
         with self.db:
             self.db.execute('begin immediate')
             if expected is not None:
@@ -67,7 +67,12 @@ class Log:
             # A standby may have opened before the last owner's final commit.
             self.reload()
             self.db.execute('update lease set epoch=epoch+1')
-            return self.db.execute('select epoch from lease').fetchone()[0]
+            if checkpoint:
+                checkpoint('grant')
+            epoch=self.db.execute('select epoch from lease').fetchone()[0]
+        if checkpoint:
+            checkpoint('granted')
+        return epoch
 
     def accept(self,epoch,num,x,cmd,line,checkpoint=None):
         # Inputs come from the trusted client. Never take an epoch,

@@ -22,4 +22,8 @@ jobs:
           qemu-system-x86_64 --version
           sh relay/build.sh "$RUNNER_TEMP/guests"
       - name: Replace witnesses during live execution
-        run: python3 -u relay/replace.py "$RUNNER_TEMP/guests"
+        run: |
+          set -eo pipefail
+          python3 relay/audit.py
+          python3 -u relay/replace.py "$RUNNER_TEMP/guests" | tee "$RUNNER_TEMP/observed"
+          python3 relay/audit42.py "$RUNNER_TEMP/observed"

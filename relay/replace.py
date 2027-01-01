@@ -19,8 +19,8 @@ ZERO='T'+' 00000000'*12
 
 
 class Worker:
-    def __init__(self,path):
-        self.p=subprocess.Popen([sys.executable,str(HERE/'worker.py'),str(path)],
+    def __init__(self,path,stage=""):
+        self.p=subprocess.Popen([sys.executable,str(HERE/'worker.py'),str(path),stage],
                                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
         try:
             self.opened=self.read()
@@ -105,18 +105,33 @@ def trial(path,guests,order,name,seq,mode):
     install(vm,w.latest)
     switches=fenced=retries=duplicates=races=0
     for i,pair in enumerate(seq,1):
-        planned=mode=='planned' and i<101
-        standby=Worker(path) if planned else None
+        replacing=mode in ('planned','grant','granted')
+        planned=replacing and i<101
+        standby=Worker(path,mode) if planned else None
         command='3%08x%x'%pair
         line=vm.ask(command)
         assert line==rows[i]
-        if mode=='planned':
+        if replacing:
             assert w.propose(i,pair,line)=='commit'
             if planned:
-                # One candidate already existed before i committed.
-                race=i in (1,49,100)
-                new=acquire(path,epoch,i,rows,standby,race)
-                races+=race
+                if mode=='planned':
+                    # One candidate already existed before i committed.
+                    race=i in (1,49,100)
+                    new=acquire(path,epoch,i,rows,standby,race)
+                    races+=race
+                else:
+                    assert standby.opened==i-1
+                    standby.write(epoch)
+                    assert standby.read()==['paused',mode]
+                    standby.close(kill=True)
+                    # No acknowledgement. Discover which grant actually persisted.
+                    with closing(sqlite3.connect(path)) as db:
+                        recovered=db.execute('select epoch from lease').fetchone()[0]
+                    assert recovered==epoch+int(mode=='granted')
+                    inspect(path,i,recovered,rows,images)
+                    assert w.propose(i+1,seq[i],line)==('fenced' if recovered!=epoch else 'invalid')
+                    epoch=recovered
+                    new=acquire(path,epoch,i,rows)
                 epoch+=1
                 assert new.p.pid!=w.p.pid
                 assert w.propose(i+1,seq[i],rows[i+1])=='fenced'
@@ -144,7 +159,7 @@ def trial(path,guests,order,name,seq,mode):
             assert vm.ask('2')=='EMPTY'
             vm=guests[order[i%2]]
             # After retry the newly committed guest reply is the handoff.
-            install(vm,line if mode not in ('planned','durable') else w.latest)
+            install(vm,w.latest if replacing or mode=='durable' else line)
             switches+=1
     w.close()
     assert observed==expected
@@ -168,6 +183,8 @@ def run(base):
                 trial(tmp/(name+order),guests,order,name,seq,'planned')
         for mode in ['event','sector1','sector2','durable']:
             trial(tmp/mode,guests,'TL','edges',edges,mode)
+        for mode in ['grant','granted']:
+            trial(tmp/mode,guests,'LT','mixed',mixed,mode)
     print('PASS experiment 42')
 
 
