@@ -166,3 +166,10 @@ check-equivalence:
 .PHONY: check-minimal-tcp
 check-minimal-tcp:
 	sh minimal-tcp/check.sh
+
+.PHONY: check-exchange
+check-exchange:
+	@set -eu; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	sh exchange/run.sh "$$tmp/run.csv"; \
+	cmp exchange/results.csv "$$tmp/run.csv"; \
+	echo "Matched the 101 archived reports"

@@ -2,6 +2,18 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 27 · exchanging two kernels](exchange/) · [results](exchange/results.csv) · [research record for 23–27](exchange/record.md)
+
+two freestanding rust kernels alternate in one qemu guest. four runs
+of 100 replacements each matched both uninterrupted kernels at all
+101 reports. a 16-byte frame carries 42 bits of task and cursor
+information plus padding, a check word and a tag. run `make check-exchange`.
+
+[experiments 25 and 26 · deriving and generating a minimum handoff](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/synthesis.md) · [compiler results](https://github.com/freecomputation/arbiter-synthesis/blob/main/results/synthesis.md)
+
+the generated [three-bit device codec](exchange/rotor.rs) runs in both
+kernels. it represents eight observable positions for 16 internal states.
+
 [experiment 24 · observable equivalence](equivalence/) · [Lean induction](equivalence/Simulation.lean) · [information bounds](equivalence/Private.lean)
 
 the model preserves every committed report across changes of owner.
