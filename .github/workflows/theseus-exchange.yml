@@ -2,7 +2,7 @@ name: Theseus kernel exchange
 on:
   push:
     branches: [main, exchange-27, exchange-29, exchange-30, exchange-31, exchange-32]
-    paths: ['exchange/**', 'live-results.txt', 'packed-results.txt', 'ring-results.txt', 'shield-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
+    paths: ['exchange/**', 'live-results.txt', 'packed-results.txt', 'ring-results.txt', 'shield-results.txt', 'phase-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: freecomputation/arbiter-synthesis
-          ref: 3abf716cbe9da92bd1773928c1b3a9348c37b201
+          ref: 8c4ad87b879a63746c5db422cd0a882da2588201
           path: arbiter-synthesis
           persist-credentials: false
       - name: Compare the generated codec, check source and install QEMU
@@ -26,7 +26,9 @@ jobs:
         run: |
           cmp ../arbiter-synthesis/synthesis/generated/rotor.rs exchange/rotor.rs
           cmp ../arbiter-synthesis/synthesis/generated/protected.rs exchange/protected.rs
-          sha256sum exchange/rotor.rs exchange/protected.rs
+          cmp ../arbiter-synthesis/synthesis/generated/phase.rs exchange/phase.rs
+          cmp ../arbiter-synthesis/synthesis/generated/extended.rs exchange/extended.rs
+          sha256sum exchange/rotor.rs exchange/protected.rs exchange/phase.rs exchange/extended.rs
           rustfmt --edition 2021 --config skip_children=true --check exchange/kernel.rs exchange/residual.rs exchange/packed.rs exchange/ready.rs exchange/shield.rs exchange/protected.rs
           python3 exchange/widths.py | cmp exchange/widths.csv -
           python3 exchange/rates.py | cmp exchange/rates.txt -
@@ -36,7 +38,7 @@ jobs:
           rustup target add i686-unknown-linux-gnu
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86
-      - name: Run 53 independent boots and compare every report
+      - name: Run 82 independent boots and compare every report
         working-directory: theseus
         run: |
           set -eo pipefail
@@ -54,7 +56,10 @@ jobs:
           grep '^RING ' ring-results.txt > "$RUNNER_TEMP/expected"
           grep '^RING ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
-          test "$(grep -c '^SHIELD ' "$RUNNER_TEMP/out")" = 15
+          grep '^SHIELD ' shield-results.txt > "$RUNNER_TEMP/expected"
+          grep '^SHIELD ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          test "$(grep -c '^EXTENDED ' "$RUNNER_TEMP/out")" = 29
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"

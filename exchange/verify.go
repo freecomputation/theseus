@@ -201,24 +201,57 @@ func (m *monitor) ioStats() (uint64, uint64) {
 	panic(fmt.Sprintf("missing scratch disk %v", rows))
 }
 
+// A 47-bit body uses the trusted starting kernel and alternation to
+// identify the parity of the cut. The 48-bit body needs no such context.
+type frameProfile struct {
+	family string
+	body   uint32
+	width  uint32
+	repair bool
+}
+
+func profile(boot string) frameProfile {
+	switch boot {
+	case "shieldab", "shieldba", "hole", "far", "alias":
+		return frameProfile{"shield", 48, 48, false}
+	case "mendab", "mendba":
+		return frameProfile{"mend", 48, 48, true}
+	case "wideab", "wideba", "wdouble", "wmixed", "wpadding":
+		return frameProfile{"wide", 48, 49, false}
+	case "healab", "healba":
+		return frameProfile{"heal", 48, 49, true}
+	case "phaseab", "phaseba", "pdouble", "pmixed":
+		return frameProfile{"phase", 47, 48, false}
+	case "pairab", "pairba":
+		return frameProfile{"pair", 47, 48, true}
+	}
+	return frameProfile{}
+}
+
 // Enumerate the reachable (generation, cursor) pairs in generation order.
 // At cut g a second sector could have been requested 0..g times.
-func shieldRank(g, cursor, stream uint32) uint64 {
+func (f frameProfile) rank(g, cursor, stream uint32) uint64 {
 	verify(g >= 1 && g <= 100 && cursor < 8, "invalid shield coordinates")
 	var prior uint32
 	for i := uint32(1); i < g; i++ {
-		prior += min(i+1, 8)
+		if f.body == 48 || i%2 == g%2 {
+			prior += min(i+1, 8)
+		}
 	}
 	r := (cursor - g) & 7
-	verify(r < min(g+1, 8) && prior+r < 779, "unreachable cursor at %d", g)
+	limit := uint32(779)
+	if f.body == 47 {
+		limit = [2]uint32{391, 388}[g%2]
+	}
+	verify(r < min(g+1, 8) && prior+r < limit, "unreachable cursor at %d", g)
 	return uint64(prior+r)<<32 | uint64(stream)
 }
 
 // Number the wires from 1, least significant first. Compute even parity
 // over each independent subset rather than decoding the guest's word.
-func shieldCode(rank uint64) uint64 {
+func (f frameProfile) encode(rank uint64) uint64 {
 	var word uint64
-	for p := 1; p <= 48; p++ {
+	for p := 1; p <= int(f.body); p++ {
 		if p&(p-1) != 0 {
 			word |= (rank & 1) << (p - 1)
 			rank >>= 1
@@ -227,7 +260,7 @@ func shieldCode(rank uint64) uint64 {
 	verify(rank == 0, "shield rank overflow")
 	for check := 1; check <= 32; check <<= 1 {
 		var group uint64
-		for p := 1; p <= 48; p++ {
+		for p := 1; p <= int(f.body); p++ {
 			if p&check != 0 {
 				group |= 1 << (p - 1)
 			}
@@ -236,32 +269,61 @@ func shieldCode(rank uint64) uint64 {
 			word |= 1 << (check - 1)
 		}
 	}
+	if f.width > f.body && bits.OnesCount64(word)%2 != 0 {
+		word |= 1 << f.body
+	}
 	return word
 }
 
-func (m *monitor) checkShield(dir, boot string, sender, g, cursor, stream uint32) uint32 {
-	code := shieldCode(shieldRank(g, cursor, stream))
+func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, g, cursor, stream uint32) uint32 {
+	code := f.encode(f.rank(g, cursor, stream))
 	var position uint32
 	switch {
-	case strings.HasPrefix(boot, "mend"):
-		position = (g-1)%48 + 1
+	case f.repair:
+		position = (g-1)%f.width + 1
 		code ^= 1 << (position - 1)
 	case boot == "hole":
-		code = shieldCode(779 << 32)
+		code = f.encode(779 << 32)
 	case boot == "far":
 		code ^= 1<<15 | 1<<32
 		position = 49
 	case boot == "alias" && g == 1:
 		code ^= 3
 		position = 3
+	case boot == "wdouble" || boot == "pdouble":
+		code ^= 3
+	case boot == "wmixed" || boot == "pmixed":
+		code ^= 4 | 1<<f.body
+	case boot == "wpadding":
+		code ^= 1 << 49
 	}
 	verify(zero(m.dump(0x200000+0x200000*sender, 0x80000, filepath.Join(dir, "old"))), "old slot at cut %d", g)
 	verify(zero(m.dump(0xa00000, 16, filepath.Join(dir, "prior"))), "prior state at cut %d", g)
 	mail := m.dump(0x410000-0x200000*sender, 4096, filepath.Join(dir, "mail"))
-	verify(le.Uint64(mail) == code && zero(mail[6:]), "shield frame %s cut %d: %x want %012x", boot, g, mail[:6], code)
+	n := (f.width + 7) / 8
+	wire := le.Uint64(mail)
+	verify(wire == code && zero(mail[n:]), "shield frame %s cut %d: %x want %x", boot, g, mail[:n], code)
 	var syndrome uint32
-	for w := le.Uint64(mail); w != 0; w &= w - 1 {
+	mask := uint64(1)<<f.body - 1
+	for w := wire & mask; w != 0; w &= w - 1 {
 		syndrome ^= uint32(bits.TrailingZeros64(w) + 1)
+	}
+	if f.width > f.body {
+		// Bits outside the code must be zero, including in the seventh byte.
+		if boot == "wpadding" {
+			verify(wire>>f.width == 1, "missing padding fault")
+			return 0
+		}
+		verify(wire>>f.width == 0, "nonzero padding")
+		odd := bits.OnesCount64(wire)%2 != 0
+		if boot == "wdouble" || boot == "pdouble" || boot == "wmixed" || boot == "pmixed" {
+			verify(!odd && syndrome == 3, "unexpected double-fault syndrome")
+			return 0
+		}
+		if odd && syndrome == 0 {
+			syndrome = f.width
+		}
+		verify(odd == f.repair, "unexpected overall parity")
 	}
 	verify(syndrome == position, "unexpected syndrome %d at cut %d", syndrome, g)
 	return position
@@ -296,13 +358,10 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		capacity = 4
 	}
 	recycle := strings.HasPrefix(boot, "ring") || boot == "dirty"
-	mend := strings.HasPrefix(boot, "mend")
-	shield := mend || strings.HasPrefix(boot, "shield") || boot == "hole" || boot == "far" || boot == "alias"
+	frame := profile(boot)
+	shield := frame.family != ""
 	if shield {
-		prefix = "shield"
-		if mend {
-			prefix = "mend"
-		}
+		prefix = frame.family
 	}
 	dense := strings.HasPrefix(boot, "pack") || capacity < 400
 	live := dense || strings.HasPrefix(boot, "disk") || boot == "flip" || boot == "spoiled"
@@ -326,7 +385,12 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		prefix = "short"
 		beta = "shortba.bin"
 	}
-	q := exec.CommandContext(ctx, os.Args[1], "-machine", "pc", "-accel", "tcg", "-cpu", "max", "-m", "64M", "-smp", "1", "-display", "none", "-nic", "none", "-no-reboot", "-monitor", "none", "-serial", "stdio", "-qmp", "unix:"+sock+",server=on,wait=off", "-device", "isa-debug-exit,iobase=0xf4,iosize=4", "-drive", "file="+drive+",format=raw,if=ide,index=0,id=scratch", "-kernel", filepath.Join(root, boot+".elf"), "-device", "loader,file="+root+"/"+prefix+"ab.bin,addr=0x800000,force-raw=on", "-device", "loader,file="+root+"/"+beta+",addr=0x900000,force-raw=on")
+	alpha := prefix + "ab.bin"
+	if frame.body == 47 && start == 1 {
+		alpha, beta = prefix+"ab2.bin", prefix+"ba2.bin"
+		boot += "2"
+	}
+	q := exec.CommandContext(ctx, os.Args[1], "-machine", "pc", "-accel", "tcg", "-cpu", "max", "-m", "64M", "-smp", "1", "-display", "none", "-nic", "none", "-no-reboot", "-monitor", "none", "-serial", "stdio", "-qmp", "unix:"+sock+",server=on,wait=off", "-device", "isa-debug-exit,iobase=0xf4,iosize=4", "-drive", "file="+drive+",format=raw,if=ide,index=0,id=scratch", "-kernel", filepath.Join(root, boot+".elf"), "-device", "loader,file="+root+"/"+alpha+",addr=0x800000,force-raw=on", "-device", "loader,file="+root+"/"+beta+",addr=0x900000,force-raw=on")
 	q.Stderr = os.Stderr
 	in, e := q.StdinPipe()
 	must(e)
@@ -443,7 +507,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		line(sc, "done", append(s[:], cursor, next, n, n)...)
 		if shield && g < 100 {
 			line(sc, "sealed")
-			position := m.checkShield(dir, boot, k, g+1, next, s[8])
+			position := m.checkShield(dir, boot, frame, k, g+1, next, s[8])
 			inspected++
 			lastRead, lastWrite = m.ioStats()
 			size := uint64(1+cmd) * 512
@@ -564,7 +628,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			k ^= 1
 			changes++
 			raw = 2 * cursor
-			image = file(filepath.Join(root, []string{prefix + "ab.bin", beta}[k]))
+			image = file(filepath.Join(root, []string{alpha, beta}[k]))
 		}
 	}
 	verify(!sc.Scan(), "extra serial output %q", sc.Text())
@@ -582,14 +646,18 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		switch {
 		case bad:
 			verify(inspected == 1 && changes == 0 && corrections == 0, "rejection count")
-		case mend:
-			verify(corrections == 100 && positions == (1<<48)-1, "single-bit coverage")
+		case frame.repair:
+			verify(corrections == 100 && positions == (1<<frame.width)-1, "single-bit coverage")
 		case boot == "alias":
 			verify(corrections == 1 && positions == 4, "alias correction")
 		default:
 			verify(corrections == 0, "clean frame changed")
 		}
 		verify(bad || inspected == 100 && changes == 100, "shield handoff count")
+		if frame.width > frame.body {
+			fmt.Printf("EXTENDED %s inspected=%d accepted=%d corrected=%d positions=%d frame_bits=%d frame_bytes=%d sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, bits.OnesCount64(positions), frame.width, (frame.width+7)/8, sectors, commands, commands, status, sha256.Sum256(disk))
+			return trace.String()
+		}
 		fmt.Printf("SHIELD %s inspected=%d accepted=%d corrected=%d positions=%d frame_bytes=6 sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, bits.OnesCount64(positions), sectors, commands, commands, status, sha256.Sum256(disk))
 		return trace.String()
 	}
@@ -682,7 +750,7 @@ func main() {
 		verify(trial(root, "sweep-"+name, uint32(i), true, false) == sweep, "sweep ring")
 	}
 	trial(root, "dirty", 0, true, true)
-	for _, family := range []string{"shield", "mend"} {
+	checkFamily := func(family string) {
 		for i, order := range []string{"ab", "ba"} {
 			name := family + order
 			verify(trial(root, name, uint32(i), true, false) == ref, "reference %s", name)
@@ -690,12 +758,20 @@ func main() {
 			verify(trial(root, "sweep-"+name, uint32(i), true, false) == sweep, "sweep %s", name)
 		}
 	}
+	checkFamily("shield")
+	checkFamily("mend")
 	trial(root, "hole", 0, true, true)
 	trial(root, "far", 0, true, true)
 	alias := strings.Split(strings.TrimSpace(trial(root, "alias", 0, true, false)), "\n")
 	verify(len(alias) == 102 && alias[1] == base[1], "alias prefix")
 	for i := 2; i <= 101; i++ {
 		verify(alias[i] != base[i], "alias failed to diverge at %d", i)
+	}
+	for _, family := range []string{"wide", "heal", "phase", "pair"} {
+		checkFamily(family)
+	}
+	for _, boot := range []string{"wdouble", "wmixed", "wpadding", "pdouble", "pmixed"} {
+		trial(root, boot, 0, true, true)
 	}
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

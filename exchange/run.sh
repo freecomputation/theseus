@@ -12,10 +12,12 @@ rustc --version
 go version
 rustc --edition=2021 -C overflow-checks=yes -D warnings -O --test exchange/ready.rs -o "$tmp/ready"
 "$tmp/ready"
-for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba flip spoiled packab packba oneflip limited fitab fitba edgeab edgeba spanab spanba ringab ringba dirty shieldab shieldba mendab mendba hole far alias; do
+for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba flip spoiled packab packba oneflip limited fitab fitba edgeab edgeba spanab spanba ringab ringba dirty shieldab shieldba mendab mendba hole far alias \
+    wideab wideba healab healba phaseab phaseba phaseab2 phaseba2 pairab pairba pairab2 pairba2 \
+    wdouble wmixed wpadding pdouble pmixed; do
     set --
     case $name in
-        b|ba|shortba|diskba|packba|fitba|edgeba|spanba|ringba|oneflip|shieldba|mendba) base=0x400000; limit=0x410000; set -- --cfg beta ;;
+        b|ba|shortba|diskba|packba|fitba|edgeba|spanba|ringba|oneflip|shieldba|mendba|wideba|healba|phaseba|phaseba2|pairba|pairba2) base=0x400000; limit=0x410000; set -- --cfg beta ;;
         *) base=0x200000; limit=0x210000 ;;
     esac
     case $name in
@@ -23,6 +25,15 @@ for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba 
         wrong*) set -- "$@" --cfg compact --cfg "$name" ;;
         short*) set -- "$@" --cfg compact ;;
         fit*|edge*|span*) set -- "$@" --cfg residual --cfg dense --cfg "${name%??}" ;;
+        wide*) set -- "$@" --cfg shield --cfg wide ;;
+        heal*) set -- "$@" --cfg shield --cfg wide --cfg mend ;;
+        phase*) set -- "$@" --cfg shield --cfg phase ;;
+        pair*) set -- "$@" --cfg shield --cfg phase --cfg mend ;;
+        wdouble) set -- "$@" --cfg shield --cfg wide --cfg alias ;;
+        pdouble) set -- "$@" --cfg shield --cfg phase --cfg alias ;;
+        wmixed) set -- "$@" --cfg shield --cfg wide --cfg mixed ;;
+        pmixed) set -- "$@" --cfg shield --cfg phase --cfg mixed ;;
+        wpadding) set -- "$@" --cfg shield --cfg wide --cfg padding ;;
         shield*) set -- "$@" --cfg shield ;;
         mend*) set -- "$@" --cfg shield --cfg mend ;;
         hole|far|alias) set -- "$@" --cfg shield --cfg "$name" ;;
@@ -33,6 +44,9 @@ for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba 
         disk*) set -- "$@" --cfg residual ;;
         flip|spoiled) set -- "$@" --cfg residual --cfg "$name" ;;
         fault) set -- "$@" --cfg fault ;;
+    esac
+    case $name in
+        phase*2|pair*2) set -- "$@" --cfg start_b ;;
     esac
     sed "s/ORIGIN_ADDR/$base/g" exchange/core.ld > "$tmp/core.ld"
     rustc --target i686-unknown-linux-gnu --edition=2021 \

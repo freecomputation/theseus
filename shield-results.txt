@@ -1,0 +1,114 @@
+Free Computation, Experiment 32, 2027-01-01
+https://github.com/freecomputation/theseus/actions/runs/53201297161
+https://github.com/freecomputation/theseus/commit/202788ce09cbce23e3f58ba6e9eb3d99c218a132
+
+Runner stdout from QEMU version through the last boot, timestamps removed.
+Build-specific image hashes. SHIELD corrected counts nonzero corrections
+reported, including the deliberately wrong correction in the alias control.
+The 101-row reference is stored separately in exchange/results.csv.
+
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
+rustc 1.100.1 (20ddd0171 2026-11-25)
+go version go1.26.11 linux/amd64
+
+running 2 tests
+test tests::all_prefixes_and_single_errors ... ok
+test tests::classify_double_errors_after_the_rank_check ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+1fb1e357d9574a157e5992b860d18dc8b97ff14c2d2e177fe01055f2838812a9  a.bin
+ef3657c8f007b48a4e82f10ca063eb77b65c22e9444994b973965e3ff89d0d70  b.bin
+2dbbdb350941e045c34c07ecd072016872229a551384348c689c0da9b10aff69  ab.bin
+5e8aab1f0b02a1e5c5e575d8b0034188772c374d01199ec1b8df1f10783c65be  ba.bin
+42ea05a9a079bf8ea7a0ac0256476ba6c6787b7aba49284f9de40f9e05c63587  shortab.bin
+13a74d2d525f6debd121d2fd5ecc73027e92e46d6245e4fcddb8e3deda9e5b0d  shortba.bin
+a3851c2a026abff6a991cc9a4d5abb4ea981067c12bd7201a08d7976154b1a16  fault.bin
+877dacbcb44cf39db6c6e35a2b231eb8271e2e4a08afd4a168dae8a2bbf8cb5b  wrongword.bin
+9fa20cc5d4b3517a558a5367a704f9a2eb4e76a2450d097389258c466036f63b  wrongcursor.bin
+8905372f3a48531bcdeeb6d91550db52e1049574735dc5f7c915c897ba4aa3c8  diskab.bin
+27498791e6f904e4fe44b7579ad74b95cef43f96c33add67221459b25ccc4511  diskba.bin
+26360d35970fc712020212ff0979f379538ef9c5aa48883b0c82abc69ad2183e  flip.bin
+36900fd494b1220cf9ec294779159b0987d0132aa270e337149c0245914f6f33  spoiled.bin
+c5108231bcca102d9af34c03b975ec631d6a77b80e7dabf5a675771f451b47f6  packab.bin
+f8378a9448b5ef4326279131cca1c16890a8c87694b9f53ecb0813c4759dc540  packba.bin
+907978bec120e51deec3079f65d682f2b73e3cf006d2691e6c926f21dd4460b6  oneflip.bin
+505984c09c6e85f19549bf20ebf085060e312f225a969f9d42ce6549044ad438  limited.bin
+0603cd6c2b45ccad83d20c883b2077da6996d97771670c13dd2193b30776f3c6  fitab.bin
+90a61e4aad1d93bc1b994fd5958ca67c0dfcbfda9c67ec9e30d1f76b4b954402  fitba.bin
+7d847f97262f2514728ca9a611dec7494a6368c6ecff6c096bea4f512348d6a2  edgeab.bin
+45174031540cca49f42a01fcfc7fc9465be60193bf200b8c36cd13e85cf63f33  edgeba.bin
+2df9b845e2e49493677bd5cf1d5760ce662a2312593832dab15b09c22a4de31a  spanab.bin
+38fc3bca264f7e38585ccb3045b8a6ca3a322ba1561ef31409eb8e18ef3daaa5  spanba.bin
+e8c5c6ff5b791fcbbe7c283877c41df2c57682ad5d7753dd54f8a6e24873f34e  ringab.bin
+a4228494decf17dd7062ef06c0ba3fc8cda44301d9997d2a42f318577b51faac  ringba.bin
+6c5ba24505e0ac6cef44a968eef3f842f211554f14ebcdda4cc8f9b7e35171a2  dirty.bin
+bba1bb8a71f3ea1b3f788c80c07392ce2fc4e420ec594e6cce532c23d99037b5  shieldab.bin
+94dd02f840bf471ba4268b5afba9387e3ed66843046a080e83ecf9b2438d89e6  shieldba.bin
+22997bda93474e0cdfc5a60b7c8b55963b550e411e76a3b2c22e1aa25dffefaa  mendab.bin
+b4be4feb1a44df4e977731270696ac9ebeea8084579e83c635b76baf9c822850  mendba.bin
+b619395d6238de0952d187c26f88eaf0f123b1732022134f9aa3561748c94e8a  hole.bin
+d515429ba489da5cb211115c2c4d6a6b397998ba8d19b446f9ff64a72e9d1d0d  far.bin
+d2c6ac78230d430a4d192c99fcc39188360118e8e10e09aabd7243e9b2d14643  alias.bin
+PASS a generations=101 replacements=0 snapshots=101 sectors=159 writes=159 reads=159 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS b generations=101 replacements=0 snapshots=101 sectors=159 writes=110 reads=110 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS ba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS shortba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS fault generations=1 replacements=0 snapshots=1 sectors=1 writes=1 reads=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+PASS wrongword generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL wrongword first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+PASS wrongcursor generations=101 replacements=100 snapshots=101 sectors=159 writes=129 reads=129 exit=33 disk=9754271e7db93a889b8e50be268901aa8b027d0c47210dabec162d8b59fd40ee
+CONTROL wrongcursor first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8760c,2,3 divergent=100
+RESIDUAL diskab accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskab generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RESIDUAL diskba accepted=100 bits=2749 recovery_bytes=51200 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS diskba generations=101 replacements=100 snapshots=101 sectors=159 writes=137 reads=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PASS stress-a generations=101 replacements=0 snapshots=101 sectors=201 writes=201 reads=201 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskab accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskab generations=101 replacements=100 snapshots=101 sectors=201 writes=151 reads=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL stress-diskba accepted=100 bits=1639 recovery_bytes=51200 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PASS stress-diskba generations=101 replacements=100 snapshots=101 sectors=201 writes=176 reads=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RESIDUAL flip accepted=100 bits=2749 recovery_bytes=51200 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+PASS flip generations=101 replacements=100 snapshots=101 sectors=159 writes=132 reads=132 exit=33 disk=56b9873e14c33ee6f16f3020d6c3f2c6f64dfb89f6885edcd736238e4b6c8737
+CONTROL flip first difference 2,28e4388f,0,80,4,0,981,1,19810,376,67e8761c,1,2 divergent=100
+CONTROL spoiled impossible observation rejected exit=35 disk=a2761208ade941e7d90b9e0b2e06ef6fb6776192476949a8b4d7df34737979c2
+PACK sweep-a accepted=0 bits=0 bytes=0 allocation=0 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK packab accepted=100 bits=2749 bytes=344 allocation=400 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-packab accepted=100 bits=1639 bytes=205 allocation=400 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-packab accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK packba accepted=100 bits=2749 bytes=344 allocation=400 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-packba accepted=100 bits=1639 bytes=205 allocation=400 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-packba accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK fitab accepted=100 bits=2749 bytes=344 allocation=344 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-edgeab accepted=100 bits=1639 bytes=205 allocation=205 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-spanab accepted=100 bits=1632 bytes=204 allocation=204 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK fitba accepted=100 bits=2749 bytes=344 allocation=344 tail=3 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+PACK stress-edgeba accepted=100 bits=1639 bytes=205 allocation=205 tail=1 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+PACK sweep-spanba accepted=100 bits=1632 bytes=204 allocation=204 tail=0 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+PACK sweep-oneflip accepted=100 bits=1632 bytes=204 allocation=400 tail=0 exit=33 disk=aa8cfbf25de6f24762b309b74271f936432064e9dea273e0521f314f2d04d8c7
+PACK limited accepted=0 bits=0 bytes=0 allocation=4 tail=0 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+RING ringab accepted=100 retired=100 bits=2749 allocation=4 split=82 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RING stress-ringab accepted=100 retired=100 bits=1639 allocation=4 split=47 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RING sweep-ringab accepted=100 retired=100 bits=1632 allocation=4 split=49 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+RING ringba accepted=100 retired=100 bits=2749 allocation=4 split=82 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+RING stress-ringba accepted=100 retired=100 bits=1639 allocation=4 split=47 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+RING sweep-ringba accepted=100 retired=100 bits=1632 allocation=4 split=49 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+RING dirty accepted=0 retired=0 bits=0 allocation=4 split=0 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SHIELD shieldab inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-shieldab inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-shieldab inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD shieldba inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-shieldba inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-shieldba inspected=100 accepted=100 corrected=0 positions=0 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD mendab inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-mendab inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=201 reads=151 writes=151 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-mendab inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD mendba inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=c41e93aef16520e0ad23585df1ebd703be67f2914da547ce19fcb1029e28a299
+SHIELD stress-mendba inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=201 reads=176 writes=176 exit=33 disk=1f09ee52787e1da984107bf71784936d697e8025ccb94a02b5eecf966ca70ec6
+SHIELD sweep-mendba inspected=100 accepted=100 corrected=100 positions=48 frame_bytes=6 sectors=159 reads=137 writes=137 exit=33 disk=53d6fbc0f8db8b9d63a08977e6c0ca3744f34fa8472f8be2bb8d008b3a217d1f
+SHIELD hole inspected=1 accepted=0 corrected=0 positions=0 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SHIELD far inspected=1 accepted=0 corrected=0 positions=0 frame_bytes=6 sectors=1 reads=1 writes=1 exit=35 disk=4d36b1e9847e0cfeb22bcd8b0fe7f92eaf1455d78837ab319a3892e67f9311d4
+SHIELD alias inspected=100 accepted=100 corrected=1 positions=1 frame_bytes=6 sectors=159 reads=132 writes=132 exit=33 disk=bad413905832d22bbb412a7f04d4f2b8568345d786c3dbd88e058fb7e5f25bcb

@@ -1,6 +1,15 @@
-//! A six-byte transfer into the successor's existing mailbox.
-//! Only the jump authorizes consumption. No separate tag or length.
+//! Experiments 32 and 33. The jump authorizes consumption of the mailbox.
+//! The receiver needs no length, tag, preceding checkpoint or disk read.
 use super::*;
+
+const WIDTH: u32 = if cfg!(wide) { 49 } else { 48 };
+const START_B: bool = cfg!(start_b);
+
+fn send<const N: usize>(dest: u32, frame: [u8; N]) {
+    for (i, v) in frame.iter().enumerate() {
+        unsafe { write((dest as *mut u8).add(i), *v) };
+    }
+}
 
 pub fn stage(dest: u32, s: &[u32; 9], cursor: u32) {
     let g = s[0];
@@ -9,39 +18,56 @@ pub fn stage(dest: u32, s: &[u32; 9], cursor: u32) {
     for (i, word) in restore(g, s[8]).iter().enumerate() {
         assert_eq!(*word, load(LIVE + 4 * i as u32));
     }
-    let frame = if cfg!(hole) {
+    if cfg!(wide) {
+        send(dest, ready::wide_encode(g, cursor, s[8]).unwrap());
+    } else if cfg!(phase) {
+        // The other kernel is about to receive cut g.
+        assert_eq!(g & 1 == 1, B == START_B);
+        send(dest, ready::phase_encode(g, cursor, s[8]).unwrap());
+    } else if cfg!(hole) {
         // A perfectly formed Hamming word outside the set of ready reports.
-        ready::protected::encode(779u64 << 32).unwrap()
+        send(dest, ready::protected::encode(779u64 << 32).unwrap());
     } else {
-        ready::encode(g, cursor, s[8]).unwrap()
-    };
-    for (i, v) in frame.iter().enumerate() {
-        unsafe { write((dest as *mut u8).add(i), *v) };
+        send(dest, ready::encode(g, cursor, s[8]).unwrap());
     }
 
     // Mutate the stored bytes in the test sender. The receiver gets no mask.
     let flip = |pos: u32| {
-        assert!((1..=48).contains(&pos));
+        assert!((1..=WIDTH.div_ceil(8) * 8).contains(&pos));
         let p = (dest + (pos - 1) / 8) as *mut u8;
         unsafe { write(p, read(p) ^ (1 << ((pos - 1) % 8))) };
     };
     if cfg!(mend) {
-        flip(1 + (g - 1) % 48);
+        flip(1 + (g - 1) % WIDTH);
     } else if cfg!(far) {
         flip(16);
         flip(33);
     } else if cfg!(alias) {
         flip(1);
         flip(2);
+    } else if cfg!(mixed) {
+        flip(3);
+        flip(WIDTH);
+    } else if cfg!(padding) {
+        flip(50);
     }
+}
+
+fn frame<const N: usize>() -> [u8; N] {
+    core::array::from_fn(|i| unsafe { read((MAIL as *const u8).add(i)) })
 }
 
 pub fn recover() -> Option<([u32; 9], usize)> {
     // The peer verifies physical bytes and the cleared former slot here.
     say("sealed\n");
     assert_eq!(input(1), 11);
-    let frame = core::array::from_fn(|i| unsafe { read((MAIL as *const u8).add(i)) });
-    let (g, cursor, stream, corrected) = ready::decode(frame)?;
+    let (g, cursor, stream, corrected) = if cfg!(wide) {
+        ready::wide_decode(frame())?
+    } else if cfg!(phase) {
+        ready::phase_decode(frame(), B != START_B)?
+    } else {
+        ready::decode(frame())?
+    };
     let raw = rotor::decode(cursor as usize)?;
     say("corrected");
     field(corrected as u32);
