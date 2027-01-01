@@ -121,7 +121,7 @@ pub fn recover() -> Option<([u32; 9], usize)> {
     };
     let (request, width) = unpack(d, y, packed)?;
     if cfg!(dense) {
-        store(PRIOR, (packed::offset() + width) << 10);
+        packed::retire(width);
     }
     s[8] = before ^ request.wrapping_add(d);
     let (next, _) = rotor::step_code(cursor as usize, cmd as usize)?;

@@ -226,9 +226,10 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		capacity = 205
 	case "spanab", "spanba":
 		capacity = 204
-	case "limited":
+	case "limited", "ringab", "ringba", "dirty":
 		capacity = 4
 	}
+	recycle := strings.HasPrefix(boot, "ring") || boot == "dirty"
 	dense := strings.HasPrefix(boot, "pack") || capacity < 400
 	live := dense || strings.HasPrefix(boot, "disk") || boot == "flip" || boot == "spoiled"
 	if live {
@@ -239,6 +240,9 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		if capacity < 400 && !bad {
 			prefix = boot[:len(boot)-2]
 		}
+	}
+	if recycle {
+		prefix = "ring"
 	}
 	beta := prefix + "ba.bin"
 	if alter {
@@ -259,7 +263,10 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var m *monitor
 	var s state
 	var cursor, raw, commands, sectors, changes uint32
-	var totalBits, extra uint32
+	var totalBits, extra, wraps, released uint32
+	if recycle {
+		line(sc, "exercised", 3072)
+	}
 	var cuts []string
 	label := "reference"
 	pool := bytes.Repeat([]byte{0xa5}, capacity+4)
@@ -309,6 +316,15 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			pos := uint32(0)
 			if dense {
 				pos = totalBits
+			}
+			if recycle {
+				pos &= 31
+				pool = bytes.Repeat([]byte{0xa5}, 8)
+				check := m.dump(0xa00008, 8, filepath.Join(dir, "free"))
+				verify(bytes.Equal(check, pool), "ring not free at %d", g)
+				if g != 0 {
+					released++
+				}
 			}
 			verify(le.Uint32(prior) == pos<<10|g<<3|cursor && le.Uint32(prior[4:]) == s[8], "checkpoint %d", g)
 		}
@@ -367,13 +383,26 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				line(sc, "sealed")
 				verify(zero(m.dump(0x200000+0x200000*k, 0x80000, filepath.Join(dir, "old"))), "former slot")
 				verify(zero(m.dump(0x410000-0x200000*k, 4096, filepath.Join(dir, "mail"))), "legacy inbox")
-				head := totalBits<<10 | g<<3 | cursor
+				startBit := totalBits
+				if recycle {
+					startBit &= 31
+					if !bad && startBit+width > 32 {
+						wraps++
+					}
+					if mode == "dirty" {
+						pool[0] ^= 1
+					}
+				}
+				head := startBit<<10 | g<<3 | cursor
 				if !bad {
 					row := fields[g]
 					verify(row[3] == fmt.Sprint(totalBits) && row[4] == fmt.Sprint(width) && row[2] == fmt.Sprintf("%08x", rnd), "width fixture %d", g)
 					head |= 1<<31 | cmd<<30
 					for i := uint32(0); i < width; i++ {
-						pos := totalBits + i
+						pos := startBit + i
+						if recycle {
+							pos &= 31
+						}
 						mask := byte(1 << (pos % 8))
 						pool[pos/8] &^= mask
 						if packed>>i&1 != 0 {
@@ -458,6 +487,11 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			}
 			verify(extra == 100 && totalBits == want, "packed length")
 		}
+		if recycle {
+			verify(released == extra && (bad || wraps > 0), "ring accounting")
+			fmt.Printf("RING %s accepted=%d retired=%d bits=%d allocation=%d split=%d exit=%d disk=%x\n", mode, extra, released, totalBits, capacity, wraps, status, sha256.Sum256(disk))
+			return trace.String()
+		}
 		fmt.Printf("PACK %s accepted=%d bits=%d bytes=%d allocation=%d tail=%d exit=%d disk=%x\n", mode, extra, totalBits, (totalBits+7)/8, capacity, -totalBits&7, status, sha256.Sum256(disk))
 		return trace.String()
 	}
@@ -522,5 +556,11 @@ func main() {
 		verify((changed[i] == want[i]) == (i <= 2), "one-bit divergence %d", i)
 	}
 	trial(root, "limited", 0, true, true)
+	for i, name := range []string{"ringab", "ringba"} {
+		verify(trial(root, name, uint32(i), true, false) == ref, "reference ring")
+		verify(trial(root, "stress-"+name, uint32(i), true, false) == stress, "stress ring")
+		verify(trial(root, "sweep-"+name, uint32(i), true, false) == sweep, "sweep ring")
+	}
+	trial(root, "dirty", 0, true, true)
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

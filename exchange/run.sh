@@ -10,10 +10,10 @@ qemu=${QEMU:-qemu-system-x86_64}
 "$qemu" --version
 rustc --version
 go version
-for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba flip spoiled packab packba oneflip limited fitab fitba edgeab edgeba spanab spanba; do
+for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba flip spoiled packab packba oneflip limited fitab fitba edgeab edgeba spanab spanba ringab ringba dirty; do
     set --
     case $name in
-        b|ba|shortba|diskba|packba|fitba|edgeba|spanba|oneflip) base=0x400000; limit=0x410000; set -- --cfg beta ;;
+        b|ba|shortba|diskba|packba|fitba|edgeba|spanba|ringba|oneflip) base=0x400000; limit=0x410000; set -- --cfg beta ;;
         *) base=0x200000; limit=0x210000 ;;
     esac
     case $name in
@@ -21,6 +21,8 @@ for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba 
         wrong*) set -- "$@" --cfg compact --cfg "$name" ;;
         short*) set -- "$@" --cfg compact ;;
         fit*|edge*|span*) set -- "$@" --cfg residual --cfg dense --cfg "${name%??}" ;;
+        ring*) set -- "$@" --cfg residual --cfg dense --cfg recycle ;;
+        dirty) set -- "$@" --cfg residual --cfg dense --cfg recycle --cfg dirty ;;
         pack*) set -- "$@" --cfg residual --cfg dense ;;
         oneflip|limited) set -- "$@" --cfg residual --cfg dense --cfg "$name" ;;
         disk*) set -- "$@" --cfg residual ;;

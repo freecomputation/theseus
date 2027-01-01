@@ -413,6 +413,9 @@ pub extern "C" fn start(origin: u32) -> ! {
     if origin == BOOT {
         if cfg!(dense) {
             packed::init();
+            if cfg!(recycle) {
+                packed::exercise();
+            }
         }
         persist(&model::START, rotor::decode(rotor::START_CODE).unwrap());
     } else {
@@ -480,6 +483,9 @@ pub extern "C" fn start(origin: u32) -> ! {
         if !cfg!(steady) {
             if cfg!(spoiled) {
                 transfer(&s, request ^ 1, first as u32, 1, true);
+            }
+            if cfg!(dirty) {
+                store(residual::PRIOR + 8, 0xa5a5a5a4);
             }
             handoff(request, cmd)
         }
