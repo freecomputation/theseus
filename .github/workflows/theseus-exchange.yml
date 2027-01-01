@@ -59,7 +59,9 @@ jobs:
           grep '^SHIELD ' shield-results.txt > "$RUNNER_TEMP/expected"
           grep '^SHIELD ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
-          test "$(grep -c '^EXTENDED ' "$RUNNER_TEMP/out")" = 30
+          grep -E '^(EXTENDED|PHASE-CONTROL) ' phase-results.txt > "$RUNNER_TEMP/expected"
+          grep -E '^(EXTENDED|PHASE-CONTROL) ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"

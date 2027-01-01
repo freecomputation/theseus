@@ -4,6 +4,19 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+[experiment 33 · one trusted bit](phase.md) · [83-boot results](phase-results.txt)
+
+a known starting owner and strict alternation let six bytes correct
+one flipped bit and reject every two-bit error. without that information
+the minimum is 49 bits. the wrong-start control finished one request
+early with a perfectly intact frame and the expected final sum.
+
+[experiment 32 · correcting the handoff](shield.md) · [53-boot results](shield-results.txt)
+
+six bytes carried the complete ready report without a checkpoint or a
+recovery read. both kernels corrected every one of 600 injected single
+errors. a two-bit control still reached 500,500 with 100 wrong reports.
+
 [experiment 31 · reclaiming the residual](ring.md) · [38-boot results](ring-results.txt)
 
 a four-byte circular buffer served 600 live switches across six runs.

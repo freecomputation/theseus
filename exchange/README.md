@@ -2,6 +2,16 @@
 
 Free Computation · theseus · Experiment 27
 
+[Experiment 33](../phase.md) brings the cumulative suite to 83 boots.
+One frame uses 49 bits for single-error correction and double-error
+detection. In the other the kernels know the starting owner and
+alternate strictly. This reduces the minimum to 48 bits. The schedule
+mismatch control shows why this matters. See the [83-boot log](../phase-results.txt).
+
+[Experiment 32](../shield.md) reached 53 boots and corrected any one
+flipped bit in a six-byte private frame. See the [53-boot log](../shield-results.txt).
+Neither experiment uses the preceding checkpoint or disk to decode.
+
 [Experiment 31](../ring.md) extends the suite to 38 boots and reuses
 one four-byte residual buffer.
 
@@ -144,14 +154,17 @@ states into eight cursor values. It restores the canonical raw state
 `2 × cursor`. The guest compares both generated transitions with the
 [arithmetic reference](../equivalence/model.rs) on every request.
 [CI](../.github/workflows/theseus-exchange.yml) compares the module byte
-for byte with the [pinned compiler output](https://github.com/freecomputation/arbiter-synthesis/blob/922fcc9e6aba404992cbdfddb3b26524c4f93ea7/synthesis/generated/rotor.rs).
-The compiler generated this device codec. The task reconstruction,
-checks, coordinators and drivers are handwritten.
+for byte with the [pinned compiler output](https://github.com/freecomputation/arbiter-synthesis/blob/8c4ad87b879a63746c5db422cd0a882da2588201/synthesis/generated/rotor.rs).
+The compiler generated this device codec. The same pinned repository
+supplies the [single-correction](protected.rs), [extended](extended.rs)
+and [phase](phase.rs) modules. The [ranker](ready.rs), arithmetic
+reconstruction, [mailbox transport](shield.rs), coordinators and drivers
+are handwritten. The peer reconstructs the parity groups independently.
 
 ## Reproduction
 
 Run from the repository root on Linux x86-64. Install Rust with rustup,
-GNU binutils, Go, Make and QEMU system x86. The reference runner used
+GNU binutils, Go 1.21 or newer, Make and QEMU system x86. The reference runner used
 Ubuntu 24.04, QEMU 8.2.2 under TCG, Rust 1.100.1 and Go 1.26.11.
 
 ```sh

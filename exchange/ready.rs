@@ -1,5 +1,5 @@
-//! Experiment 32. All data needed for a ready report in a six-byte frame.
-//! The receiver gets neither a generation hint nor the preceding checkpoint.
+//! Experiments 32 and 33. Rank the complete ready report without a prior
+//! checkpoint. Only the phase variant assumes trusted generation parity.
 #[path = "extended.rs"]
 mod extended;
 #[path = "phase.rs"]
