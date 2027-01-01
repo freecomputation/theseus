@@ -63,7 +63,7 @@ func(m *monitor)inspect(dir string,k uint32,task [9]uint32,raw uint32,code []byt
  verify(zero(old),"inactive image, stack or data survived g=%d",task[0])
  v:=m.dump(base,0x80000,dump)
  verify(len(code)==0x10000,"wrong image size")
- for j,b:=range code{if v[j]!=b{panic(fmt.Sprintf("image mismatch at %#x, expected %x, found %x",j,code[j:j+16],v[j:j+16]))}}
+ for j,b:=range code{if v[j]!=b{panic(fmt.Sprintf("image mismatch at %#x, expected %x, found %x",j,code[j],v[j]))}}
  verify(zero(v[0x10000:0x11000]),"inbox retained")
  frame:=0x20000+k*0xf000
  word:=func(i uint32)uint32{return le.Uint32(v[i:])}
@@ -112,6 +112,20 @@ func line(sc *bufio.Scanner,name string,want ...uint32){
  verify(len(fields)==1+len(want)&&fields[0]==name,"expected %s, got %q",name,sc.Text())
  for i,x:=range want{verify(len(fields[i+1])==8&&number(fields[i+1])==x,"expected %s field %d = %x, got %q",name,i,x,sc.Text())}
 }
+// Query the top-level IDE backend. Use deltas so firmware probes do not
+// count toward the task. Compare every byte again on the host after flush.
+func(m *monitor) ioStats()(uint64,uint64){
+ rows:=m.call("query-blockstats",map[string]any{}).([]any)
+ for _,r:=range rows{
+     item:=r.(map[string]any)
+     if item["device"]=="scratch"{
+         stat:=item["stats"].(map[string]any)
+         return uint64(stat["rd_bytes"].(float64)),uint64(stat["wr_bytes"].(float64))
+     }
+ }
+ panic(fmt.Sprintf("missing scratch disk %v",rows))
+}
+
 func trial(root,mode string,start uint32,swap,bad bool)string{
  dir:=filepath.Join(root,mode);must(os.Mkdir(dir,0700))
  disk:=bytes.Repeat([]byte{0xa5},1<<20)
@@ -120,7 +134,7 @@ func trial(root,mode string,start uint32,swap,bad bool)string{
  ctx,cancel:=context.WithTimeout(context.Background(),90*time.Second);defer cancel()
  prefix:=""
  if strings.HasPrefix(mode,"short"){prefix="short"}
- q:=exec.CommandContext(ctx,os.Args[1],"-machine","pc","-accel","tcg","-cpu","max","-m","64M","-smp","1","-display","none","-nic","none","-no-reboot","-monitor","none","-serial","stdio","-qmp","unix:"+sock+",server=on,wait=off","-device","isa-debug-exit,iobase=0xf4,iosize=4","-drive","file="+drive+",format=raw,if=ide,index=0","-kernel",filepath.Join(root,mode+".elf"),"-device","loader,file="+root+"/"+prefix+"ab.bin,addr=0x800000,force-raw=on","-device","loader,file="+root+"/"+prefix+"ba.bin,addr=0x900000,force-raw=on")
+ q:=exec.CommandContext(ctx,os.Args[1],"-machine","pc","-accel","tcg","-cpu","max","-m","64M","-smp","1","-display","none","-nic","none","-no-reboot","-monitor","none","-serial","stdio","-qmp","unix:"+sock+",server=on,wait=off","-device","isa-debug-exit,iobase=0xf4,iosize=4","-drive","file="+drive+",format=raw,if=ide,index=0,id=scratch","-kernel",filepath.Join(root,mode+".elf"),"-device","loader,file="+root+"/"+prefix+"ab.bin,addr=0x800000,force-raw=on","-device","loader,file="+root+"/"+prefix+"ba.bin,addr=0x900000,force-raw=on")
  q.Stderr=os.Stderr
  in,e:=q.StdinPipe();must(e);out,e:=q.StdoutPipe();must(e)
  sc:=bufio.NewScanner(out);must(q.Start())
@@ -138,6 +152,7 @@ func trial(root,mode string,start uint32,swap,bad bool)string{
   line(sc,"ready",k,g,s[8],cursor,0x220000+0x20f000*k,0x211000+0x200000*k)
   if m==nil{m=connect(sock);defer m.Close()}
   m.inspect(dir,k,s,raw,image)
+  rd,wr:=m.ioStats()
   rnd^=rnd<<13;rnd^=rnd>>17;rnd^=rnd<<5
   plan=1664525*plan+1013904223
   cmd:=plan>>31
@@ -149,6 +164,13 @@ func trial(root,mode string,start uint32,swap,bad bool)string{
   sectors+=1+cmd;commands+=n
   next:=(cursor+1+cmd)%8
   line(sc,"done",append(s[:],cursor,next,n,n)...)
+  if !bad{
+   rd2,wr2:=m.ioStats()
+   size:=uint64((1+cmd)*512)
+   verify(rd2-rd==size&&wr2-wr==size,"step %d disk counts %d/%d want %d",g,rd2-rd,wr2-wr,size)
+  }
+  verify(bytes.Equal(file(drive),disk),"disk contents at g=%d",g)
+  if g==100{_,e:=fmt.Fprint(in,"f");must(e)}
   fmt.Fprintf(&trace,"%d,%08x,%d,%d,%d,%d,%d,%d,%d,%d,%08x,%d,%d\n",s[0],rnd,cmd,s[1],s[2],s[3],s[4],s[5],s[6],s[7],s[8],cursor,next)
   cursor=next;raw=2*cursor+cmd
   if swap&&!bad&&g<100{

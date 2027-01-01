@@ -249,7 +249,7 @@ fn handoff()->!{
     let offset=if cfg!(compact){8}else{40};
     let stage=||{
         if cfg!(compact){
-            assert_eq!(s,restore(s[0],s[8]));
+            for (j,v) in restore(s[0],s[8]).iter().enumerate(){assert_eq!(*v,load(LIVE+4*j as u32))}
             store(dest,(s[0]<<3)|code);
             store(dest+4,s[8]);
         }else{
@@ -306,6 +306,7 @@ pub extern "C" fn start(origin:u32)->!{
         field(writes);field(reads);byte(10);
         if s[0]==COUNT{
             assert_eq!((s[1],s[3],s[6]),(4003,1,500500));
+            assert_eq!(input(1),15);
             exit(16)
         }
         if !cfg!(steady){handoff()}
