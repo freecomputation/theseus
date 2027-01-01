@@ -218,13 +218,27 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	if alter {
 		boot = "packab"
 	}
-	dense := strings.HasPrefix(boot, "pack") || boot == "limited"
+	capacity := 400
+	switch boot {
+	case "fitab", "fitba":
+		capacity = 344
+	case "edgeab", "edgeba":
+		capacity = 205
+	case "spanab", "spanba":
+		capacity = 204
+	case "limited":
+		capacity = 4
+	}
+	dense := strings.HasPrefix(boot, "pack") || capacity < 400
 	live := dense || strings.HasPrefix(boot, "disk") || boot == "flip" || boot == "spoiled"
 	if live {
 		prefix = "disk"
 	}
 	if dense {
 		prefix = "pack"
+		if capacity < 400 && !bad {
+			prefix = boot[:len(boot)-2]
+		}
 	}
 	beta := prefix + "ba.bin"
 	if alter {
@@ -248,7 +262,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var totalBits, extra uint32
 	var cuts []string
 	label := "reference"
-	pool := bytes.Repeat([]byte{0xa5}, 404)
+	pool := bytes.Repeat([]byte{0xa5}, capacity+4)
 	var fields [][]string
 	if dense || sweep {
 		all := strings.Split(strings.TrimSpace(string(file("exchange/widths.csv"))), "\n")
@@ -367,7 +381,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 						}
 					}
 				}
-				data := m.dump(0xa00000, 412, filepath.Join(dir, "sealed"))
+				data := m.dump(0xa00000, capacity+12, filepath.Join(dir, "sealed"))
 				verify(le.Uint32(data) == head && le.Uint32(data[4:]) == before && bytes.Equal(data[8:], pool), "physical stream %s cut %d", mode, g+1)
 				_, e = fmt.Fprint(in, "b")
 				must(e)
@@ -441,7 +455,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			}
 			verify(extra == 100 && totalBits == want, "packed length")
 		}
-		fmt.Printf("PACK %s accepted=%d bits=%d bytes=%d tail=%d exit=%d disk=%x\n", mode, extra, totalBits, (totalBits+7)/8, -totalBits&7, status, sha256.Sum256(disk))
+		fmt.Printf("PACK %s accepted=%d bits=%d bytes=%d allocation=%d tail=%d exit=%d disk=%x\n", mode, extra, totalBits, (totalBits+7)/8, capacity, -totalBits&7, status, sha256.Sum256(disk))
 		return trace.String()
 	}
 	if mode == "spoiled" {
@@ -492,6 +506,11 @@ func main() {
 		verify(trial(root, name, uint32(i), true, false) == ref, "reference packed")
 		verify(trial(root, "stress-"+name, uint32(i), true, false) == stress, "stress packed")
 		verify(trial(root, "sweep-"+name, uint32(i), true, false) == sweep, "sweep packed")
+	}
+	for i, order := range []string{"ab", "ba"} {
+		verify(trial(root, "fit"+order, uint32(i), true, false) == ref, "tight reference")
+		verify(trial(root, "stress-edge"+order, uint32(i), true, false) == stress, "tight stress")
+		verify(trial(root, "sweep-span"+order, uint32(i), true, false) == sweep, "tight sweep")
 	}
 	changed := strings.Split(strings.TrimSpace(trial(root, "sweep-oneflip", 0, true, false)), "\n")
 	want := strings.Split(strings.TrimSpace(sweep), "\n")

@@ -3,15 +3,29 @@ use super::*;
 use residual::PRIOR;
 
 const START: u32 = PRIOR + 8;
-const LIMIT: u32 = if cfg!(limited) { 31 } else { 3200 };
+// Tight builds receive only a whole-byte allocation, never a width schedule.
+const LIMIT: u32 = if cfg!(limited) {
+    31
+} else if cfg!(fit) {
+    344 * 8
+} else if cfg!(edge) {
+    205 * 8
+} else if cfg!(span) {
+    204 * 8
+} else {
+    400 * 8
+};
+const BYTES: u32 = LIMIT.div_ceil(8);
 const VALID: u32 = 1 << 31;
 const COMMAND: u32 = 1 << 30;
 
 pub fn init() {
     store(PRIOR, 0);
-    // Test poison, including one guard word beyond maximum capacity.
-    for i in 0..101 {
-        store(START + 4 * i, 0xa5a5a5a5);
+    // One guard word immediately follows the allocation, even if unaligned.
+    for i in 0..BYTES + 4 {
+        unsafe {
+            write((START + i) as *mut u8, 0xa5);
+        }
     }
 }
 
