@@ -4,6 +4,8 @@
 
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
+**[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · three-page supplement covering experiments 32 and 33
+
 [experiment 33 · one trusted bit](phase.md) · [83-boot results](phase-results.txt)
 
 a known starting owner and strict alternation let six bytes correct

@@ -18,6 +18,22 @@ Then we test whether the representation derived from that count works in running
 | 44–48 | Which request bits are missing from disk and when can their space be reused? | [Experiments 28](../residual.md), [29](../live.md), [30](../packed.md) and [31](../ring.md) |
 | 49–53 | When can discrete measurements approach a continuum of rates? What limits the claims? | [Rate checks](../exchange/rates.py), reproduction instructions and references |
 
+## Supplement · Experiments 32 and 33
+
+**[How much does a fault-tolerant handoff cost?](handoffs.pdf)** · 3 pages · [Direct PDF](https://freecomputation.org/papers/handoffs.pdf) · [SHA-256](handoffs.pdf.sha256)
+
+The original 53-page edition ends at Experiment 31. The supplement adds the
+[minimum for single correction](../shield.md) and the [effect of a trusted schedule](../phase.md).
+Page 1 gives the two information contracts, page 2 derives the exact frame widths
+and page 3 compares the QEMU results and two incorrect continuations.
+The run counts are read from the [53-boot archive](../shield-results.txt)
+and [83-boot archive](../phase-results.txt). The latter includes the former suite.
+
+To rebuild the supplement from the repository root, use Python 3.10 or newer and
+ReportLab (published version 4.4.10). Run `python3 paper/handoffs.py`.
+The [source](handoffs.py) checks counts, active widths, position coverage and
+matched disk digests while building the table. Both papers are research preprints.
+
 ## Scope and verification
 
 Section 15 names the exact source versions. The systems record extends through
