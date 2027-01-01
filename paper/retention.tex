@@ -1,0 +1,642 @@
+\section{What can remain after authority expires?}
+Consider a controller that grants one use of a device. The client has finished that use.
+Two histories agree about every current operation. Only one history still
+lists the spent client in its configuration. Neither can grant that client
+another use. Yet reapplying a configuration might preserve progress in one
+history and reset it in the other. A subsequent command can expose the
+difference. This example asks two separate questions.
+
+\begin{enumerate}
+\item How many distinguishable histories survive exhaustion?
+\item For two distinguishable histories, how long is a shortest experiment?
+\end{enumerate}
+
+An authority is \emph{exhausted} at a history if no continuation can
+exercise that particular grant again. A fresh grant counts as a different
+authority. We assume a deterministic machine with one reply per input
+and a fixed observer. All commands, including unsuccessful ones, count
+as one step. We do not model physical time.
+
+Write $\rho_s(w)$ for the reply word from state $s$ on input word $w$.
+Define $d(s,t)$ as the least $|w|$ with $\rho_s(w)\ne\rho_t(w)$,
+or $\infty$ if there is no such word. A different experiment may be
+chosen for each pair. The observation convention is part of the problem.
+
+\paragraph{Example.}
+If the only command asks to use the exhausted grant, and
+is always rejected, the two histories above can agree forever. If a new
+command reports the old configuration, one step suffices to separate
+them. Exhaustion alone settles neither question.
+
+\paragraph{Scope.}
+The extremal question concerns the shortest test for the
+hardest distinguishable pair. An implementation may run for arbitrarily
+longer before anyone actually performs that test. The bound gives no
+deadline for forgetting the original record.
+
+\subsection{What must be retained?}
+Fix a family of reachable histories that agree on the rest of the controller.
+Let $H$ index the possible residual records. For horizon $t$, identify
+$h,h'$ when $d(h,h')>t$. For the unlimited horizon identify exactly those
+pairs whose distance is infinite. Write $N_t$ for the number of resulting
+classes, using $N_\infty$ in the unlimited case.
+
+\begin{theorem}[Conditional memory and realization]\label{thm:retreal}
+At a fixed known context, $N_t$ codes are necessary and sufficient to predict
+every reply word of length at most $t$. For finite $N_t$, fixed-width
+storage requires $\lceil\log_2 N_t\rceil$ bits. Moreover, on any finite
+$H$, every finite sequence of successively finer partitions starting
+with one block occurs in a deterministic system with exhausted authority.
+\end{theorem}
+
+\begin{proof}
+Two histories assigned the same code must give the same predictions.
+A distinguishing word precludes such a code. Conversely each class
+specifies a unique answer for every allowed word. For stepwise execution
+with a remaining horizon, equal classes have equal first replies and their
+successors agree through one fewer step. The unlimited relation is a
+congruence by the same argument applied to every suffix. The ordinary
+behavioral quotient therefore implements it on the whole machine.
+
+For the realization let $P_0,\ldots,P_L$ be the desired partitions.
+Allow a setup phase to select $h$ and exhaust its authority. Thereafter
+every attempted use fails. For each $i>0$ and block $B\in P_i$ offer
+a command that consumes the record and stores the answer to $h\in B$.
+For $i=1$ it reports the answer immediately. Otherwise it gives a common
+acknowledgement and reports the answer on the $(i-1)$st subsequent read.
+All other inputs leave the countdown unchanged and give fixed replies. After reporting, enter a common sink.
+Before the first such command no reply depends on $h$.
+
+If $h,h'$ first separate in $P_i$, choose their separating block and
+read as required. Every shorter experiment can only finish a test from
+an earlier partition, where the answers agree. Pairs never split by the
+partitions remain equivalent. No command restores use of the grant.
+\end{proof}
+
+The code count is conditional on known context. It is a lower bound
+on distinct machine states there. Summing over contexts requires a
+separate proof of cross-context distinguishability. A particular field
+can sometimes be discarded because another field already encodes the
+necessary information.
+
+For example, four spent bits could influence only a parity check.
+The entire record then represents just two possible futures at this
+context. One bit suffices even though changing any one of the four
+original bits can change the answer.
+
+\paragraph{Consequence.}
+Even one spent bit can stay hidden for any prescribed
+finite number of commands. A bound requires restrictions on the
+controller. Likewise, $k$ spent bits can leave anywhere from one to
+$2^k$ distinguishable histories. The realization permits the command
+alphabet and the auxiliary delay states to grow.
+
+\subsection{The sharp bound for deletion}
+Before the first probe, the state consists of a control context $x$ and
+a residual record $h$. At $x$ each command has one of two roles.
+
+\begin{itemize}
+\item An ordinary command gives a reply and next context independent
+of $h$. It can update $h$ by a function depending on the command and
+$x$. Thus two histories follow the same control path.
+\item A probe may use $h$ to select its reply and continuation.
+For two records at $x$, let $c_x(h,h')$ be the shortest distinguishing
+length among words \emph{starting} with a probe, including the probe
+itself, or $\infty$ if impossible.
+\end{itemize}
+
+For every ordinary prefix $u$, write $x_u$ for its ending context and
+$T_u$ for its composite record update, starting at $x$. Then
+\begin{equation}
+d_x(h,h')=\min_{u\ {\rm ordinary}}
+\bigl(|u|+c_{x_u}(T_u h,T_u h')\bigr).
+\label{eq:retfirst}
+\end{equation}
+Indeed an ordinary-only word gives equal replies. Split any separating
+word just before the first probe. Conversely concatenate an ordinary
+prefix with an optimal local experiment. The empty prefix is allowed and the empty minimum is infinite.
+A local cost can itself require work to establish. In particular, a
+probe may acknowledge both requests identically and defer the difference.
+
+\begin{theorem}[Deletion]\label{thm:retdelete}
+Let $q,k,D\ge1$. Suppose there are $q$ contexts, the record is a
+subset of $\{1,\ldots,k\}$, every ordinary update satisfies
+$T(h)\subseteq h$, and every finite local cost is at most $D$.
+Then every finite $d_x(h,h')$ satisfies
+\[
+\boxed{\quad d_x(h,h')\le D+q(2k-1)-1.\quad}
+\]
+For every choice of $q,k,D$ the bound is attained, even with a single
+kind of probe that tests whether the record is empty.
+\end{theorem}
+
+\begin{proof}[Proof of the upper bound]
+Take a shortest distinguishing word. Along its ordinary prefix, including
+both endpoints, the two records must remain distinct. If they ever agree,
+the states coincide. No triple of context and ordered records repeats,
+since excising the intervening loop would shorten the word.
+
+The sum of the two cardinalities lies in $\{1,\ldots,2k-1\}$. Both
+extremes $0,2k$ would make the records identical. The sum never
+increases, and at constant sum neither record can change. Thus each
+sum permits at most $q$ positions. The prefix has at most $q(2k-1)-1$
+commands. Apply \eqref{eq:retfirst}.
+\end{proof}
+
+\paragraph{Meaning of deletion.}
+An update can examine the whole record to
+choose what to erase. It cannot set a previously clear bit. A change in
+one bit may therefore influence which other bits survive. This freedom
+is used by the construction below. The upper bound
+uses only descent under inclusion and the shared context path.
+
+\subsection{A family attaining the bound}
+\begin{proof}[Lower bound for Theorem~\ref{thm:retdelete}]
+First take one context. Use intervals of $\{1,\dots,k\}$ as records.
+The empty set has level zero. An interval of length $i\ge1$ has level
+$2i-1$ when its first index is odd and $2i$ when that index is even.
+All levels $0,\ldots,2k-1$ occur. The full interval is the unique top
+level. We may leave every noninterval fixed.
+
+For each $\ell=0,\ldots,2k-3$, give the controller an ordinary command
+$a_\ell$. On an interval of level $j\ge\ell+2$ it keeps the leftmost
+subinterval of level $\ell$, deleting the other bits. Level zero means
+delete everything. On lower levels the command does nothing. These maps
+are well-defined. A positive target level requires a strictly shorter
+interval, so both parities of its starting index are available.
+
+The sole probe consumes the record and reports emptiness at cost $D$
+using the delay construction of Theorem~\ref{thm:retreal}. Equal levels can never be
+distinguished. For adjacent levels $j,j+1$ with $j\ge1$ there are
+exactly three possibilities.
+\begin{itemize}
+\item $\ell<j-1$ sends both to level $\ell$, losing the distinction.
+\item $\ell\ge j$ leaves both levels unchanged.
+\item $\ell=j-1$ sends the pair to levels $j,j-1$.
+\end{itemize}
+Only the last choice makes progress. Levels zero and one are immediately
+distinguishable by the probe. By induction the top two levels require
+exactly $2k-2$ ordinary commands before the probe can succeed.
+
+For $q$ contexts, start at 0 and advance by one modulo $q$ on each
+ordinary command. Updates occur only on leaving context $q-1$. Probes
+are available only there. Include a command with identity record update
+so even $k=1$ permits travel. The first visit needs $q-1$ commands and
+each productive update costs another lap. The total is
+\[
+(q-1)+q(2k-2)+D=D+q(2k-1)-1 .
+\]
+A setup phase can select either initial record. No probe or ordinary
+command authorizes work. The $q$ contexts count only the control states
+during the ordinary prefix, excluding setup and the delay after a probe.
+\end{proof}
+
+\paragraph{Smallest nontrivial case.}
+With $k=2$ start with $\{1,2\}$ and
+$\{2\}$. The only productive first change keeps $\{1\}$ in the first
+record. Next $a_0$ deletes $\{2\}$ and leaves $\{1\}$ alone. Only
+then does an emptiness test separate them. For $q=1,D=1$ this takes
+three commands, despite both rights having expired before the first input.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+After command & Left record & Right record & Replies\\
+\midrule
+Initial & $\{1,2\}$ & $\{2\}$ & ---\\
+$a_1$ & $\{1\}$ & $\{2\}$ & equal\\
+$a_0$ & $\{1\}$ & $\varnothing$ & equal\\
+Probe with $D=1$ & consumed & consumed & different\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{What changes under other update rules?}
+Suppose each context has a family of signals $f$. A signal with cost $c_f$
+allows any two different signal values to be told apart in $c_f$ commands
+starting with a probe. Assume the exact local cost is the minimum such
+cost over signals where they differ. The empty minimum is infinity.
+Testing equality against every possible value with uniform delay is one
+implementation. All finite costs here are at most $D$.
+
+\paragraph{Conditional memory.}
+At horizon $t$, assign a record the vector of
+all $f(T_u h)$ for which $|u|+c_f\le t$. Equation \eqref{eq:retfirst}
+makes equality of vectors necessary and sufficient. Count only vectors
+of reachable records. With affine updates and affine signals over
+$\mathbb F_2$, stack the linear parts of these maps into a matrix $M_t$.
+Two records agree precisely when their difference lies in its kernel.
+For a full cube of records the exact count is $2^{\operatorname{rank} M_t}$.
+If updates only copy or clear each bit in place and signals are coordinate
+projections, the rank counts the original coordinates still testable
+within $t$ commands.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Updates and probes & Sharp finite distance\\
+\midrule
+Fixed in-place masks, projections & $D+q-1$\\
+Affine updates and signals & $D+qk-1$\\
+Deletion depending on record, arbitrary probes & $D+q(2k-1)-1$\\
+Arbitrary updates and probes & $D+q(2^k-1)-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Other upper bounds.}
+For a projected bit, a shortest route preserving
+it cannot revisit a context. Removing the loop still preserves the bit.
+For affine updates, transport record differences in $q$ blocks of $k$
+coordinates. An ordinary letter acts linearly, routing each block to the
+next context and applying its linear part. Send unavailable letters to
+zero on that block. Select one differing signal coordinate in one target
+block as a linear functional.
+
+For arbitrary maps use differences of point masses $e_h-e_{h'}$ over
+the rationals. Push them forward by each update. In each block the sum
+of coordinates stays zero, giving dimension $2^k-1$. Choose one separating local probe word of length at most $D$. Use the
+indicator of the set of records giving a specified transcript for this
+word, extended by zero outside the target block. It acts as a separating
+linear functional on point mass differences. In either
+representation of dimension $m$, the spans of vectors reached through
+length $i$ start in dimension one. If the span at $i+1$ equals that at
+$i$, then the latter is closed under every letter and never grows
+again. Thus a separating functional succeeds within $m-1$ ordinary
+steps. The dimensions are $qk$ and $q(2^k-1)$ respectively. Add
+the local cost bound $D$ in both cases.
+
+\paragraph{Sharpness.}
+Use the same $q$-cycle and delay. Test one fixed bit at
+the last context. With identity updates this costs $q-1+D$. Rotating
+the bits once per lap can delay a lone differing bit by $k-1$ laps.
+For arbitrary updates increment a tag modulo $2^k$ once per lap and
+test for zero. Tags $1$ and $2\bmod 2^k$ require $2^k-2$ laps.
+
+The assumptions in the table vary in two ways. Conditional deletion can
+be nonlinear. Affine maps can move bits. For $k\ge2$, neither family contains the other. The first two rows also require the stated signal coverage.
+
+
+\paragraph{A restricted probe.}
+With one context, compare $10$ and $11$ and allow only an immediate
+test for $00$. Both initially fail. Clearing the high bit then testing
+takes two commands, exceeding the one-command projection bound.
+This example uses fixed deletion with an observation outside the
+projection assumption.
+
+\paragraph{Checks and provenance.}
+The \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/research/retention.rs}{retention checker}
+compares distances with complete reply-table refinement.
+It covers \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/research/retention.csv}{240 extremal instances},
+8,192 specified two-bit experiments, 4,096 affine systems with unequal
+delays, all 154 three-step refinement chains on four records and the
+restricted-probe example. The
+\href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/proofs/Exposure.lean}{first-departure lemma}
+and the \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/proofs/Deletion.lean}{deletion path count}
+are checked in Lean. The reduction to these lemmas, constructions
+and remaining arguments are written proofs.
+The \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/paper/retention.tex}{source preprint}
+relates the descent argument to Masopust and Kr\"otzsch's work on
+partially ordered automata and the dimension argument to the
+reachable-span method of Kiefer and coauthors.
+
+\section{Independent updates and the cost of delayed distinction}
+
+The previous bounds ask how long a distinction can remain concealed.
+We now invert the question. A particular test takes ten updates to
+become informative. How many different behaviors must exist while
+those updates proceed? If the updates must occur in a chain the
+minimum can be twelve. If all ten are mutually independent the
+minimum rises to $1{,}025$. The difference lies in the order of the
+events, even when the final test is the same.
+
+\subsection{Choosing the experiment}
+
+Prepare one of two reachable states $s,t$. Each ordinary command is
+a total deterministic map with state-independent acknowledgement.
+A fixed terminal test $T$ returns a value, possibly the transcript of
+a fixed follow-up sequence. Write $su$ for the state after ordinary
+word $u$. Identify states when $T$ agrees after every ordinary
+continuation, including the empty word. This is a right congruence,
+since prepending any ordinary command yields another continuation.
+Let $N$ count these behavior classes among ordinary descendants
+of either start, including the starts themselves. The count includes
+any external state readable by the controller.
+
+Take a symmetric, irreflexive independence relation on the finite
+command alphabet. Independent labels $a,b$ must satisfy $xab=xba$
+on behavior classes for every relevant $x$. Fix an order of labels.
+Among all $u$ with $T(su)\ne T(tu)$, choose $w$ minimizing first
+length, then lexicographically the vector of label multiplicities in
+that order. The tie rule compares counts, even when the words occur
+in a different lexical order. Suppose such a word exists.
+
+Let $r=|w|$. Form the partial order $P$ on its occurrences by ordering
+each earlier occurrence before each later dependent one, including
+equal labels, and taking transitive closure. An order ideal contains
+every predecessor of every event it contains. Write $J(P)$ for the set
+of all ideals, including the empty and full ideals.
+
+\begin{theorem}[Forest of distinguishing prefixes]\label{thm:retforest}
+The number of behaviors satisfies $N\ge |J(P)|+1$. Every finite
+partial order admits an experiment attaining equality.
+\end{theorem}
+
+\begin{proof}
+For $A\in J(P)$ let $u_A$ be the subword of $w$ on $A$, in original
+order, and $v_A$ the complementary subword. Moving $u_A$ to the front
+crosses only independent events, since an omitted earlier dependent
+event would be a missing predecessor. Thus
+$T(su_Av_A)\ne T(tu_Av_A)$. Draw an edge labelled $A$ joining
+the classes of $su_A$ and $tu_A$.
+
+Order the ideals by size and then by their count vectors $c(A)$.
+Each label's occurrences form a chain, so an ideal takes an initial
+segment of each. Distinct ideals have distinct vectors. For any earlier
+ideal $B$ the word $u_Bv_A$ has length $r+|B|-|A|$ and count vector
+$c(w)+c(B)-c(A)$. Either it is shorter or it has the same length and
+a lexicographically smaller count vector. Minimality therefore gives
+\[
+ T(su_Bv_A)=T(tu_Bv_A).
+\]
+The continuation $v_A$ followed by $T$ agrees along every earlier
+edge and disagrees across $A$. A path of earlier edges joining its
+endpoints would contradict transitivity of equality. Each new edge
+joins separate components. Hence the edges form a forest, allowing
+neither parallel edges nor loops. With $|J(P)|$ edges this requires
+at least $|J(P)|+1$ vertices.
+
+To attain the bound, label each event of any finite poset distinctly
+and declare incomparable events independent. Use one state per ideal
+and an absorbing dead state. A label adds its event if absent and all
+predecessors are present. Any other use goes to the dead state. Test
+for the full ideal and prepare either the empty ideal or the dead
+state. Incomparable events commute because neither supplies a missing
+predecessor of the other. If either cannot be added, both orders
+lead to the dead state. Otherwise both orders add the same pair.
+
+Exactly the linear extensions of the full order separate the starts.
+All have identical counts and induce the specified order. Every ideal
+is reachable by a linear extension of its elements. To identify one
+ideal, append a linear extension of its complement. A different ideal
+either repeats an event or misses an event absent from the suffix.
+Only the chosen ideal then passes the test. All states are distinct,
+including the dead state. This also handles the empty order.
+\end{proof}
+
+\begin{corollary}[Width and commuting updates]
+For width $b$ of the dependence order, $N\ge 2^b+r-b+1$, sharply
+for every feasible $r,b$. If all distinct labels commute and label
+$a$ occurs $m_a$ times, then $N\ge 1+\prod_a(m_a+1)$. With
+idempotent commands as well, $N\ge 2^r+1$.
+\end{corollary}
+
+\begin{proof}
+Maximal elements biject ideals with antichains, with downward closure
+as inverse. A largest antichain provides $2^b$ subsets and the
+remaining $r-b$ events provide additional singleton antichains.
+A chain of $r-b$ events below an antichain of $b$ realizes exactly
+that count. Apply Theorem~\ref{thm:retforest}. For commuting distinct
+labels the dependence order is a disjoint union of occurrence chains.
+Each ideal selects prefix lengths independently. Idempotence permits
+repeats to be brought together and collapsed, so no shortest word
+repeats a label under these assumptions.
+\end{proof}
+
+The idempotent bound is sharp even for exhausted authority. Prepare
+$r$ outstanding records, optionally with an additional permanent
+marker. Each command clears a particular record. The test asks
+whether the set is empty. All $r$ clears are necessary to separate
+the two starts. Every unmarked subset is reachable and two distinct
+subsets separate by clearing the members of the one missing an
+element of the other. All marked states form one further class.
+For ten updates the chain and antichain examples require four and
+eleven bits respectively under fixed-width encoding.
+
+\paragraph{Why the count rule matters.}
+On states $(i,p)$, $0\le i\le5$ and $p\in\{0,1\}$, both commands
+decrement $i$ down to zero. Command $a$ preserves $p$ and $b$
+flips it, even at zero. They commute. Test for zero output while
+$i>0$ and output $1+p$ at zero. Starting at $(5,0)$ or $(5,1)$
+every length-five word separates and no shorter word does.
+All twelve states occur and are distinguishable by applying $a$
+as often as the smaller countdown before testing. The word
+$\mathtt{aabbb}$ gives $(2+1)(3+1)=12$ ideals and would falsely
+require thirteen classes. Minimizing the count of $a$ first selects
+$\mathtt{bbbbb}$, with six ideals. The checker finds a cycle for
+the former and a forest for the latter.
+
+\subsection{Finite checks of the independence bound}
+
+The \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/research/independence.rs}{five-state checker}
+retains every commuting ordered pair among maps on five labelled
+states. For the three-label sample it draws 25,000 triples
+deterministically and retains those with one or two commuting
+pairs. Each retained tuple receives all fifteen nonconstant binary
+tests up to complementation and all ten unordered start pairs.
+The checker verifies that signatures through length three are stable
+under successors. It finds a forest in each of the $8{,}365{,}257$
+separating cases. Equality below counts the quotient of all five states.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Family & Tuples & Cases & Separated & Equality\\
+\midrule
+Commuting pairs & 71,565 & 10,734,750 & 8,298,480 & 1,968,560\\
+Partial triples & 484 & 72,600 & 66,777 & 4,522\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ideal count exceeds the number of prefixes of the chosen word
+in 9,480 and 35 cases respectively. Separately, the checker constructs
+a sharp machine for each naturally labelled order on one through six
+events, testing commutation, reachability, distances and the quotient.
+Different natural labels can encode isomorphic orders.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Events & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+Orders & 1 & 2 & 7 & 40 & 357 & 4,824\\
+Total ideals & 2 & 7 & 40 & 357 & 4,824 & 96,428\\
+Width bound attained & 1 & 2 & 4 & 7 & 11 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These 5,231 constructions check finite instances. The
+\href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/docs/independence.md}{research note}
+relates the construction to trace prefix graphs and gives an equivalent
+triangular matrix formulation of the forest proof. The
+\href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/results/independence.md}{replay record}
+documents the deterministic sample, the original binary-test correction
+and the full counts.
+
+\section{Compiling a minimum handoff from a protocol}
+\label{sec:retcompiler}
+
+Experiments 25 and 26 turn the finite-state criterion into an
+executable procedure. The input is a complete deterministic table
+with one start state, finite command alphabet $A\ne\varnothing$,
+visible reply $o(s,a)$ and successor $\delta(s,a)$. Rejections
+are explicit replies and transitions. Handoffs are permitted before
+the first command and between any two commands. Both sides know
+the table and numbering. No other evidence of history reaches the
+receiver. Every device effect that must be preserved has to appear in
+the observation contract.
+
+\subsection{Experiment 25. Deriving and checking the quotient}
+
+Explore the reachable set $R$. Begin with all of $R$ in a single
+block. At round $h+1$ group reachable states by the signature
+\[
+ \left(\bigl(o(s,a),[\delta(s,a)]_h\bigr)\right)_{a\in A},
+\]
+where $[u]_h$ denotes the round-$h$ block of $u$. Number blocks by
+increasing least reachable raw identifier.
+
+\begin{lemma}
+Round $h$ identifies exactly the pairs agreeing on all reply words
+through length $h$. The final partition is reached after at most
+$|R|-1$ strict refinements. For any two distinct final classes, the
+first separating round is the length of a shortest distinguishing word.
+\end{lemma}
+
+\begin{proof}
+The empty word reveals nothing. A nonempty word first compares
+one reply, then compares its suffix from the two successors. Applying
+the induction hypothesis gives exactly the signature comparison.
+The partitions therefore refine, every strict change adds at least one
+block and an unchanged round fixes all later rounds. The first separating
+round now gives the minimum length. Choose the least command explaining
+the split. At length one the replies differ immediately. At greater
+length the successors first split one round earlier, since an earlier
+split would shorten the word. Recursing gives the lexicographically
+first shortest word under command order.
+\end{proof}
+
+The \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/src/bin/handoff/verify.rs}{certificate checker}
+uses a separate reachability traversal, checks numbering, representatives,
+start code, width and each reachable transition, then inspects one
+witness per unordered pair of distinct codes. It shares the input
+parser with the compiler and invokes neither refinement nor witness
+generation. For a pair $i,j$ let $L_{ij}$ be its certified length.
+The candidate length for command $a$ is one for unequal replies,
+infinite for equal replies and equal successor codes, and otherwise
+$1+L_{i'j'}$ for the successor pair. Require the least candidate,
+the least command attaining it and the exact certified successor
+suffix when replies agree.
+
+\begin{proposition}
+These local checks certify witness validity, shortest length and
+the lexicographically first choice among shortest words.
+\end{proposition}
+\begin{proof}
+Along the certified word lengths decrease by one until the replies
+differ. This excludes circular justification. Conversely take any
+distinguishing word. Its first command is a candidate, and if the
+replies agree, its suffix separates the successors. Induction on
+word length bounds the certified candidate by that word's length.
+Minimizing and applying the tie rule recursively proves the claim.
+\end{proof}
+
+\subsection{Experiment 26. The generated implementation}
+
+With $C$ certified classes, fewer than $C$ messages would merge two
+reachable representatives. Their certified word forces different
+replies after the same message, a contradiction. Conversely, transmitting
+the class number and decoding to its least reachable representative
+preserves both replies and successor classes by the transition checks.
+Induction on successive commands allows arbitrary repeated replacements
+at these boundaries. Thus $\lceil\log_2 C\rceil$ bits suffice and are
+necessary, including zero bits for a one-class protocol.
+
+The \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/src/bin/handoff.rs}{compiler}
+emits allocator-free Rust for encoding, representative decoding and
+raw or quotient transitions. Invalid commands, unreachable raw inputs
+and unused codes return \texttt{None}. The interface uses machine words.
+The minimum counts information in the handoff. Each refinement round
+with $n$ declared states and $r$ reachable states uses at most
+$O(n+r|A|\log(r+1))$ time with ordered maps. Reporting can retain $r$
+partitions and print $O(C^3)$ command symbols across the witnesses.
+Running the generated transitions requires no partition history.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Table & $r/n$ & $|A|$ & $C$ & Bits & Steps & Pairs\\
+\midrule
+Rotor & 16/16 & 2 & 8 & 3 & 32 & 28\\
+Delayed read & 16/17 & 4 & 5 & 3 & 64 & 10\\
+Compact & 152/152 & 17 & 101 & 7 & 2,584 & 5,050\\
+Detailed & 152/152 & 17 & 138 & 8 & 2,584 & 9,453\\
+With failure & 277/277 & 27 & 263 & 9 & 7,479 & 34,453\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here steps count reachable state-command pairs exercised on the
+compiled functions. Pairs count distinct unordered code pairs with
+verified witnesses. The last three cases are two-client arbiters.
+Changing only the visible reply labels raises the minimum from seven
+to eight bits. Adding failure and fence events changes the graph too.
+
+\paragraph{Rotor.}
+State $2p+b$ stores position $p\in\{0,\ldots,7\}$ and last command
+$b\in\{0,1\}$. Command $a$ replies $p$ and moves to
+$2((p+1+a)\bmod 8)+a$. Repeated zero commands reach each position,
+and command one from two positions earlier reaches the other flag.
+The previous flag never changes a future reply. Distinct positions
+separate on either command. The generated code sends $p$ and restores
+$2p$. Truncation to two bits confuses 4 with 0 and fails on the next
+sector. This is the three-bit device module used by both Theseus kernels.
+
+\paragraph{Delayed read.}
+The reachable state tracks a trace bit, a pending event and phase
+$0,\ldots,3$. Tick advances phase with saturation. Read toggles the
+trace bit and reports one only for a pending event in phase three.
+Arm and clear reset to raw states 2 and 0. All nonpending states agree
+forever since only arm can establish a pending event and it resets phase.
+Among pending states, tick until the later phase reaches three and read.
+This separates unequal phases. Ticking three times before a read
+separates pending from nonpending. The trace bit has no effect.
+The five representatives are $0,2,6,10,14$. Starts 0 and 2 first
+separate after three ticks and a read. The emitted module rejects
+unreachable row 16 and unused codes 5 through 7.
+
+\paragraph{Exhaustive cross-check.}
+The \href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/results/synthesis.md}{compiler measurements}
+cover all $6^6=46{,}656$ labelled three-state tables with two commands
+and two replies, each with three starts. Of the 139,968 cases, 31,104
+had one class, 40,752 had two and 68,112 had three. Transitive closure
+and breadth-first search on ordered pairs checked reachability,
+equivalence and first shortest words. Of 290,304 reachable unordered
+raw pairs, 35,568 merged and 254,736 separated. The largest finite
+minimum length was two. The
+\href{https://github.com/freecomputation/arbiter-synthesis/actions/runs/53109449216}{recorded suite}
+passed 77 tests including eight compiler and integration tests.
+Controls include malformed tables, invalid representatives, false
+splits, altered transitions and missing, nonminimal or misordered
+witnesses. The five named contracts and two edge cases exercised
+actual code emission and compilation. These tests establish a link
+between the proof and the implementation without certifying the
+compiler toolchain or the physical device.
+
+\paragraph{Reproduction.}
+From a checkout of
+\href{https://github.com/freecomputation/arbiter-synthesis}{arbiter-synthesis},
+the archived Rust checks and the generated-code replay use
+\begin{quote}\small
+\texttt{sh research/check-retention.sh}\\
+\texttt{sh research/check-independence.sh}\\
+\texttt{sh synthesis/check.sh}\\
+\texttt{sh synthesis/check-arbiter.sh}\\
+\texttt{cargo test --offline --locked --release}
+\end{quote}
+Compare the two synthesis outputs in that order to the
+\href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/results/synthesis.txt}{archived transcript}.
+

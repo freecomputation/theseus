@@ -1,0 +1,118 @@
+\clearpage
+\section{Reproduction and source record}
+\label{sec:repro}
+
+\paragraph{Versions.}
+The systems record draws on
+\href{https://github.com/freecomputation/theseus-ccm/tree/5032f0abdbc0906b741af3aea69cc1dbcc0f10dc}{CCM 5032f0a},
+\href{https://github.com/freecomputation/theseus-csm/tree/fcd319578a068da66b57a42c2ddef87a1318efef}{CSM fcd3195},
+\tlink{}{Theseus b500d97} and \alink{}{arbiter-synthesis d5cb818}.
+The first two are separate repositories. Earlier links in the text
+identify the relevant archived tests. In Theseus the experimental
+exchange images are rebuilt by the runner. The downloadable boot ISO
+does not establish any of these runs.
+
+\paragraph{Checking the proofs and tables.}
+From the arbitration checkout use the
+\ablob{results/verification.md}{verification record} for the toolchain,
+then run the retention and synthesis checks below. The linked proof
+files distinguish the lemmas checked in Lean from the written arguments.
+From the Theseus checkout, the equivalence check requires Lean 4.8.0.
+The endpoint check replays stored data. To launch the separate network
+experiment use the \tlink{minimal-tcp}{live instructions}.
+\begin{small}
+\begin{verbatim}
+# arbiter-synthesis
+sh research/check-retention.sh
+sh synthesis/check.sh
+
+# theseus
+make check-minimal-tcp
+make check-equivalence
+python3 exchange/residual.py | cmp exchange/residual.csv -
+python3 exchange/widths.py   | cmp exchange/widths.csv -
+python3 exchange/rates.py    | cmp exchange/rates.txt -
+rustup target add i686-unknown-linux-gnu
+make check-exchange
+\end{verbatim}
+\end{small}
+\paragraph{Execution environment.}
+The \tblob{.github/workflows/theseus-exchange.yml}{exchange workflow}
+runs on Ubuntu 24.04 with Rust, GNU binutils, Go, Python and QEMU system
+x86. The recorded 38-boot run used QEMU 8.2.2 under TCG, Rust 1.100.1
+and Go 1.26.11. Each boot starts one virtual CPU, 64 MiB RAM and a
+fresh 1 MiB scratch image initialized to \texttt{0xa5}. Only use the
+disposable runner. The kernels perform direct IDE writes. Never attach
+a host block device. The separate Go peer drives COM1, computes a
+reference disk image and samples registers, memory and cumulative
+block counters through QMP. Results include expected failures.
+The numbers of boots below describe cumulative suites.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrl@{}}
+\toprule
+Experiment & Additional cases & Boots & Primary record\\
+\midrule
+27 & Steady, switching, controls & 9 & \tblob{exchange/results.txt}{Exchange}\\
+28 & Offline replay only & --- & \tblob{exchange/residual.csv}{Residuals}\\
+29 & Recovery and stress & 16 & \tblob{live-results.txt}{Live recovery}\\
+30 & Packing and capacity & 31 & \tblob{packed-results.txt}{Physical layout}\\
+31 & Circular reuse & 38 & \tblob{ring-results.txt}{Retirement}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References and related project papers}
+\renewcommand{\refname}{References and related project papers}
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{moore} E.~F. Moore.
+\href{https://doi.org/10.1515/9781400882618-006}{Gedanken-Experiments on Sequential Machines}.
+In C.~E. Shannon and J. McCarthy, editors, \emph{Automata Studies}.
+Princeton University Press, 1956.
+\bibitem{zap} S. Osman, D. Subhraveti, G. Su and J. Nieh.
+\href{https://www.usenix.org/conference/osdi-02/design-and-implementation-zap-system-migrating-computing-environments}{The Design and Implementation of Zap. A System for Migrating Computing Environments}.
+OSDI, 2002.
+\bibitem{barrel} G. Zellweger, S. Gerber, K. Kourtis and T. Roscoe.
+\href{https://www.usenix.org/conference/osdi14/technical-sessions/presentation/zellweger}{Decoupling Cores, Kernels, and Operating Systems}.
+OSDI, pp.~17--31, 2014.
+\bibitem{luo} P. Tatashin.
+\href{https://www.kernel.org/doc/html/latest/core-api/liveupdate.html}{Live Update Orchestrator}.
+Linux kernel documentation. Online technical reference.
+\bibitem{boos} K. Boos, N. Liyanage, R. Ijaz and L. Zhong.
+\href{https://www.usenix.org/conference/osdi20/presentation/boos}{Theseus: an Experiment in Operating System Structure and State Management}.
+OSDI, 2020.
+\bibitem{tcp} W. Eddy, editor.
+\href{https://www.rfc-editor.org/rfc/rfc9293.html}{Transmission Control Protocol (TCP)}.
+RFC 9293, STD 7, 2022.
+\bibitem{praveen} M. Praveen.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2020.55}{What You Must Remember When Transforming Datawords}.
+FSTTCS, 2020. See Definition 4.
+\bibitem{po} T. Masopust and M. Kr\"otzsch.
+\href{https://lmcs.episciences.org/7475/pdf}{Partially Ordered Automata and Piecewise Testability}.
+\emph{Logical Methods in Computer Science} 17(2), 2021. See the proof of Theorem 3.3.
+\bibitem{kiefer} S. Kiefer, A.~S. Murawski, J. Ouaknine, B. Wachter and J. Worrell.
+\href{https://lmcs.episciences.org/908/pdf}{On the Complexity of Equivalence and Minimisation for $\mathbb{Q}$-Weighted Automata}.
+\emph{Logical Methods in Computer Science} 9(1), 2013. See Proposition 3.1.
+\bibitem{fc1} Free Computation.
+\ablob{paper/minimum-state.pdf}{Minimum State for Arbitration and Outstanding Ownership Under Changing Admission}.
+Research preprint.
+\bibitem{fc2} Free Computation.
+\ablob{paper/cyclic-arbitration.pdf}{When Does a Spent Client Still Matter?}
+Research preprint.
+\bibitem{fc3} Free Computation.
+\ablob{paper/retention.pdf}{Memory After Authority Expires}.
+Research preprint.
+\bibitem{fc4} Free Computation.
+\tblob{quorum/Theseus.pdf}{Theseus engineering report through Experiment 19}
+and \tblob{exchange/record.md}{research record for Experiments 23--27}.
+\end{thebibliography}
+\endgroup
+\noindent The project papers above are source texts for this consolidation.
+Their arguments and tables are restated or adapted here. The repository
+records identify additional antecedents and contain the full executable
+artifacts. This manuscript is a research preprint and has not undergone
+external peer review.

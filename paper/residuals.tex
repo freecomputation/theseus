@@ -1,0 +1,295 @@
+\section{What a completed write leaves unresolved}
+\label{sec:residual}
+\subsection{Experiment 28. A one-request gap}
+Theorem~\ref{thm:ready} required the receiver to report before reading
+the disk. We now let it read the first written sector, give it the command
+bit, and provide a trusted checkpoint exactly one request behind. The
+previous stream $w$, generation $d$ and starting cursor $c$ are known.
+This is a change of interface. It would be incorrect to claim a reduction
+from 42 bits under the original assumptions.
+
+For the missing input $x$ let $R=\fcrot_{32}(w,5)$. The new sum and
+generation can be reconstructed from $d$ alone. Removing those known
+terms, $R$ and the sector term from the first word in
+\eqref{eq:seed} leaves
+\[
+                 y=x\oplus((x+d)\bmod 2^{32}).
+\]
+The remaining 127 words are deterministic transformations of the first.
+A second sector changes only the known sector term. With the preceding
+disk fixed, unmodified bytes also agree. The entire disk can therefore
+fail to distinguish requests that induce different next reports.
+
+\begin{theorem}[The exact missing field]\label{thm:fiber}
+For $n$-bit words, fixed $d$ and reachable $y$, put
+\[
+ W=\sum_{i=0}^{n-2}y_i,\qquad k=n-W .
+\]
+Exactly $2^k$ inputs produce $y$ and all produce distinct next stream
+words. With length fixed at this observation and no other evidence about
+the input, $k$ additional bits are necessary and sufficient.
+\end{theorem}
+\begin{proof}
+Let $c_i$ be the carry into position $i$ of the addition, with $c_0=0$.
+The sum bit is $x_i\oplus d_i\oplus c_i$, hence $y_i=d_i\oplus c_i$.
+The observation specifies every incoming carry. If $d_i=c_i$, the
+outgoing carry equals that common bit for either input choice. Those
+positions are free. If $d_i\ne c_i$, the outgoing carry equals $x_i$.
+Below the top position it must equal $y_{i+1}\oplus d_{i+1}$. These
+are the $W$ forced positions. At the top, the outgoing carry is
+discarded, leaving that input bit free in either case.
+
+Reachability guarantees the required initial and fixed carries are
+consistent. Induction from low to high shows that each assignment to
+the free positions has exactly one compatible completion. Addition by
+$d$ modulo $2^n$ followed by XOR with a constant is bijective. Thus
+each different input requires a different subsequent report.
+Proposition~\ref{prop:conditional} gives the claim.
+\end{proof}
+
+\paragraph{Constructive decoder.}
+The sender computes $y$ and emits free bits from least significant
+to most significant. The receiver derives $y$ from disk. It walks the
+same positions, inserting each transmitted bit or the next required
+carry as appropriate. It recomputes the observation to reject impossible
+values. When a fixed-size container is used it checks unused bits as
+well. Flipping a free bit gives a different valid solution. The sector
+alone cannot detect such a substitution.
+
+\paragraph{A witness at cut 31.}
+In the reference trace $d=30$ and the observation is
+\texttt{00001fe6}. Its ten low set bits leave 22 free positions.
+The two requests \texttt{c69d2ffc} and \texttt{469d2ffc} write the
+same 1,024 bytes to sectors 2 and 3. They leave streams
+\texttt{edbe8655} and \texttt{6dbe8655}. They are two of $4{,}194{,}304$
+compatible requests. At cut one, $d=0$, so $y=0$ for every request.
+No input bit can be inferred from the disk in that case.
+
+\paragraph{Host validation.}
+The \tblob{exchange/residual.py}{host check} exhausted all 87,380
+$(d,x)$ pairs for widths one through eight, grouped every observation
+and checked the decoder against the full set of preimages. On the
+32-bit reference trace the independent Go implementation reproduced
+158 sector writes, totalling 80,896 bytes across 100 live cuts. All
+100 inputs were recovered, and at every cut the high-bit alternative
+left the same disk and a different stream. The widths totalled 2,749
+bits, ranging from 22 to 32. The halt report adds one sector to the
+complete run but has no handoff. These are replay results
+(\runlink{53194520699}{verification}).
+
+\subsection{Experiment 29. Recovery inside the successor}
+The producer writes the previous cursor and generation in one word
+and the previous stream in another. The independent peer checks them
+before transmitting the input. The outgoing kernel performs its normal
+write, flush and readback. It then stores the packed free bits in a
+32-bit slot together with a command word and a tag published last.
+There is no copy of the updated stream or a checksum of it in this
+message. The incoming kernel switches stacks and mappings and clears
+the former 512 KiB slot before decoding. It reads the first 512-byte
+sector through its own IDE implementation, checks the word pattern
+and reconstructs the request as above. Equation~\eqref{eq:seed} and
+the device quotient then give the new logical state. Each receiver
+reports the first word, observation, width, packed code and recovered
+request for comparison with the independent observer.
+
+The \tblob{live-results.txt}{16-boot suite} retained the original
+nine boots. A steady A run added a stress reference. Two switching
+orders under each workload gave 400 correct transfers. The stress
+sequence cycles through zero, all ones, the high bit, the largest
+signed positive word, $-d$, $1-d$ and alternating patterns. A
+single-sector write followed by only double writes repeatedly crosses
+the end of the disk region. The reference and stress runs each
+matched their respective steady traces at every one of 101 reports
+and images. Each switching run added exactly 51,200 bytes of recovery
+reads. The reference and stress widths totalled 2,749 and 1,639 bits.
+The physical layout used 12 inbox bytes plus eight checkpoint bytes,
+more than the earlier 16-byte compact frame.
+
+Two controls separated inconsistency from ambiguity. Flipping the
+first high residual bit changed the recovered request from
+\texttt{e2786274} to \texttt{62786274}. The disk was unchanged at
+the cut and all 100 subsequent reports diverged. Rewriting a sector
+with a changed low seed bit, including consistent rotations in all
+other words, instead implied $y=1$ when $d=0$. The successor rejected
+this impossible observation before taking a second request.
+Two initial builds stopped in earlier IDE tests at the polling limit.
+The bounded limit was raised from one to ten million polls and status
+diagnostics were added. The cause of the delay was not established.
+The \runlink{53195630384}{passing run} and
+\runlink{53195857222}{rebuild} retain the disk checks.
+
+\section{From a sequence of fields to a reusable buffer}
+\label{sec:reuse}
+
+\subsection{Experiment 30. Consecutive physical bit positions}
+A free bit in a formula need not save a byte of RAM. We therefore
+inspect the actual representation. The
+\tblob{exchange/packed.rs}{storage routine} puts field bit $i$ at
+position $p+i$ where $p$ is the first available bit. Position $j$
+is bit $j\bmod8$ of byte $\lfloor j/8\rfloor$, low bit first. Masked
+volatile byte updates preserve neighboring fields. The header at
+physical address \texttt{0xa00000} uses bits 0--2 for the cursor,
+3--9 for generation, 10--21 for the starting offset, 22--29 reserved
+zero, 30 for the command and 31 for validity. Its second word is the
+previous stream. The data begin at \texttt{0xa00008}. The offset is
+fixed before input and the width follows from disk. No length field
+is transmitted. The observer inspects the sealed bytes, empty legacy
+inbox and cleared outgoing slot before permitting recovery with one
+constant acknowledgement.
+
+\begin{proposition}[Online packing]\label{prop:pack}
+Suppose each request must be resolved now, given the available prefix
+and observation, and the data structure must keep a separate immutable
+field for every such decision. The minimum number of payload bits
+appended is $K=\sum_{j=1}^m k_j$. The byte extent is $\lceil K/8\rceil$.
+\end{proposition}
+\begin{proof}
+Hold the preceding history fixed at each cut. By
+Theorem~\ref{thm:fiber}, the current field must distinguish $2^{k_j}$
+inputs even with that history available. The length is fixed for
+the current observation. Summing these increments gives the lower
+bound under the separate-field requirement. Put $p_1=0$ and
+$p_{j+1}=p_j+k_j$. Induction shows that each field starts immediately
+after the preceding one, so the union consists precisely of the first
+$K$ bit positions. Round once to reach the last byte.
+\end{proof}
+
+This is an online storage statement. For independent instances where
+every combination is possible, multiplication of the counts gives the
+same joint bound. A dependent execution compressed offline is a
+different problem. The saved bit log by itself lacks the historical
+disk observations needed to decode past requests.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.98\linewidth]{widths.pdf}
+\caption{Width of each appended field, computed from the 300 verified
+fixture rows. The sweep visits every width. The stress trace repeatedly
+approaches both ends of the range.}
+\label{fig:widths}
+\end{figure}
+
+The \tblob{exchange/widths.py}{sweep generator} keeps one partial
+input for each reachable pair of carry and cumulative number of set
+observation bits. At bit $i$ it tries both input bits, adds $d_i$
+and the carry, and updates the count using the XOR of the input and
+sum bit. Future choices depend only on carry, count and position.
+Induction therefore permits discarding the other witnesses for each
+pair. After 31 low bits, select the indicated width and vary free
+positions without changing $y$. The schedule is 32, then 1 through
+30, then 30, 31, sixty-six 16s and a final 18. The kernels receive
+the requests, never this schedule.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Trace & Fields & Width range & Bits & Tight bytes & Spare bits\\
+\midrule
+Reference & 100 & 22--32 & 2,749 & 344 & 3\\
+Stress & 100 & 1--32 & 1,639 & 205 & 1\\
+Sweep & 100 & 1--32 & 1,632 & 204 & 0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The \tblob{packed-results.txt}{31-boot suite} includes the earlier
+16 boots, one steady sweep, 12 correct runs and two controls. Each of
+three traces ran in both starting orders at 400 bytes and again with
+the listed byte allocation selected for that trace. The general buffer
+is large enough for 100 worst-case fields. The tight buffers have no
+such guarantee on new inputs. All 1,200 valid replacements matched
+the reference, including checks of physical field layout, unused
+bits and a four-byte guard immediately beyond the allocation.
+All traces exercise all eight bit offsets within a byte.
+
+At sweep cut two, $d=1$ and $x=\mathtt{ffffffff}$. Adding one produces
+zero. All low 31 positions are forced, leaving exactly the high bit.
+Flipping it kept the first two reports and images unchanged but changed
+all 99 later reports. In the second control the first field required
+32 bits. A 31-bit limit rejected it before any field write or publication.
+The earlier steady sweep log printed the observer's default 400-byte
+capacity even though it had no such guest buffer. The
+\runlink{53196975927}{rebuild} corrected that reporting field.
+
+\subsection{Experiment 31. Reclaiming the last field}
+\label{sec:ring}
+If a successor only needs the current field, storing the full history
+wastes space. Reuse depends on when the previous value ceases to matter.
+Assume one outstanding transfer. The old owner has stopped, the receiver
+has a trusted matching checkpoint, and the disk cannot change during
+decoding. The receiver must reestablish the checkpoint before accepting
+another request. There is no requirement to replay an old field.
+
+\begin{theorem}[Worst-case provision for sequential reuse]
+For a fixed common capacity and locally determined widths, the minimum
+payload capacity is the maximum $k$ over the admissible cuts. For the
+32-bit model admitting generation zero it is exactly four bytes.
+\end{theorem}
+\begin{proof}
+At any chosen cut the previous inputs can be fixed. A field shorter
+than its conditional minimum would merge two incompatible next
+reports. In particular, the first write is independent of $x$ while
+the next stream can be any word. This alone requires 32 bits.
+
+For the converse let $M=\max k$. If $M=0$ no data are required.
+Otherwise store field bit $i$ at $(p+i)\bmod M$ for $0\le i<k$.
+A collision would imply two indices differing by a multiple of $M$,
+impossible for distinct indices in that interval. Read the selected
+positions and reconstruct the request before retiring the field.
+The new logical state contains every fact needed for the next step.
+Clear publication, free the buffer, advance the offset by $k$ modulo
+$M$ and prepare the new checkpoint before admitting input. Induction
+over completed transfers reestablishes the free-buffer invariant. For
+a non-byte-aligned $M$, physical allocation rounds up once.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.97\linewidth]{ring.pdf}
+\caption{A split field in a 32-bit word. Bits 0 through 3 of the
+payload occupy positions 28 through 31. The other five occupy positions
+0 through 4. No part of an earlier field is needed.}
+\label{fig:ring}
+\end{figure}
+
+The \tblob{ring.md}{38-boot suite} adds seven boots, six successful
+runs and one deliberately dirty buffer. Before input, each new boot
+exercises all 32 offsets and all 32 widths with three payloads, giving
+3,072 cases. Each tests placement against a rotated mask, refusal of
+a second append while published, extraction, release and guard integrity.
+These tests use synthetic masks. The subsequent live runs recover
+widths from the sectors. Additional tests refuse zero width, width 33
+and starting offset 32.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Trace & Boots & Transfers & Retirements & Split fields & Peak bytes\\
+\midrule
+Reference & 2 & 200 & 200 & 164 & 4\\
+Stress & 2 & 200 & 200 & 94 & 4\\
+Sweep & 2 & 200 & 200 & 98 & 4\\
+\midrule
+Total & 6 & 600 & 600 & 356 & 4\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The observer reads the sealed buffer before decoding and checks the
+free pattern again before every request. All 600 releases passed.
+The six complete runs matched the corresponding 101 reports and disk
+images in both starting orders. The dirty control changed a single
+byte of a free slot. The sender withheld publication and the successor
+exited with status 35 before the second input. Contents alone do not
+determine validity. A legitimate published field can equal the free
+pattern.
+
+The result describes four payload bytes, an eight-byte shared checkpoint
+and an additional four-byte test guard. Each successful transfer still
+requires a 512-byte sector read. The machine clears the slot after
+recovering into local state. A crash before the next checkpoint can
+destroy continuity. The result addresses sequential use, not durable
+publication or simultaneous owners. The
+\runlink{53198608368}{development run} and
+\runlink{53198935906}{fresh build on the main branch} agree on the
+seven new result rows. Their agreement is internal reproduction.

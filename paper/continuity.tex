@@ -1,0 +1,130 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable,graphicx}
+\usepackage[left=1.11in,right=1.11in,top=1.05in,bottom=1.05in,headheight=15pt,headsep=19pt,footskip=30pt]{geometry}
+\usepackage{microtype,xcolor,fancyhdr,titlesec,enumitem,xurl}
+\definecolor{ink}{HTML}{152B40}
+\definecolor{sea}{HTML}{00645F}
+\definecolor{slate}{HTML}{40556B}
+\usepackage[unicode,colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,
+pdftitle={The Mathematics of Computational Continuity},pdfauthor={Free Computation},
+pdfsubject={State minimization, residual information and operating system replacement},
+pdfkeywords={arbitration, observable equivalence, handoff, Theseus, state complexity},
+bookmarksnumbered,bookmarksopen,bookmarksopenlevel=1]{hyperref}
+\usepackage{bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{1.8pt plus .5pt}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.8em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\setcounter{tocdepth}{1}
+\titleformat{\section}{\color{ink}\Large\bfseries}{\color{sea}\thesection}{.7em}{}
+\titleformat{\subsection}{\color{ink}\large\bfseries}{\color{sea}\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\color{sea}\normalsize\bfseries}{\thesubsubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}The Mathematics of Computational Continuity}
+\fancyhead[R]{\small\sffamily\color{sea}Free Computation}
+\fancyfoot[L]{\footnotesize\sffamily\color{slate}Research preprint\quad / \quad 1 January 2027}
+\fancyfoot[R]{\normalsize\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\tlink}[2]{\href{https://github.com/freecomputation/theseus/tree/b500d973c4ea8d913245ba61effc57635f51029c/#1}{#2}}
+\newcommand{\tblob}[2]{\href{https://github.com/freecomputation/theseus/blob/b500d973c4ea8d913245ba61effc57635f51029c/#1}{#2}}
+\newcommand{\alink}[2]{\href{https://github.com/freecomputation/arbiter-synthesis/tree/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/#1}{#2}}
+\newcommand{\ablob}[2]{\href{https://github.com/freecomputation/arbiter-synthesis/blob/d5cb81881335ea91dc37a2e24f545a404a9ac0d7/#1}{#2}}
+\newcommand{\runlink}[2]{\href{https://github.com/freecomputation/theseus/actions/runs/#1}{#2}}
+\newcommand{\fcrot}{\operatorname{rotl}}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\pdfbookmark[0]{Title and abstract}{cover}
+\noindent{\sffamily\bfseries\color{sea}FREE COMPUTATION\hfill RESEARCH PREPRINT \quad 01 / 2027}\par
+\vspace{4pt}\hrule height .8pt
+\vspace{28pt}
+{\noindent\color{ink}\fontsize{32}{37}\selectfont\bfseries The Mathematics of\\Computational Continuity\par}
+\vspace{15pt}
+\noindent{\large\bfseries Free Computation}\hfill{\sffamily 1 January 2027}\par
+\vspace{20pt}
+\noindent{\sffamily\bfseries\color{sea}ABSTRACT}\par\smallskip
+\noindent A successor can finish a calculation with the right sum while giving
+the wrong answer to every request after the handoff. We ask which
+distinctions between earlier executions must survive so that every
+permitted continuation gives the required observations. We apply
+deterministic state minimization to arbitration with exhausted permissions,
+to unfinished operations and to live replacement of a controller.
+We give exact state counts, bounds on the shortest experiment that reveals
+a difference, and a procedure that generates a handoff implementation
+with independently checkable witnesses.
+
+For a bounded network endpoint we prove a 176-bit continuation bound
+given the application context. For a two-task machine we obtain
+42 bits for a private ready report across 100 cuts. With a previous
+checkpoint and a completed disk write, a different question admits a
+per-observation solution. Carry propagation tells us exactly which
+request bits the disk leaves unresolved. The resulting code uses
+one to 32 bits in the tested workloads.
+
+Two freestanding kernels exchange control in QEMU. We compare their
+reports, disk images and physical handoff fields with a separate
+observer. Across 1,200 valid packed transfers the fields have no
+intervening padding. A further 600 transfers reuse four payload bytes.
+We prove why the sum of the field widths governs the retained online log
+while the maximum governs a single reusable buffer. Finally we give
+conditions under which integer widths have a continuum of limiting
+rates, and a restriction that rules out interior limits.
+\vfill
+\hrule\smallskip
+\noindent{\small\sffamily\color{slate}Systems and automata theory\hfill
+\href{https://freecomputation.org/}{freecomputation.org}}\par
+\noindent{\small\sffamily\color{slate}Evidence through Experiment 31\hfill
+\href{https://github.com/freecomputation/theseus}{Theseus}\quad
+\href{https://github.com/freecomputation/arbiter-synthesis}{Arbiter synthesis}}\par
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\medskip
+\noindent{\sffamily\bfseries\color{sea}HOW TO READ THE RESULTS}\par
+\smallskip
+\noindent For a bound, first identify the observer and what the receiver
+already knows. For a measured result, check the equipment and the
+negative control. The number of bits, the bytes allocated, and the amount
+of work done to decode them are separate quantities.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Question & Context given to the receiver & Result\\
+\midrule
+Disk position alone & Eight-sector device model & 3 bits\\
+Ready pair & Generation known, 7--100 & 35 bits\\
+Ready triple & Generation unknown, 1--100 & 42 bits\\
+Endpoint continuation & Application receipt and context & 176 bits\\
+Missing input & Previous state, command, sector & 1--32 bits\\
+One reusable residual & Same context, one outstanding & 4 bytes\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent\small This preprint consolidates the authors' project reports and
+earlier proofs. Links in the text lead to source, logs, proof files and
+reproduction instructions. Reported runs use distinct contracts and
+cannot be combined into a claim about one all-purpose machine.\normalsize
+\clearpage
+\input{introduction}
+\input{arbitration}
+\input{retention}
+\clearpage
+\input{systems}
+\input{handoff}
+\input{residuals}
+\input{limits}
+\input{references}
+\end{document}

@@ -1,5 +1,7 @@
 # theseus
 
+**[The Mathematics of Computational Continuity](paper/continuity.pdf)** · Free Computation · [reading guide and source](paper/) · [research index](https://freecomputation.org/#research)
+
 [download theseus.iso](https://raw.githubusercontent.com/freecomputation/theseus/main/downloads/theseus.iso) · [boot in QEMU](boot/) · [SHA-256](downloads/theseus.iso.sha256)
 
 [experiment 31 · reclaiming the residual](ring.md) · [38-boot results](ring-results.txt)

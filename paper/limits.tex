@@ -1,0 +1,158 @@
+\section{Discrete fields and a continuum of limiting rates}
+\label{sec:limits}
+A single execution produces a finite sequence of integer widths.
+Asking whether it has a continuum of measurements would be a category
+error. There are, however, several distinct ways to take a limit.
+The sequence of word sizes may grow, or one may hold the word size
+fixed and repeat independent trials. The result depends on which
+parameters may change.
+
+\subsection{Increasing the word width}
+For $n\geq1$ write $k_n=n-\sum_{i=0}^{n-2} y_i$ as in
+Theorem~\ref{thm:fiber}. Every width in $\{1,\ldots,n\}$ is possible.
+For $k=n$ take $d=0$. Otherwise take $d=1$ and
+$x=2^{n-k-1}-1$. Adding one changes the lowest $n-k$ bits, all below
+the top position. This attains $k$. Merely selecting unrelated examples
+for different $n$ would leave open whether an earlier input has to be
+changed each time a new bit becomes available.
+
+\begin{theorem}[Consistent prefixes]\label{thm:continuum}
+For any $\alpha\in[0,1]$ there exist two fixed infinite sequences of
+bits, read low bit first, whose first $n$ entries give a known addend
+$d^{(n)}$ and witness $x^{(n)}$ satisfying
+\[
+ \left|k_n/n-\alpha\right|\leq 1/n \qquad(n\geq1).
+\]
+Consequently the set of attainable limits is exactly $[0,1]$.
+\end{theorem}
+\begin{proof}
+Put $F(m)=\lfloor \alpha m\rfloor$. Set $x_i=0$ and
+$d_i=1-(F(i+1)-F(i))$. Consecutive floor values differ by zero or one.
+The observation at width $n$ equals the first $n$ bits of $d$. By
+telescoping, its first $n-1$ bits contain $n-1-F(n-1)$ ones. Hence
+\[
+             k_n=1+F(n-1),\qquad
+             k_n-n\alpha=1-\alpha-\{\alpha(n-1)\},
+\]
+where braces denote fractional part. The last expression has absolute
+value at most one. Every fraction lies in $[0,1]$, so no other limit
+is possible. Byte rounding adds at most $7/n$ to the fraction.
+\end{proof}
+The zero input supplies a reachable observation. It is not promised
+to the receiver. If the receiver were told the input was always zero,
+there would be no missing input to resolve. The decoder in the theorem
+must still work for every input giving that same observation.
+
+\begin{proposition}[Fixed ordinary addend]
+If the known addend is one fixed nonnegative integer truncated to each
+width and the input is a consistent bit sequence, the only possible
+limits of $k_n/n$ are zero and one.
+\end{proposition}
+\begin{proof}
+Above the highest nonzero addend bit, a zero carry stays zero. A one
+carry persists only through ones in the input. Thus it either stops
+forever or persists forever. Since $y_i=d_i\oplus c_i$, the observation
+is eventually constant. A finite prefix contributes a vanishing fraction.
+\end{proof}
+
+For $d=0$ only the limit one occurs. For $d=1$ the all-ones input gives
+zero and the all-zero input gives one. In particular, the interior
+limits in Theorem~\ref{thm:continuum} do not arise merely by widening
+a fixed small generation under this consistency condition.
+
+\begin{center}\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Target fraction & $n=8$ & $n=32$ & $n=256$ & $n=4{,}096$\\
+\midrule
+$0$ & 1 & 1 & 1 & 1\\
+$1/3$ & 3 & 11 & 86 & 1,366\\
+$1/\sqrt{2}$ & 5 & 22 & 181 & 2,896\\
+$1$ & 8 & 32 & 256 & 4,096\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Entries are the required numbers of bits. The
+\tblob{exchange/rates.py}{integer checker} computes
+$\lfloor m/\sqrt2\rfloor$ as the integer square root of
+$\lfloor m^2/2\rfloor$. It checks each prefix through 4,096 bits and
+enumerates all 349,524 pairs across widths one through nine. These
+checks overlap the earlier 87,380 pairs. They are not additional
+independent trials.
+
+\subsection{Holding the word width fixed}
+Use independent 32-bit trials. In trial $j$ choose the 32-bit case
+$d=0$ if $F(j)-F(j-1)=1$, otherwise the one-bit case $d=1$ with
+witness $x=\mathtt{0x7fffffff}$. The witness identifies an observation
+and is not given to the decoder. The total for the first $N$ fields is
+$N+31F(N)$ bits. Division by $N$ gives a limiting mean of $1+31\alpha$
+bits. One final byte rounding adds at most $7/N$ bits per trial.
+
+For the two measured 100-handoff workloads, an analogous calculation
+is possible without varying the order inside either workload. A
+concatenation with limiting fraction $\alpha$ of reference runs and
+the rest stress runs has a limiting mean of
+\[
+          (1-\alpha)16.39+\alpha\,27.49
+          =16.39+11.10\alpha
+\]
+payload bits per handoff. This statement assumes we continue packing
+across workload boundaries. The QEMU runner starts afresh. If instead
+we retain each run in its own byte-rounded log the two endpoints become
+$8(205)/100=16.40$ and $8(344)/100=27.52$.
+
+The distinction between mean and peak is substantive. A sequence can
+have a limiting mean of one bit yet still contain a 32-bit decision.
+For example, use the long case at square-numbered trials and the short
+case elsewhere. There are $\lfloor\sqrt N\rfloor$ long fields through
+$N$. Their contribution above one bit per trial vanishes as
+$31\lfloor\sqrt N\rfloor/N$. The first long field already requires
+the full provision. No finite observation here establishes a literal
+continuum of machine states or a method for computing arbitrary reals.
+
+\section{Implications and boundaries of the evidence}
+\label{sec:end}
+\subsection{Three questions for a replacement protocol}
+\paragraph{Which obligations survive?}
+A right to begin work and an obligation to complete work have separate
+lifetimes. An expired right can affect later decisions even after an
+operation has ended. In a connection, a delivered input and a packet
+awaiting acknowledgment impose different obligations. The observer
+must distinguish these events before a state count can be meaningful.
+
+\paragraph{What can be inferred at the decision point?}
+The disk position needs three bits if the task and generation are
+known. A pre-dispatch report needs 42 under the private contract.
+A read permitted before that report changes the available evidence.
+An exact capacity statement must say when that read is allowed, what
+it returns and what earlier checkpoint is trusted. The observer cannot
+both deny the read and credit its information.
+
+\paragraph{When can a representation be reclaimed?}
+A four-byte ring suffices only because the next field cannot arrive
+while its predecessor remains outstanding. For a set of independent
+simultaneously live fields with widths $k_1,\ldots,k_m$, fixing all
+shared context leaves $\prod_i2^{k_i}$ possible tuples. If the observer
+can demand every component before any can be discarded, the same
+collision argument requires at least $\sum_i k_i$ bits. This is an
+information bound under independence. Shared history, synchronization
+and crash recovery can change the storage problem. The experiments
+establish neither an allocator for arbitrary overlapping lifetimes nor
+a persistent commit protocol.
+
+\subsection{What would falsify the implementation claim?}
+One mismatched committed report, an omitted read, a write to the wrong
+sector, a repeated effect, or publication before a former owner is
+excluded can be decisive even if a final digest matches. The controls
+in this paper target these failures separately. Conversely, a valid
+code substitutes one permissible history for another if its contents
+are changed consistently. Minimum state does not certify provenance.
+Physical hardware, asynchronous I/O, power loss, competing processors
+and general operating-system workloads require additional experiments.
+The hardware milestone remains open.
+
+The strongest conclusion supported by the program is operational.
+For a fixed contract we can sometimes count the distinctions a successor
+owes, construct a representation meeting that count and observe its
+use in a running machine. The last field may be forgotten when its
+consequences are recoverable from the state that has replaced it.

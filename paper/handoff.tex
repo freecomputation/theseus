@@ -1,0 +1,261 @@
+\section{A live connection after the sender disappears}
+\label{sec:tcp}
+
+\subsection{Experiment 23. The outstanding report}
+The endpoint has sent report $g$ but has not polled for its acknowledgement.
+Its successor may owe the peer an exact retransmission. It also holds
+a complete next request. Those input bytes may already have been
+acknowledged, so a replacement cannot assume it will receive them again.
+The \tlink{minimal-tcp}{bounded TCP study} asks which of these bytes can
+be regenerated.
+
+Fix $1\leq g\leq 100$, the alternating role, a 32-byte receipt and the
+previously served request. The fixture fixes addresses, server port 9070,
+header layout and handshake rules. The new pump starts with a fresh poll
+budget. The observer sees outgoing packets and the request promoted for
+delivery. Both sides receive identical future polls, frames and calls.
+We exclude pre-cut traffic, retry telemetry and real time from this
+observer. No counter, seal, packet log, peer query or memory alias supplies
+uncharged history to the decoder. This contract is deliberately narrower
+than TCP as standardized in RFC~9293 \cite{tcp}.
+
+\begin{theorem}[Endpoint continuation]
+For this contract let $p$ vary over all nonzero 16-bit peer ports, $I$ over
+all peer SYN sequence values, and $q$ over all lowercase 32-digit
+hexadecimal requests other than the last served one. If these choices
+vary independently, then the exact fixed width of the endpoint
+continuation is 176 bits.
+\end{theorem}
+\begin{proof}
+The fixture permits a changed port and SYN with corresponding changes
+to later wire cursors. The receipt excludes all three variables, the
+queue is separate and the predicate on the request excludes only the
+previous one. Thus there are
+\[
+            (2^{16}-1)2^{32}(2^{128}-1)
+\]
+possibilities. Keep the incoming link quiet until retransmission.
+The destination port is $p$. The acknowledgment is
+$R=I+1+39+32g$ modulo $2^{32}$, accounting for the SYN, hello and
+requests. At fixed $g$ this is a permutation of $I$. When both header
+fields agree but $q$ differs, the promoted request distinguishes the
+states. The count divided by $2^{176}$ is
+$(1-2^{-16})(1-2^{-128})>1/2$, ruling out 175 bits.
+
+Transmit $p,R$ and the 16 bytes obtained from the hexadecimal pairs
+of $q$. Invert the offset to obtain $I$. The server initial sequence
+is $I\mathbin{\mathrm{xor}}\mathtt{0x74637031}$. Its next cursor is
+that value plus $1+69g$ modulo $2^{32}$. Subtracting 69 locates the
+unacknowledged segment. Three decimal digits for $g$, the role letter,
+64 receipt digits and one line feed reproduce the payload. All subsequent
+pump decisions now have identical inputs, so induction on polls proves
+the upper bound.
+\end{proof}
+
+If the peer port and SYN are independently available, only 128 bits
+remain. If only the first retry header is observed, 48 suffice and are
+necessary. An independent, observable server sequence adds 32 bits.
+If a fixed history rules out $g$ earlier requests, replace $2^{128}-1$
+by $2^{128}-g$. The width remains 176 for the tested range. These are
+counts under modified contracts, not measurements of the state of an
+arbitrary TCP connection.
+
+\subsection{Reconstruction and failure controls}
+An offline format saved the report and 16 bytes of hexadecimal expansion,
+reducing 460 bytes to 375. Packing the earlier request and dropping its
+terminator, a copied generation, four redundant words and three alignment
+bytes saved another 37. The live 338-byte format uses 108 bytes for the
+generation and task frames, 22 for the endpoint continuation, 16 for the
+served request, 96 for the receipt and memory digests, four for retries
+and 92 for native registers, offsets and the original seal. The surrounding
+mailbox fell from 504 to 384 bytes. The receiver still reconstructs
+460 bytes. Only the 22-byte component is proved minimal.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Capture & Peer port & Wire state (B) & Repeats, server/client & Matches\\
+\midrule
+Capstone first & 48311 & 460 & 5/3 & 100\\
+Capstone repeat & 39679 & 460 & 5/3 & 100\\
+Capstone partial output & 43461 & 460 & 7/4 & 100\\
+Compact live & 40799 & 338 & 5/3 & 100\\
+Compact partial output & 34027 & 338 & 5/3 & 100\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Here the state size refers to the internal transfer record. Each capture
+contains one connection, 100 transfers and 101 reports. Both decoders
+reconstructed every byte of all 500 archived records. In the first
+compact run the observer recorded 317 packets, one SYN, one SYN-ACK,
+no FIN or reset and three rollbacks. After the outgoing slot was cleared,
+the successor reproduced the dropped IPv4 datagrams for reports
+1, 25, 50, 75 and 100. Linux repeated requests 18, 52 and 88 with the
+same sequence and payload.
+
+In that run, 39 interrupted program counters were observed, yet no output
+bytes had been produced by switch 100. The separate partial-output test
+delayed arming the timer until there was a prefix. It observed 20 addresses
+and the same 16,386 bytes at every cut. Both finished with all 131,118
+expected bytes. The partial run demonstrates preservation of that
+prefix, not progress between those observations. Flipping one bit in
+either the queued input or the receive cursor before the outer digest
+caused a seal failure on retry before retirement. See the
+\tlink{minimal-tcp/results}{captures and controls} and
+\runlink{53109937752}{guest validation}.
+
+\section{Observable equivalence in a two-task kernel}
+\label{sec:model}
+\subsection{Experiment 24. What counts as an observation?}
+Now change workloads. A serial peer supplies a word $x$ and a command
+bit $b$ on each round. It first reads a ready report $(g,w,c)$ containing
+generation, stream word and logical sector. The first 100 rounds execute
+40 instructions each of the sum task, then the last executes three. The
+other task updates its stream by
+\[
+ w'=\fcrot_{32}(w,5)\oplus((x+g)\bmod 2^{32}).
+\]
+Both tasks use the old $g$. Increment $g$ once. Starting at $c$, issue
+$1+b$ sector writes with wraparound, flush and read back. The next
+cursor is $c'=(c+1+b)\bmod 8$. The raw driver state is $2c'+b$.
+Eight 512-byte sectors lie at logical block addresses 8 through 15.
+At each round the observer receives the resulting task body and cursor
+and can inspect the disk. A known reset supplies the initial state.
+
+Write $a$ for the new sum register and $j$ for the sector index. With
+products truncated to 32 bits, the sector begins with
+\begin{equation}\label{eq:seed}
+  F_j=((g+1)\cdot\mathtt{0x01010101})\oplus a\oplus w'\oplus x
+          \oplus(j\cdot\mathtt{0x9e3779b9}).
+\end{equation}
+Word $i$, $0\leq i<128$, equals
+$\fcrot_{32}(F_j,i\bmod 32)\oplus i$ in little-endian order.
+
+\begin{theorem}[Finite trace equivalence]
+For every legal finite script, erase the successful transfers and the
+precommit failures which preserve all logical state and visible effects.
+The switching and uninterrupted versions of this model give equal
+reports, disk images and final logical states.
+\end{theorem}
+\begin{proof}
+Project the raw driver state by integer division by two. Discard owner
+identity and schedule order. One device step starts at the projected
+cursor, and division projects its result to $(c+1+b)\bmod 8$ independently
+of the old low bit. Each task writes a component disjoint from the
+other, and both read the same generation. Their two orders therefore
+produce identical bodies. Equation~\eqref{eq:seed} gives the same
+sector data in each case. A transfer restoring $2c$ preserves the
+projection. The arithmetic component is a function of generation alone
+by induction from reset, so reconstruction from $g$ preserves it as well.
+Proposition~\ref{prop:simulation} applies, including multiple transfers
+at one cut.
+\end{proof}
+
+\begin{theorem}[Capacity before the next input]\label{thm:ready}
+If the receiver cannot inspect disk or any other historical evidence
+before the ready report, the minimum fixed width at known generation
+$g\in[1,100]$ is $32+\lceil\log_2\min(g+1,8)\rceil$. For the union of
+all 100 cuts with $g$ also private, it is 42 bits.
+\end{theorem}
+\begin{proof}
+After $g$ requests of which $t$ commanded two sectors the cursor is
+$(g+t)\bmod 8$. Each $0\le t\le g$ occurs, giving $m_g=\min(g+1,8)$
+positions. Regardless of the commands, the last word can force any
+target $u$ from the previous stream $v$ by choosing
+$x=(u\oplus\fcrot_{32}(v,5))-(g-1)$ modulo $2^{32}$. All $2^{32}m_g$
+pairs are therefore reachable and immediately distinguishable. Their
+rank gives a matching upper bound. For $g\ge7$ the width is 35.
+
+Across the cuts the generation itself distinguishes reports. The count is
+\[
+      (2+3+4+5+6+7+94\cdot8)2^{32}
+      =779\cdot2^{32}=3{,}345{,}779{,}523{,}584 .
+\]
+It exceeds $2^{41}$ and fits in $2^{42}$. Let $A_g=\sum_{i=1}^{g-1}m_i$.
+Then $(A_g+((c-g)\bmod8))2^{32}+w$ uses every integer from zero to
+one less than this count. Its high part determines a unique generation
+interval and cursor rank. Its low word gives the stream. Alternatively
+use seven, three and 32 bits directly.
+\end{proof}
+
+\noindent
+\tblob{equivalence/Simulation.lean}{Simulation.lean} and
+\tblob{equivalence/Private.lean}{Private.lean} check the abstract
+simulation and private capacity arguments. The
+\tblob{equivalence/run.txt}{host cross-check} closed 3,136 control
+states, 6,272 transfer edges and 6,208 request edges. It compared
+111,744 dispatches, 3,290 single-bit omissions and 4,674 dense paths.
+Sixteen host traces included 1,204 transfers, 1,616 prefixes and 2,424
+sector readbacks. Closure is exhaustive on the control projection.
+The word-level Rust tests are sampled. The proof does not verify a
+compiled machine image.
+
+\subsection{Experiments 25--27. A generated device code in two kernels}
+The compiler in Section~\ref{sec:retcompiler} identifies eight position
+classes among 16 raw device states. Each pair with the same cursor has
+identical future sectors, whereas differing cursors cause different next
+accesses. A three-bit index and canonical raw value $2c$ suffice.
+Both builds use this module. The arithmetic reconstruction, coordinator,
+allocator, drivers and task code are handwritten.
+
+At a live generation $g$, exactly $n=10g$ additions have finished.
+The descending terms are $1000,999,\ldots,1001-n$. The loop executes
+an addition and a prefix XOR before subtracting. After initialization
+and $40g$ steps it is just before the next subtraction. Its program
+counter is 4, the halt flag is zero and the first three registers are
+$1001-n$, 1 and $n(2001-n)/2$. The fourth is the XOR of the first
+$n$ prefix sums. These assertions follow by induction over the
+four-instruction loop. A table indexed by generation stores the 101
+relevant XOR values. The code compares the reconstruction with the
+outgoing state before committing a compact handoff.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Component & Kernel A & Kernel B\\
+\midrule
+Region base & \texttt{0x200000} & \texttt{0x400000}\\
+Image installation & Forward, then state & State, then reverse\\
+Allocation & Low first & High first\\
+Identity map & 4 KiB pages & Four 4 MiB pages\\
+Task order & Arithmetic first & Stream first\\
+Serial readiness & Holding register ready & Transmitter empty\\
+IDE & Single sector, 16-bit & Grouped, 32-bit, split at wrap\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The \tlink{exchange}{kernel exchange} alternates two independently linked
+builds of one freestanding Rust source in a single x86 VM. The successor
+takes a new stack and page tables. It clears the previous 512 KiB slot
+and verifies zeros. The peer checks physical memory and registers before
+each input. Code templates, firmware context, serial endpoint, disk and
+controller survive. This is neither a secure-erasure test nor a switch
+between arbitrary host operating systems.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Boot & Handoffs & Writes & Reads & Outcome\\
+\midrule
+A, steady & 0 & 159 & 159 & Reference\\
+B, steady & 0 & 110 & 110 & Identical\\
+48 bytes, A first & 100 &132&132& Identical\\
+48 bytes, B first & 100 &137&137& Identical\\
+16 bytes, A first & 100 &132&132& Identical\\
+16 bytes, B first & 100 &137&137& Identical\\
+Damaged check word &0&1&1& Rejected\\
+Changed stream &100&132&132& 100 divergent reports\\
+Changed cursor &100&129&129& 100 divergent reports\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Counts are commands excluding flushes. Each full run transferred 159
+sectors or 81,408 bytes in each direction. Both valid formats matched
+each steady kernel at all 101 reports and disk images. The short format
+uses two payload words, a check word and a tag. Its payload has 42
+meaningful bits and 22 padding bits. The two semantically altered
+messages were sealed consistently. At report 2, all runs still showed
+19,810, but the altered stream was \texttt{67e8761c} instead of
+\texttt{67e8760c}. The altered cursor wrote sector 2 instead of 1.
+All three reached 500,500. This is the discrepancy that opened the paper.

@@ -1,0 +1,553 @@
+\section{From a committed instruction to a live system}
+\label{sec:systems}
+A suspended computation poses three distinct questions. Which instruction
+comes next? Who may execute it? Which effects of its predecessors can
+another observer already see? We first isolate these questions in a
+machine with no I/O. We then put files, in-flight messages, kernel
+replacement and unfinished writes back into the experiment. The choice
+of observer changes at each step. A measurement of a later, richer
+contract cannot be inferred from a pass under an earlier one.
+
+The Continuous Computation Machine (CCM) has its own four milestones.
+The Continuous Systems Machine (CSM) begins the systems sequence at
+milestone 1. Theseus continues it from 8. The links below pin the records
+used for this chapter. Each record identifies its underlying tests,
+source revisions and reproduction procedure. Unless stated otherwise,
+guest results describe QEMU software emulation. We report archived runs,
+including their negative controls. Experiments with different inputs,
+surviving components or observation points are separate trials.
+
+\subsection{CCM. Agreement under interruption and retry}
+\label{sec:ccmproof}
+
+The \href{https://github.com/freecomputation/theseus-ccm/blob/5032f0abdbc0906b741af3aea69cc1dbcc0f10dc/docs/machine.md}{version 1 machine}
+has an immutable program, four 64-bit registers, an instruction index,
+a halt flag and a committed instruction count. Its seven instructions
+load an immediate, add, subtract, XOR, branch on nonzero, yield or halt.
+Arithmetic wraps modulo $2^{64}$. Yield and halt each count once. No
+clock, random source, system call or file can affect a step. A 136-byte
+record comprises eight format bytes, a 32-byte program digest, 16 bytes
+of identity, an eight-byte count, four bytes each for the index and flag,
+32 bytes of registers and a 32-byte checksum. Structural validation
+alone cannot establish that the state came from the intended execution.
+
+\begin{proposition}[Agreement at equal committed counts]
+Fix the program, a trusted starting checkpoint $x_0$ and one ordered
+publication history. Let $D$ be a deterministic instruction step.
+If every accepted ticket names the current checkpoint and serialization
+round trips exactly, then each checkpoint at relative count $n$ has
+state $D^n(x_0)$. Any two schedules reaching that count agree in every
+state byte under the same canonical encoding. An earlier ticket stays
+stale after a positive advance.
+\end{proposition}
+\begin{proof}
+A slice ending after $k$ actual steps returns $D^k(x)$ by induction
+on the available budget. Exhaustion or an already halted state returns
+$x$ with zero steps. A yield takes one step and returns. Otherwise
+the first step leaves a smaller budget and the induction hypothesis
+applies. Thus a publication from $D^n(x_0)$ produces
+$D^k(D^n(x_0))=D^{n+k}(x_0)$. Pauses and rejected tickets leave the
+invariant unchanged. Induction over publications proves agreement.
+Counts never decrease, so a strictly older count cannot become current
+again. This requires exclusion of wraparound, forks and rollback.
+\end{proof}
+
+The distinction between requested and committed work is essential.
+For the program \texttt{YIELD, HALT}, one budget of two stops at the
+yield. Two budgets of one reach halt. Both schedules request two
+instructions.
+
+\paragraph{Crash cuts.}
+Let $a$ denote the recovered record and $b$ its strictly advanced
+successor. A single writer atomically replaces a 272-byte journal
+with $(a,b)$, then replaces the exported record with $b$. With valid
+records and atomic replacements, interruption before the first replacement
+leaves the previous recoverable state $a$. In the two later cases
+the export is respectively $a$ or $b$, and the journal identifies $b$
+as committed in either case. A retry for $a$ therefore either computes
+$b$ again or encounters a stale input with $b$ already present.
+This proves the redelivery result for a positive budget from a runnable
+state. The \href{https://github.com/freecomputation/theseus-ccm/blob/5032f0abdbc0906b741af3aea69cc1dbcc0f10dc/proof/Continuity.v}{Coq development}
+checks the abstract path, publication, stale-ticket and recovery arguments.
+It assumes a faithful step and atomic storage model. Physical crash
+consistency, correctness of the Go implementation and eventual progress
+require separate evidence.
+
+\paragraph{Reference calculation.}
+The main program sums from 1,000 down to 1. After $n$ additions the
+partial sum is $S_n=n(2001-n)/2$, since consecutive terms differ by
+one. After $n$ corresponding XOR instructions the fourth register is
+$\bigoplus_{i=1}^{n}S_i$. Two initial instructions, four instructions
+per iteration and one halt give 4,003 steps. The final index is 6
+and the registers are $(0,1,500500,207088)$. A checker must account
+for a cut between the addition and the XOR. Other trials deliberately
+vary the initial integer or insert a yield.
+
+\paragraph{CCM 1 and 2. Handoff and recovery.}
+In the \href{https://github.com/freecomputation/theseus-ccm/blob/5032f0abdbc0906b741af3aea69cc1dbcc0f10dc/docs/milestone-1.md}{first trials},
+Linux amd64 produced step 777. A fresh Linux guest completed the run.
+NetBSD 11.1 amd64 reached 2,156 and a fresh worker reached 4,003.
+A separate route from 2,156 using Linux user-mode emulation reached
+2,489 on ARM64, 2,933 on i386 and 4,003 on big-endian s390x. All
+136 bytes matched at each check. Windows, macOS and Ubuntu also replayed
+the captured state. FreeBSD and OpenBSD were cross-builds only.
+The \href{https://github.com/freecomputation/theseus-ccm/blob/5032f0abdbc0906b741af3aea69cc1dbcc0f10dc/docs/milestone-2.md}{recovery trials}
+used budgets of 333 on Linux and NetBSD. In a loopback SSH trial an
+amd64 reply for the advance from 777 to 1,977 was discarded. ARM64
+recomputed it, i386 reached 3,177 and s390x reached 4,003. Dropping
+an uncommitted reply can cost computation even when logical progress
+is preserved.
+
+\paragraph{CCM 3. Publication under failover.}
+Each of \href{https://github.com/freecomputation/theseus-ccm/blob/5032f0abdbc0906b741af3aea69cc1dbcc0f10dc/docs/milestone-3.md}{three Linux VMs}
+ran an etcd voter on a private disk. After initial progress at step 10,
+isolation of the first owner and loss of the second VM led to observed
+successor counts of 40 and 150. After an outage the cluster recovered
+step 170 and all voters eventually exported step 4,003, revision 38.
+A separate test changed owner while holding the input revision fixed.
+The former owner's publication failed. This tests a distinction the
+count invariant alone cannot enforce. A later replay recovered step
+420 and ended at revision 62. Both reads failed without quorum in
+that replay. The machines shared a physical host.
+
+\paragraph{CCM 4. Independent checks.}
+The \href{https://github.com/freecomputation/theseus-ccm/blob/5032f0abdbc0906b741af3aea69cc1dbcc0f10dc/docs/milestone-4.md}{agreement suite}
+combined $10^3$ programs with the $2^7$ ordered partitions of a budget
+of eight. Shared prefixes gave 255,000 full checkpoint comparisons
+and restores across 128,000 schedules. A synthetic meter accumulated
+17,280 five-second readings, yielding 43,200,000 mJ or 12 Wh. All
+24 discarded replies led to stale retries. Killing a writer after
+journal publication recovered step 123. A separate test rejected a
+checksummed but incorrect arithmetic result. These observations test
+the implementations beneath the proof assumptions.
+
+\subsection{CSM 1--7. What a live resource adds}
+
+\paragraph{1. Service state.}
+A \href{https://github.com/freecomputation/theseus-csm/blob/fcd319578a068da66b57a42c2ddef87a1318efef/tests/results.md}{supervisor}
+serialized requests, retained connections and tested a candidate by
+importing and re-exporting the sequence and total. The two workers
+represented the total as a 64-bit integer or two 32-bit words with
+carry. Each Linux guest (one and four virtual CPUs) and a single-CPU
+NetBSD guest passed 2,000 additions interleaved with 20 replacements.
+The expected total $250\sum_{i=1}^{8}i=9{,}000$ and the intermediate
+sequence were checked. Other tests covered queued input, a partial
+request and candidate failure. The supervisor remained the point of
+serialization.
+
+\paragraph{2. Device state.}
+The \href{https://github.com/freecomputation/theseus-csm/blob/fcd319578a068da66b57a42c2ddef87a1318efef/tests/milestone-2.md}{block trials}
+retained the open backing store, original handle and progress of
+one pending request. Each of three guests recorded 20 partial-transfer
+swaps, eight queued swaps and one external swap. Each Linux guest
+also recorded ten changes on the network block device path, giving
+$3(20+8+1)+20=107$ successful user-space driver changes. An 8,192-byte
+write and matching read exposed intermediate prefixes. A queue test
+required 66 ordered replies. Underlying kernel drivers remained loaded.
+
+\paragraph{3. Shared resources.}
+In \href{https://github.com/freecomputation/theseus-csm/blob/fcd319578a068da66b57a42c2ddef87a1318efef/integration/results.md}{two Linux guest trials}
+a trusted controller transferred shared memory and a virtual NVMe
+disk. For the ordinary budget run the five accepted counts were
+777, 1,288, 2,181, 2,304 and 4,003. The yield variant produced 3,
+514, 1,407, 1,530 and 4,004. At epoch 8 the writer flushed the disk
+but stopped before publishing to memory. The controller waited for
+its VM to exit. The next owner at epoch 9 resumed generation 4,
+reproduced the staged bytes and matched the continuous result.
+A surviving disk write alone did not authorize a new generation.
+
+\paragraph{4 and 5. Linux kernel change.}
+The primary VM used \texttt{kexec} between Debian Linux 6.12.107
+and 6.12.117. The
+\href{https://github.com/freecomputation/theseus-csm/blob/fcd319578a068da66b57a42c2ddef87a1318efef/integration/kernel-results.md}{first three trials}
+validated CCM. The
+\href{https://github.com/freecomputation/theseus-csm/blob/fcd319578a068da66b57a42c2ddef87a1318efef/integration/native/results.md}{other two}
+added a parent and child using CRIU 4.1.1. The clock ran from the
+switch request to successor readiness, excluding full workload
+restoration. The rows therefore measure one interval within the pause.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Trial & Linux patch level & Ready (s) & Final steps\\
+\midrule
+Direct & $107\to117$ & 21.311 & 4,003\\
+Reverse & $117\to107$ & 24.943 & 4,003\\
+Peer advances & $107\to117$ & 21.376 & 4,004\\
+Process tree & $107\to117$ & 12.865 & 4,003\\
+Process tree & $117\to107$ & 19.257 & 4,003\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the rolling trial the peer completed 33 slices of 32 instructions
+before the successor notification and another during handback. Each
+native trial used a 300,032-byte process image. PIDs 5000 and 5001
+resumed at offsets 1,234. The tests compared heap and stack fingerprints
+over 65,536 and 4,096 bytes, respectively, and output for 8,192 input
+bytes followed by a new 32-byte challenge. All five final CCM records
+matched their own continuous references.
+
+\paragraph{6 and 7. Across kernel families.}
+The \href{https://github.com/freecomputation/theseus-csm/blob/fcd319578a068da66b57a42c2ddef87a1318efef/integration/bridge/results.md}{resource bridge}
+alternated Linux and NetBSD in both starting orders, five handoffs per
+run. A duplicated descriptor pair shared a cursor that moved from 13
+to $13+6(32)=205$. The tests checked all 256 file bytes, mode 0640
+and pending pipe data. Both systems rejected a changed mirror, altered
+pipe data and a partially occupied next slot.
+The \href{https://github.com/freecomputation/theseus-csm/blob/fcd319578a068da66b57a42c2ddef87a1318efef/integration/continuation/results.md}{native continuation}
+added an amd64 instruction pointer, registers, stack and data page at
+cooperative yields. All twelve 12,288-byte images matched the model.
+The receiving processes used local syscall adapters. Each final file
+had 48 bytes. These trials retained both guest kernels.
+
+\subsection{Theseus 8--10. Inputs, instructions and sockets}
+
+\paragraph{8. Unchanged sources and pinned binaries.}
+The \href{https://github.com/freecomputation/theseus/blob/a850ff42233015eaa0f935ddb739982feb20a6e0/docs/results.md}{compression trial}
+linked unchanged \texttt{zpipe} and zlib 1.3.1 sources with a custom
+runtime. The first pause occurred at byte 32,771, three bytes into
+a third 16 KiB block. The next process had to finish that same read
+with the stack, heap, registers and dictionary in a 512 KiB arena.
+Two 196,232-byte inputs, random and repetitive, produced 196,298
+and 26,151 compressed bytes respectively. Both streams matched an
+uninterrupted execution across five transfers each. Decompression
+recovered every input byte. Twelve commits included twelve driver
+swaps. A fault series rejected changed input, a corrupted arena and
+a mismatched mirror without changing the 8 MiB test disk.
+
+The \href{https://github.com/freecomputation/theseus/blob/a850ff42233015eaa0f935ddb739982feb20a6e0/stock/results.md}{pinned utilities}
+removed relinking by supplying selected library calls to two unmodified
+NetBSD 11.1 binaries. Across five changes each, \texttt{wc} reported
+6,886 lines and 23,779 words, and \texttt{cksum} returned 1509495217
+on its own input. Both processed 196,232 bytes. A separate test retired
+each sender VM and its scratch disk before booting its successor.
+The checksum 4276460153 matched the controller's independent calculation.
+A trusted host retained the verified checkpoint between guests.
+
+\paragraph{9. Replacing a whole guest image.}
+One VM alternated prepared Linux and NetBSD images around a separate
+work disk. Each \href{https://github.com/freecomputation/theseus/blob/a850ff42233015eaa0f935ddb739982feb20a6e0/docs/swap.md}{workload}
+made five application handoffs. Initial checks and additional restores
+for controls account for the higher counts below. The 21 restores
+passed. The median stop-request to verified reply interval was 1.647 s
+(range 0.765--2.832 s), excluding application resumption, grants and
+disk comparison. Distinct fixture inputs explain the different utility
+results from milestone 8.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Workload & Restores & Outcome on 196,232 bytes\\
+\midrule
+\texttt{wc} & 6 & 6,875 lines and 23,643 words\\
+\texttt{cksum} & 7 & 4072382984\\
+\texttt{zpipe} & 8 & 196,298 bytes with exact round trip\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Intermediate series. Separating the layers.}
+The intervening records identify their tests by mechanism. We retain
+those names to distinguish what survived each operation.
+
+\begin{itemize}
+\item \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/userspace}{Root and init.}
+Two diskless Linux guests changed root and PID 1's executable with
+the same kernel and worker. An established socket held 136 unread
+bytes. Each run delivered six checked records through step 4,003.
+\item \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/preempt}{Instruction boundaries.}
+Single-step traps selected five precise positions inside the checksum
+loop. One fell between compare and branch. Flipping the saved zero
+flag in a test copy changed 1472809911 to 639218678 while the byte
+count remained 196,608. A completion count would miss the loss.
+\item \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/relay}{Warm and cold relay.}
+A Linux client retained one socket for six reports over five changes.
+Cold trials rebooted the server VM and warm trials restored prepared
+images. Linux-first and NetBSD-first checksums were 399249343 and
+1626815667 cold, 2916574298 and 4293267139 warm, each over 196,608
+bytes with fresh challenges. All four traces had one handshake and
+no reset or FIN through the final exchange. A 55-byte server endpoint
+record crossed an acknowledged boundary without pending application
+data. The verifier also tested 22 altered copies per trial.
+\item \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/host}{Direct jumps.}
+On a single boot two freestanding i386 builds exchanged a kernel,
+a two-file root and init. One used segmentation and the other paging.
+The two user tasks reached six reports at steps 777, 1,554, 2,331,
+3,108, 3,885 and 4,003. The monitor checked the active image and all
+131,072 bytes of the cleared alternate slot. A second run with a
+different Linux peer retained the CCM outcome. A changed installation
+template halted the transfer before the first jump. Pristine image
+templates and the agreed protocol survived.
+\end{itemize}
+
+\subsection{Theseus 11--17. Native work through a change of kernel}
+
+\paragraph{11 and 12. Native instructions and outstanding traffic.}
+One \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/native}{47,608-byte static i386 executable}
+ran under two Linux releases and the research kernels through a small
+read, write and exit interface. The Linux reference compressed 131,072
+bytes to 131,118. A separate
+\href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/flight}{network test}
+transferred a 69-byte unacknowledged report, sequence positions and
+the next 32-byte challenge on every switch. The link dropped five
+server reports and three client challenges. Both monitored and ungated
+runs delivered 101 reports across 100 switches, with 3,239 request
+and 6,969 report bytes each. Repeated server/client segments numbered
+6/3 and 5/3. The median gaps between completed client reads were
+148.616 and 140.545 ms, respectively. Packet repetition was compatible
+with exactly one delivery of each application record.
+
+\paragraph{13 and 14. Departure and the three-kernel path.}
+The \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/retirecpu}{retirement trial}
+reserved a second processor before Linux booted. Linux halted on
+CPU 0 at step 777. CPU 1 continued through 1,554 to 4,003. The
+recorded checksum was 2769689231 over 65,536 bytes, with a 2.811355 s
+report gap. In a \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/bridge}{separate bridge},
+Linux invoked \texttt{kexec}, Theseus ran the CCM interpreter and
+NetBSD completed the job. A pinned amd64 checksum frame traveled
+suspended through the i386 stage. The two TCP trials reached 4,003
+and 8,199 instructions on different jobs, with checksums 3049838533
+and 2466236298. The long gaps before the final report were 9.453
+and 8.023 s, including NetBSD startup. Each trace rejected 57
+altered copies. A modified CCM register in a separate trial caused
+rejection before dispatch with the test disk unchanged.
+
+\paragraph{15 and 17. Rollback and the coordinator.}
+In the \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/capstone}{combined trial},
+timer interrupts stopped native compression at changing instruction
+addresses. The outgoing coordinator retained its stack and mailbox
+until acceptance. The first attempts at switches 1, 2 and 3 encountered
+an invalid instruction, a stall with interrupts enabled and a damaged
+record, respectively. Each return path restored the old stack, tables
+and mapping, checked the frozen state and retried from a clean template.
+On success the new kernel cleared the previous 128 KiB slot. Three
+runs each delivered all 101 reports over one connection, recovered
+three failed attempts and completed 100 direct switches.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Run & PCs hit & Input at 100 & Output at 100 & Max gap (ms)\\
+\midrule
+Linux peer 107 & 41 & 16,384 & 0 & 956.979\\
+Linux peer 117 & 39 & 81,920 & 65,569 & 758.411\\
+Partial output & 31 & 131,072 & 114,757 & 1,302.017\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The PCs count distinct interrupted instruction addresses. Byte totals
+refer to the hundredth handoff. All three outputs ultimately matched
+the 131,118-byte Linux result. In the third run the monitor compared
+all 100 output prefixes, beginning at 16,386 bytes. Pre-commit rollback
+used working exception and timer handlers. Nothing here establishes
+recovery from a hung processor with interrupts disabled.
+
+\paragraph{16. Standalone boot.}
+The \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/bare}{BIOS CD}
+ran in QEMU with \texttt{core2duo-v1}, \texttt{SandyBridge-v1} and
+\texttt{max} virtual CPU models. Its scheduler used debug traps for
+instruction budgets. The tests checked 100 handoffs, three recoveries,
+101 CCM states and the compression result. This is an emulator matrix.
+The physical hardware milestone remains open.
+
+\paragraph{Returning the processor.}
+In a \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/rejoin}{follow-up configuration},
+Linux ran on virtual CPU 1. A prestarted CPU 0 advanced the computation
+from 777 to 1,554, sent INIT and a startup interrupt to CPU 1 alone,
+then parked. CPU 1 finished under Theseus. The three monitor-gated
+runs saw gaps of 257.078, 281.404 and 299.478 ms. The host supplied
+three permissions per run. In the
+\href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/autonomous}{guest-controlled version}
+a run without a monitor or peer produced 500,500 and checksum 3429396172.
+Five observed TCP runs included three damaged staging attempts repaired
+from live state. Their gaps ranged from 1.450076 to 1.695099 s.
+Observation waits and emulation are part of these timings. They do
+not measure a hardware switching latency.
+
+\subsection{Theseus 18--21. Reclamation, repair and exclusive ownership}
+
+\paragraph{18. Reusing guest memory.}
+The \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/reclaim}{restarted CPU}
+cleared and verified the guest physical interval from 1 MiB up to
+256 MiB, comprising 65,280 pages of 4 KiB. Five pages held the CCM
+workload and 160 the native user arena. The remaining 65,115 pages
+read as zero. Five complete trials with fresh inputs ended at 5,351,
+5,863, 16,387, 8,711 and 4,003 instructions. Each checksum matched
+a separate reference. The recorded 4,003-step trial had a 4.229920 s
+gap on one TCP connection. A deliberately dirty final word in a sixth
+trial stopped dispatch. The live scan inspected guest RAM. The archive
+retains digests and selected evidence, excluding the raw arena.
+
+\paragraph{19. Agreement among three headers.}
+CPU 0 \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/quorum}{published three identical 512-byte records}.
+With at most one altered copy, two remain original. A different value
+can occur at most once, so any exact matching pair gives the original.
+The receiver repaired each single-slot injection, then applied the
+normal checkpoint and frame checks. A clean trial also passed. Two
+different bit changes in different copies left no pair and caused a
+halt before clearing memory. The host tested all $3\cdot512\cdot8
+=12{,}288$ single-bit locations. Replay included 31 modified captures.
+Two matching bad copies could defeat the selection argument. All slots
+occupied one emulated memory domain.
+
+
+\paragraph{20. Acknowledgement by claim.}
+In the \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/fence}{startup trial},
+a single aligned word began open. CPU 1 could acknowledge startup
+only by atomically claiming it. CPU 0 could resume after a timeout
+only by winning the same compare-and-exchange. Neither operation
+reopened the word, so at most one could succeed. The normal run
+finished on CPU 1. Suppressed startup and a delayed claim both
+finished on CPU 0. In the latter run CPU 1 recorded a denial. Each
+guest emitted exactly one final step-4,003 snapshot. Replay rejected
+101 changes across the three trials. A successful owner that stalls
+can still prevent completion.
+
+\begin{proposition}[21. Repeated claims]
+With arbitrary ticket delays, $M$ distinct openings in which only
+the corresponding ticket can win, followed by a terminal state denying
+all issued tickets, require at least $M+1$ distinguishable controller
+states. A nonwrapping generation and an atomic claim suffice for at
+most one successful entry per opening under the protocol below.
+\end{proposition}
+\begin{proof}
+For openings $i<j$, present ticket $i$ before any claim. The first
+must accept and the second must reject. The terminal state denies
+the corresponding ticket for every opening. These states are pairwise
+distinguishable. For safety, a sequentially consistent compare-and-exchange
+removes $\mathrm{OPEN}(g)$ on the first successful claim and replaces
+it by $\mathrm{OWNED}(g,p)$ for processor $p$. Only that winner can
+publish the updated state and open $g+1$ or stop. Stop at exhaustion.
+Induction excludes a second successful claim for $g$.
+\end{proof}
+
+The \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/repeat}{repeated gate}
+uses 30 generation bits and two phase bits. The decision lower bound
+is seven bits for 100 openings plus stop, or 31 bits for $2^{30}$
+openings plus stop. This counts information available to the decision,
+including any stored elsewhere. The concrete 32-bit word also represents
+ownership. The bound presumes obsolete tickets can still arrive.
+
+Two four-boot series each ran 100 slices per boot after step 1,554,
+with $49(25)+51(24)=2{,}449$ remaining instructions. All 800 slices
+matched the independent model. Alternation changed owner 99 times
+per boot. Withholding CPU 1 yielded zero changes. Delayed tickets
+gave 99 changes per boot and 198 obsolete attempts denied across both
+boots while newer generations were open. Races gave 98 and 99 changes.
+All eight runs rejected two terminal probes each. The verifier rejected
+2,796 trace edits. Across the six permutations of three contenders,
+an untagged gate admitted the obsolete ticket twice at each of
+openings 1 and 2. With one tag bit the obsolete ticket won zero times
+at opening 1 and twice at opening 2. With the full tag it never won.
+Even a gate that admits only one worker can admit the wrong worker.
+
+\subsection{Theseus 22 and 22b. The cost of an unfinished write}
+\label{sec:unfinishedwrite}
+
+Consider one exclusive writer between completed backing-store calls.
+The surviving disk is stable and readable. The base, handle, length
+$L$, decoder and initial counters are fixed. Payload bytes are arbitrary.
+No client can supply the request again. We count a fixed-width retained
+record, excluding disk, transient storage and fixed metadata.
+
+\begin{proposition}[Known cursor]
+After $d$ completed bytes, if all unwritten suffixes remain possible
+on the same surviving disk, preserving the final contents requires and
+suffices to retain $8(L-d)$ bits of request payload.
+\end{proposition}
+\begin{proof}
+The $2^{8(L-d)}$ suffixes require different readbacks. A smaller
+fixed record would merge two of them. Keep precisely the suffix and
+write it from position $d$.
+\end{proof}
+
+The \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/pending}{known-cursor trials}
+used $L=4{,}096$ bytes and cuts $d=512i$ for $i=1,\ldots,7$.
+At the first cut the retained suffix is 3,584 bytes. At each cut
+two inputs differed only in their last byte, 108 or 109. Per series
+14 stock and 14 compact recoveries passed. The decoder rejected 28
+incorrect message lengths before opening the disk. Clearing the
+distinguishing bit allowed all 14 control writes to finish while
+seven returned wrong data. Replication reproduced the measurement file.
+
+\paragraph{22b. Unknown cursor.}
+Now withhold $d$. The \emph{contents} contract permits rewriting
+completed bytes. The \emph{exact} contract additionally requires the
+first new write to start at $d$, continue without repeating completed
+bytes and finish under the original handle. Let $K=7(512)(8)=28{,}672$.
+In a literal layout the last seven sectors occupy fixed positions,
+with completed positions zero. Under a deletion rule a record may
+only clear bits after initialization.
+
+\begin{proposition}[Five record minima]
+Under the preceding assumptions, the exact worst-case fixed widths
+are as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Observation & Layout and update & Bits\\
+\midrule
+Contents & Replay allowed & $K$\\
+Exact & Flexible & $K+1$\\
+Exact & Literal & $K+3$\\
+Exact & Literal, deletion only & $K+6$\\
+Exact & Flexible, deletion only & $K+1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+\begin{proof}
+For contents the first cut forces $K$ bits. At a later cut take
+the already written portion after byte 512 from the disk, append the
+unwritten suffix and replay that combined extent starting at byte 512.
+
+For exact progress, fix a single disk and choose each completed prefix
+to agree with it. Different suffixes at one cut give different files.
+Different cuts require different first offsets. Thus
+\[
+  2^K < \sum_{j=1}^{7} 2^{4096j} < 2^{K+1}.
+\]
+The upper inequality follows by bounding the sum divided by $2^K$
+by a geometric series with ratio $2^{-4096}$. For a suffix of $s$
+bits, write $K-s$ zeros, a one and the suffix. The first one identifies
+$s$ and hence the cut. This attains $K+1$.
+
+For the literal layout, choose the all-zero disk and payload. All
+seven cuts then agree on the $K$ positions, forcing three more bits.
+Store the completed sector count minus one. If updates can only clear
+bits, the same zero input forces six strictly decreasing transitions
+in the metadata. At least six bits must initially be set. The values
+$63,31,15,7,3,1,0$ attain this.
+
+For flexible deletion, at cut one store sector two verbatim or
+complemented so that it has at least 2,048 ones. Store one orientation
+bit, leaving ties uncomplemented. Keep sectors three through eight
+verbatim. At cut two clear the orientation bit and all but five ones
+in the encoded second sector. On each later cut clear one more of
+those ones and zero the newly completed sector. Weight at least 2,048
+identifies cut one and permits reconstruction by orientation. Weights
+$5,4,3,2,1,0$ identify cuts two through seven. Every update clears
+bits only. The general exact lower bound still applies.
+\end{proof}
+
+The \href{https://github.com/freecomputation/theseus/tree/a850ff42233015eaa0f935ddb739982feb20a6e0/recovery}{unknown-cursor experiment}
+tested four inputs at seven cuts per mode and traced positional writes
+by the replacement process. Each of four exact modes passed all 28
+trials, giving 112 correct offsets without repeated bytes. The replay
+mode returned the right contents 28 times and the right first offset
+four times, rewriting 43,008 bytes. Substituting an earlier valid
+record in six controls left every final image correct while rewriting
+10,752 bytes. The two complete series gave identical CSV data. Separate
+Rust tests covered every possible second-sector weight, giving
+$4{,}097\cdot5\cdot7=143{,}395$ round trips. The process experiment
+constructed the record for each cut. The Rust checks separately verified
+the deletion rule across transitions. These are logical record
+properties. They imply neither physical flash behavior nor authenticity
+of a recovered record.
+

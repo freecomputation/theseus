@@ -1,0 +1,125 @@
+\section{What must survive a change of machine?}
+\label{sec:principle}
+
+Two executions of the same summation program halt at instruction 4,003
+with the value 500,500. In one of them a successor started with the wrong
+stream word. In another trial it started with the wrong disk position.
+Both errors survive comparison of the final sums. Both change the next
+report, every subsequent report and the final disk image. A claim of
+continuity needs to specify what an observer is entitled to see.
+
+A different difficulty arises before a controller can be replaced.
+Suppose one client has used its last grant. It cannot win again. Its
+membership in the old configuration may still determine whether an
+update resets the turn of two other clients. The decision to forget it
+therefore depends on the future of the other clients. This example and
+the summation experiment pose the same question. When do two ways of
+reaching a boundary permit the same continuation?
+
+\subsection{Agreement, witnesses and side information}
+Fix a deterministic command system with initial state $s_0$, input
+alphabet $A$, transition $\delta$ and reply $\lambda$. A history $h$
+reaches a state $s(h)$. Include externally relevant effects in the
+reply, for instance a grant, a logical write address or a delivery.
+Represent an invalid command by an explicit rejection. This makes the
+comparison meaningful even if admissibility depends on state. If a
+report is due before the next command, include it in the observation
+at the boundary. Write $O(h,u)$ for the observed continuation on the
+finite input word $u$. Define
+\[
+ h\equiv h' \quad\Longleftrightarrow\quad
+ O(h,u)=O(h',u)\quad\text{for every }u\in A^* .
+\]
+A word violating this equality is a \emph{witness}. The length of a
+shortest witness measures the depth of a distinction. It is independent
+of how often the environment happens to supply that word.
+
+\begin{proposition}[The price of a distinction]\label{prop:conditional}
+Let $z$ be information available to both encoder and decoder at a cut.
+Write $N(z)$ for the number of distinct continuation behaviors consistent
+with $z$. Assuming finite $N(z)>0$ and a realizable continuation for
+each class, the exact number of bits for a message of fixed length at
+that $z$ is
+\[
+                  b(z)=\lceil\log_2 N(z)\rceil .
+\]
+A single width valid for all $z$ requires $\max_z b(z)$ when this
+maximum exists. No additional history may reach the decoder by timing,
+length, an uncharged identifier or another channel.
+\end{proposition}
+\begin{proof}
+A collision between inequivalent histories at a common $z$ would force
+a deterministic decoder to give the same answer on a distinguishing
+word. There are only $2^b$ messages of width $b$. Conversely, index the
+classes at each $z$ and resume a representative. Equality of all future
+observations gives equality on the first command. Applying the original
+equality to every word beginning with that command proves equivalence
+of the successors. Thus even a machine built solely from classes gives
+the required replies. A common width may pad each local index to the
+largest required width.
+\end{proof}
+
+\noindent
+This is the classical distinguishability argument for sequential
+machines \cite{moore}. It gives a capacity bound without charging for
+fixed program text, computation time or a table of representatives.
+A smaller alphabet of observations can merge classes. Extra shared
+context can restrict the histories in a class-counting problem. Neither
+change is a free improvement to a fixed protocol.
+
+\begin{proposition}[Replacing a sequence of owners]\label{prop:simulation}
+Let every implementation have a projection to the same logical state.
+Suppose that at every related state each legal step gives the reference
+observation and the projected next state, and that a successful replacement
+or an erased failed attempt preserves the projection and has no required
+visible effect. Then deleting those administrative events from any finite
+execution preserves all required observations and the final projected state.
+\end{proposition}
+\begin{proof}
+Induct on execution length. A visible step appends the same observation
+and preserves the relation by hypothesis. An administrative step leaves
+both the visible sequence and projection unchanged. The empty execution
+gives the base case.
+\end{proof}
+
+A switch that resends an already delivered record, or that leaves two
+owners able to act, cannot be erased by assertion. It needs a protocol
+that excludes the extra effect or a contract that explicitly tolerates
+it. A stopped machine can satisfy finite-prefix safety while never
+answering again. Progress requires separate hypotheses.
+
+\subsection{Prior work and scope of the contribution}
+Moore's distinguishing experiments supply the basic question
+\cite{moore}. Earlier research on checkpointing, live updates and
+replacement establishes a substantial systems precedent. Zap migrates
+groups of processes within virtualized environments \cite{zap}.
+Work on decoupling cores and kernels studies replacement of individual
+kernels in a multikernel system \cite{barrel}. The Linux Live Update
+Orchestrator transfers selected resources during a kexec transition
+\cite{luo}. The operating system named Theseus by Boos and colleagues
+investigates modularity and the distribution of state \cite{boos}.
+Free Computation's Theseus is a separate project. No result about
+the other system is attributed to the present implementation.
+
+The contributions examined here are specific to the contracts that
+follow. We derive state counts and worst-case witness lengths for
+arbiters, construct controllers attaining bounds, compile finite tables
+into checked codes, and test those ideas in running systems. The
+\ablob{research/prior-art.md}{arbitration comparison} documents related
+covering, synthesis and ownership results. We make no general claim of
+priority for live replacement or for state minimization.
+
+\subsection{Evidence and conventions}
+The next sections are organized by dependency. We develop the arbitration
+models and the compiler before describing the machines that consume the
+resulting code. The engineering sequence starts again at its own first
+milestone. Throughout, theorems quantify over their stated domains.
+Exhaustive checks count a declared finite set. Trace results report
+particular runs. A repeated build is a reproducibility test within the
+project. External replication and review remain open.
+
+Within each section symbols are local to its model. Bit and byte counts
+refer to the indicated interface. We write KiB for $2^{10}$ bytes and
+MiB for $2^{20}$ bytes. We count the first observable disagreement,
+including a rejection, even when both executions eventually halt with
+equal values.
