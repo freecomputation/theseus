@@ -2,8 +2,9 @@
 
 Free Computation · 1 January 2027
 
-After a kernel sends an unacknowledged report it loses the ability
-to retransmit it. Its successor still owes the peer those bytes.
+A kernel sends a report and hands over control before reading the ACK.
+Once its successor erases the old image, the sender can no longer
+retransmit. The new kernel still owes the peer those bytes.
 The [capstone](../capstone/) already holds the receipt used to make
 the report. The successor can regenerate the entire **69-byte**
 segment payload from that receipt, the generation and the known role.
@@ -13,9 +14,10 @@ acknowledged its bytes cannot count on the peer to send them again.
 For the [bounded interface below](#what-is-minimized), **22 bytes**
 are necessary and sufficient for the TCP continuation. The complete
 control record including application state, interrupted registers,
-diagnostics and integrity data fits in **338 bytes**, down from 460 (26.5% smaller).
-That second number is a demonstrated upper bound. We ran the compact
-format between live kernels and tested every byte of the reconstruction.
+diagnostics and integrity data fits in **338 bytes**, down from 460
+(26.5% smaller). The 338-byte size is a demonstrated upper bound.
+We ran the compact format between live kernels and tested every byte
+of the reconstruction.
 
 [Rust codec](codec.rs) · [Proof](#theorem) · [Packet trace](results/live/observer.json) ·
 [Live run](https://github.com/freecomputation/theseus/actions/runs/53109178611) ·
@@ -26,8 +28,7 @@ format between live kernels and tested every byte of the reconstruction.
 
 The first three rows are historical 460-byte transfers replayed offline.
 The last two used 338-byte transfers between kernels in one VM with
-a separate Linux peer.
-Each row contains 100 handoffs and 101 reports on a single connection.
+a separate Linux peer. Each row contains 100 handoffs and 101 reports on a single connection.
 Both codecs reproduced every one of the 460 bytes in each archived
 state, including diagnostic fields, padding and the original seal.
 
@@ -54,7 +55,7 @@ monitor compared the same 16,386-byte prefix at all 100 stops and
 verified the full 131,118 bytes at exit. The [saved frames](results/payload/native.json)
 show 20 distinct instruction addresses. All 100 snapshots fall
 between writes. This run establishes preservation of a partial
-output across switches, with no growth of that output during them.
+output across switches. The observed output length stayed constant.
 
 Five server reports were deliberately lost. Each replacement sent
 an identical IPv4 datagram after the monitor observed its predecessor's
@@ -88,6 +89,10 @@ specific errors. The proof separately explains why the corresponding
 fields can affect behavior.
 
 The [manifest](results/SHA256SUMS) covers all recorded VM evidence.
+The [offline verification log](results/check.log) records both widths
+for 500 states, the aggregate digest for each set of 100, and the
+number of matching retries. It comes from
+[the archive check](https://github.com/freecomputation/theseus/actions/runs/53109846266/job/164461112547).
 An early build exposed compiler-generated libc calls. The
 guest now initializes its reverse buffer directly and the build checks
 for unresolved symbols and SIMD registers. The temporary build also
@@ -118,8 +123,9 @@ costs of integrity, counters and application state below.
 
 The endpoint must expose the queued request to the next computation
 and produce the correct outbound TCP packets, including a retransmission
-on a quiet link. Compare these events under the same future poll results
-and incoming frames. A queued request is observed at its promotion into
+on a quiet link. Compare these events under the same future poll results,
+incoming frames and application calls. The observer sees the queued
+request when the endpoint promotes it into
 `conn.challenge` in `flight_resume`. If observing only at task input,
 a subsequent valid ACK and the next admissible input, when needed,
 let the task consume it. Retry telemetry, the memory layout, pre-cut
@@ -130,14 +136,15 @@ traffic and the physical time between polls are outside this observer.
 For this interface consider every triple (p, I, q) independently,
 where p is a nonzero 16-bit peer port, I is a 32-bit peer SYN sequence,
 and q is a string of 32 lowercase hexadecimal digits different from
-the previous request. The contract specifies the input domain. Linux allocators and random
-generators can restrict the set seen in practice.
+the previous request. Linux allocators and random generators can
+restrict the set seen in practice.
+
 To see the independence in the endpoint protocol, fix an earlier
 challenge history and vary the SYN fields. Adjust subsequent wire
 cursors to match. The [receipt construction](../host/kernel.c)
 uses the old receipt, generation, image, task snapshot, served
-request, accumulator and root. It omits both SYN fields and the
-queued request. The latter is buffered separately before the cut.
+request, accumulator and root. It omits the peer port, the initial sequence and the queued
+request. The latter is buffered separately before the cut.
 The endpoint checks q against the most recent request only. The
 stricter replay rule for a peer that never repeats a request is
 addressed below.
@@ -148,8 +155,7 @@ The number of distinct future behaviors at fixed context is exactly
 N = (2^{16}-1)\,2^{32}\,(2^{128}-1).
 ```
 
-A lossless fixed-width TCP continuation therefore requires and suffices
-with **176 bits**.
+The minimum lossless fixed-width encoding has **176 bits**.
 
 **Necessity.** Hold the incoming link silent through the first retry.
 The endpoint sends the outstanding report to p with acknowledgment
@@ -181,7 +187,7 @@ For any allowed subset of triples at fixed context the same proof
 counts its cardinality. A fixed-width code can enumerate that subset.
 For P allowed ports replace 65,535 by P. If the peer port and SYN
 sequence survive independently, only **128 bits** remain. If only
-the retry header matters, the full port and sequence range requires
+the first retry header matters, the full port and sequence range needs
 **48 bits**. An independently chosen server SYN sequence would add
 32 bits when observers can read the retransmitted sequence. If a
 fixed previous history excludes g distinct requests, replace
