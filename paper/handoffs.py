@@ -16,6 +16,8 @@ T = REPO + 'theseus/blob/64e6a0f75055ec65edcd7a3043a7569be3b119f1/'
 A = REPO + 'arbiter-synthesis/blob/023dc5232db9b35dbf337384049f8f4298b037cc/'
 T34 = REPO + 'theseus/blob/041f7c1ce03253ab3c5e23ff8fd46ce2c02b9d92/'
 A34 = REPO + 'arbiter-synthesis/blob/579ed7e10bbd013de6b3ac2e9ac8e131e048645d/'
+T35 = REPO + 'theseus/blob/00cdecde331e3f741bb60531d73ec07275fe9943/'
+A35 = REPO + 'arbiter-synthesis/blob/e9703fb6eba47fe3fc7aa2375e01aef6cdd67633/'
 TITLE = 'How much does a fault-tolerant handoff cost?'
 ink, dark, teal, gray, line = map(HexColor, (
     '#152B40', '#17202B', '#00645F', '#40556B', '#B2C4CA'))
@@ -73,7 +75,7 @@ def page(index, subject):
     c.bookmarkPage(str(index))
     c.addOutlineEntry(subject, str(index))
     label(L, 744, 'FREE COMPUTATION', 'Helvetica-Bold', 10, teal)
-    label(R, 744, 'COMPUTATIONAL CONTINUITY     /     SUPPLEMENT     /     REV. 2', 'Helvetica-Bold', 9, gray, True)
+    label(R, 744, 'COMPUTATIONAL CONTINUITY     /     SUPPLEMENT     /     REV. 3', 'Helvetica-Bold', 9, gray, True)
     rule(734, ink)
     rule(57)
     label(L, 39, 'The Mathematics of Computational Continuity', 'Times-Italic', 11, teal,
@@ -121,7 +123,7 @@ def finish(y, refs):
 
 
 def first():
-    page(1, 'Experiments 32 through 34')
+    page(1, 'Experiments 32 through 35')
     label(L, 662, 'How much does a fault-tolerant', 'Times-Bold', 30, ink)
     label(L, 630, 'handoff cost?', 'Times-Bold', 30, ink)
     label(L, 600, 'Free Computation', 'Times-Bold', 14, ink)
@@ -135,7 +137,7 @@ def first():
     y = para(y, 'Each column describes a separate guarantee under a fixed-length binary channel. A fault flips a bit at an unknown position. Neither a prior checkpoint nor a disk observation may help the decoder. The program and transfer of control are trusted. Page 4 allows an error in the receiver’s local estimate.')
     y = heading(y, 'A bit supplied by the schedule')
     y = para(y, 'When A and B alternate after every request, a receiver different from the starting owner implies an odd generation. A receiver identical to the starter implies an even one. The receiver can use this one fact to choose a smaller set of possible histories. The saved bit can carry overall parity.')
-    y = para(y, '<b>What if the schedule is wrong?</b> An incorrect starting identity can make a completely intact message produce a wrong answer. The experiment tests this failure independently of the injected memory faults. Pages 2 and 3 give the proof and machine evidence. Page 4 shows how the receiver can correct its assumption.')
+    y = para(y, '<b>What if the receiver guesses wrong?</b> A mistake about the starting kernel can change the answer even with an intact message. Page 4 checks that guess. Pages 5 and 6 let the guess and the message be wrong at the same time.')
     finish(y, [('Original paper', 'https://freecomputation.org/papers/continuity.pdf'),
                ('Ready-state proof', T+'equivalence/Private.lean'),
                ('Experiment 32', T+'shield.md'), ('Experiment 33', T+'phase.md')])
@@ -229,6 +231,92 @@ def fourth():
                ('104-boot record', T34+'side-results.txt'), ('Live protocol', T34+'side.md')])
 
 
+def fifth():
+    page(5, 'Experiment 35   /   Separate fault limits')
+    label(L, 666, 'When both the message and the receiver err', 'Times-Bold', 23, ink)
+    y = para(644, 'Suppose the receiver can be wrong about the starting kernel <i>and</i> a bit can flip in the message on the very same handoff. Must the sender write more? Six bytes still suffice to correct both. Rejecting every pair of damaged message bits costs one further bit.', 13, 17)
+    y = heading(y, 'When does a local observation help?')
+    y = para(y, 'Each continuation determines a binary frame and a binary observation at the receiver. Allow up to <i>u</i> wrong observation bits. For every such observation, require correction of up to <i>t</i> frame errors and rejection for the next <i>s</i> error counts. For any pair of distinct continuations let <i>h</i> and <i>d</i> count differing positions in their observations and frames, respectively.')
+    y = para(y, '<b>Criterion.</b> A decoder exists exactly when each pair satisfies the following condition.')
+    label(L+146, y-13, 'h > 2u     or     d ≥ 2t + s + 1', 'Times-BoldItalic', 16, teal)
+    y -= 30
+    y = para(y, '<b>Proof.</b> A common received observation is possible exactly when <i>h</i> is at most 2<i>u</i>, by splitting the differing bits between the two sources. Fix such an observation. If <i>d</i> is at most 2<i>t</i>, a midpoint of the frames needs two answers. If 2<i>t</i> &lt; <i>d</i> ≤ 2<i>t</i> + <i>s</i>, moving <i>t</i> steps from the first frame toward the second gives a word that must be corrected for the first and rejected for the second.')
+    y = para(y, 'Conversely, retain all candidates consistent with the observation limit. Their frames are pairwise separated by at least 2<i>t</i> + <i>s</i> + 1. Accept a candidate within <i>t</i> frame errors if one exists. It is unique. A word in a required rejection range cannot be that close to another candidate, by the triangle inequality.')
+    y = heading(y, 'Application to the two kernels')
+    y = para(y, 'Here the observation is a single bit and <i>u</i> = 1. Both values are possible for every report. The receiver must obtain the full distance from the frame. Page 2 therefore gives the same 48- and 49-bit minima as for a receiver with no starting-order information.')
+    y = para(y, 'For 48 bits, take the six bytes on page 4. Try both values of the missing phase. Keep the unique completion that preserves its trial phase and needs at most one frame correction. Appending the true phase at position 49 restores distance four. Both decoders compare the local estimate to the recovered phase only after decoding.')
+    y = para(y, 'The independent checker compared the criterion with direct enumeration of every received word in 4,170 small cases. The proof does not assume statistically independent errors.', 10.5, 13, gray)
+    finish(y, [('Proof and bounds', A35+'docs/split.md'), ('Checker', A35+'research/split.py'),
+               ('Counts', A35+'results/split.txt'), ('Generated code', A35+'synthesis/generated/split.rs')])
+
+
+def split_counts():
+    """Account for each new QEMU boot, including the four controls."""
+    rows, record = {}, (HERE.parent / 'split-results.txt').read_text().splitlines()
+    for raw in record:
+        if raw.startswith('SPLIT '):
+            _, key, *rest = raw.split()
+            assert key not in rows
+            rows[key] = dict(field.split('=', 1) for field in rest)
+    assert len(rows) == 40
+    cases = [('bare', 48, False, False), ('blind', 48, True, True),
+             ('guard', 49, False, False), ('guardfix', 49, True, False),
+             ('guardbad', 49, False, True), ('guardboth', 49, True, True)]
+    counts = [0] * len(cases)
+    for trace in ('', 'stress-', 'sweep-'):
+        for order in ('ab', 'ba'):
+            baseline = rows[trace + 'bare' + order]
+            for i, (mode, width, flip, wrong) in enumerate(cases):
+                row = rows[trace + mode + order]
+                assert all(row[k] == baseline[k] for k in ('disk', 'reads', 'writes', 'sectors'))
+                assert row['exit'] == '33' and row['inspected'] == row['accepted'] == '100'
+                assert int(row['frame_bits']) == width
+                assert int(row['frame_bytes']) == (width + 7) // 8
+                assert int(row['positions']) == width * flip
+                assert int(row['frame_corrected']) == 100 * flip
+                assert int(row['hint_corrected']) == 100 * wrong
+                counts[i] += int(row['accepted'])
+    for case in ('guarddouble', 'guardmixed', 'guardpad'):
+        row = rows[case]
+        assert row['inspected'] == '1' and row['accepted'] == '0' and row['exit'] == '35'
+    false = rows['collision']
+    assert false['frame_corrected'] == '1' and false['exit'] == '33'
+    assert false['accepted'] == false['hint_corrected'] == '99'
+    former, = [x.split(' ', 1)[1] for x in record if x.startswith('PHASE-CONTROL ')]
+    later, = [x.split(' ', 1)[1] for x in record if x.startswith('SPLIT-CONTROL ')]
+    assert former == later and later.startswith('requests=100 ') and ',29565,' in later
+    # The positive baselines and the two wrong histories should also
+    # agree with the earlier recordings of those same computations.
+    for raw in record:
+        if raw.startswith('SIDE ') and raw.split()[1].endswith(('sideab', 'sideba')):
+            mode = raw.split()[1].replace('side', 'bare')
+            assert rows[mode]['disk'] == raw.split('disk=')[1]
+        if raw.startswith('EXTENDED shift '):
+            assert false['disk'] == raw.split('disk=')[1]
+    return counts
+
+
+def sixth():
+    page(6, 'Experiment 35   /   Machine evidence')
+    label(L, 666, 'Two histories, one message', 'Times-Bold', 24, ink)
+    y = para(644, 'The first request of the reference run gives stream word <font name="Courier">e2786274</font>. Consider generation 1 with cursor 1 and generation 2 with cursor 2, each with this stream. Both use prefix zero in their respective phase tables. Suppose the receiver estimates an odd generation in either case.')
+    y = table(y-2, [('Generation', 'Sent bytes', 'Flips', 'Received bytes'),
+                    ('1, estimate correct', 'a3 27 0c 4f 38 80', '16 and 32', 'a3 a7 0c cf 38 80'),
+                    ('2, estimate wrong', 'a3 a7 0c cf 38 00', '48', 'a3 a7 0c cf 38 80')], [L, 301, 395, R])
+    y = para(y, 'The second history requires correction to generation 2. The receiver must make that same decision in the first history. In QEMU we injected the first row. The receiver changed bit 48 and incorrectly blamed its own estimate. It then reproduced the entire wrong trace from page 3, finishing with 500,500 after 100 requests. The extra bit lets the longer decoder distinguish these histories. It rejected the same damaged pair even with a mistaken starting order.')
+    y = heading(y, 'What the kernels recovered')
+    bare, blind, guard, fixed, bad, both = split_counts()
+    y = table(y-3, [('Frame', 'Clean', 'Frame fault only', 'Wrong estimate only', 'Both together'),
+                    ('48 bits', bare, '—', '—', blind), ('49 bits', guard, fixed, bad, both)],
+              [L, 194, 303, 433, R])
+    y = para(y, 'Each count covers two starting orders, three workloads and 100 handoffs per boot. A dash marks a host-only test. Each injection run visited every active bit. All 36 positive boots matched all 101 reports and disk images without an extra recovery read.')
+    y = para(y, 'The 144 boots include 104 earlier cases. Alongside the wrong continuation above, the longer decoder refused flips at 16 and 32, at 3 and 49, and in padding. The seventh byte holds one active bit. The inbox still reserves a full page.')
+    y = heading(y, 'How often can a pair look like a single error?')
+    y = para(y, 'For each estimate the model checked all two-bit masks on one stream at every reachable prefix. The short decoder accepted 571,104 of 878,712 pairs incorrectly. Each changed phase. The long decoder rejected all 916,104 pairs. These counts describe the chosen test set. They do not estimate hardware failure rates. Neither format guarantees rejection of three errors.', 11, 14)
+    finish(y, [('Experiment 35', T35+'split.md'), ('144-boot record', T35+'split-results.txt'),
+               ('Observer', T35+'exchange/verify.go'), ('Reproduction', T35+'exchange/README.md#reproduction')])
+
+
 if __name__ == '__main__':
     os.environ['SOURCE_DATE_EPOCH'] = '1798761600'
     if not __debug__:
@@ -237,9 +325,11 @@ if __name__ == '__main__':
     c.setCreator("Free Computation")
     c.setTitle(TITLE)
     c.setAuthor('Free Computation')
-    c.setSubject('Supplement to The Mathematics of Computational Continuity, Experiments 32 through 34')
+    c.setSubject('Supplement to The Mathematics of Computational Continuity, Experiments 32 through 35')
     first()
     second()
     third()
     fourth()
+    fifth()
+    sixth()
     c.save()
