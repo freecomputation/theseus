@@ -1,7 +1,7 @@
 name: Theseus kernel exchange
 on:
   push:
-    branches: [main, exchange-27, exchange-29, exchange-30, exchange-31, exchange-32, exchange-34, exchange-35]
+    branches: [main, exchange-27, exchange-29, exchange-30, exchange-31, exchange-32, exchange-34, exchange-35, exchange-36]
     paths: ['exchange/**', 'live-results.txt', 'packed-results.txt', 'ring-results.txt', 'shield-results.txt', 'phase-results.txt', 'side-results.txt', 'split-results.txt', 'equivalence/model.rs', '.github/workflows/theseus-exchange.yml']
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   exchange:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,7 +40,7 @@ jobs:
           rustup target add i686-unknown-linux-gnu
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86
-      - name: Run 144 independent boots and compare every report
+      - name: Run 158 independent boots and compare every report
         working-directory: theseus
         run: |
           set -eo pipefail
@@ -71,6 +71,7 @@ jobs:
           grep -E '^(SPLIT|SPLIT-CONTROL) ' split-results.txt > "$RUNNER_TEMP/expected"
           grep -E '^(SPLIT|SPLIT-CONTROL) ' "$RUNNER_TEMP/out" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          test "$(grep -c '^LAZY ' "$RUNNER_TEMP/out")" -eq 14
           echo "begin data"
           cat "$RUNNER_TEMP/trace.csv"
           echo "end data"

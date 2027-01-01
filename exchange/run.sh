@@ -20,13 +20,17 @@ for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba 
     bareab bareba bareab2 bareba2 blindab blindba blindab2 blindba2 \
     guardab guardba guardab2 guardba2 guardfixab guardfixba guardfixab2 guardfixba2 \
     guardbadab guardbadba guardbadab2 guardbadba2 guardbothab guardbothba guardbothab2 guardbothba2 \
-    collision guarddouble guardmixed guardpad; do
+    collision guarddouble guardmixed guardpad \
+    lazyguardbadab lazyguardbadba lazyguardbadab2 lazyguardbadba2 \
+    lazyguardbothab lazyguardbothba lazyguardbothab2 lazyguardbothba2 \
+    lazyguarddouble lazyguardmixed; do
     set --
-    case $name in
+    profile=${name#lazy}
+    case $profile in
         b|ba|shortba|diskba|packba|fitba|edgeba|spanba|ringba|oneflip|shieldba|mendba|wideba|healba|phaseba|phaseba2|pairba|pairba2|sideba|sideba2|fixba|fixba2|skewba|skewba2|bareba*|blindba*|guard*ba|guard*ba2) base=0x400000; limit=0x410000; set -- --cfg beta ;;
         *) base=0x200000; limit=0x210000 ;;
     esac
-    case $name in
+    case $profile in
         a|b) set -- "$@" --cfg steady ;;
         wrong*) set -- "$@" --cfg compact --cfg "$name" ;;
         short*) set -- "$@" --cfg compact ;;
@@ -63,10 +67,11 @@ for name in a b ab ba shortab shortba fault wrongword wrongcursor diskab diskba 
         flip|spoiled) set -- "$@" --cfg residual --cfg "$name" ;;
         fault) set -- "$@" --cfg fault ;;
     esac
-    case $name in
+    case $profile in
         # skew, blind, guardbad and guardboth invert the configured starter.
         phase*2|pair*2|side*2|fix*2|skewab|skewba|bare*2|blindab|blindba|guardab2|guardba2|guardfix*2|guardbadab|guardbadba|guardbothab|guardbothba) set -- "$@" --cfg start_b ;;
     esac
+    if [ "$profile" != "$name" ]; then set -- "$@" --cfg lazy; fi
     sed "s/ORIGIN_ADDR/$base/g" exchange/core.ld > "$tmp/core.ld"
     rustc --target i686-unknown-linux-gnu --edition=2021 \
         -C panic=abort -C relocation-model=static -C overflow-checks=yes -O \

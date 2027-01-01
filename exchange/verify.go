@@ -486,6 +486,13 @@ func (m *monitor) checkShield(dir, boot string, f frameProfile, sender, start, g
 	return position
 }
 
+func imageName(boot string, lazy bool) string {
+	if lazy {
+		return "lazy" + boot
+	}
+	return boot
+}
+
 func trial(root, mode string, start uint32, swap, bad bool) string {
 	dir := filepath.Join(root, mode)
 	must(os.Mkdir(dir, 0700))
@@ -499,6 +506,8 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	stress := strings.HasPrefix(mode, "stress-")
 	sweep := strings.HasPrefix(mode, "sweep-")
 	boot := strings.TrimPrefix(strings.TrimPrefix(mode, "stress-"), "sweep-")
+	lazy := strings.HasPrefix(boot, "lazy")
+	boot = strings.TrimPrefix(boot, "lazy")
 	alter := boot == "oneflip"
 	if alter {
 		boot = "packab"
@@ -551,7 +560,11 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		alpha, beta = prefix+"ab2.bin", prefix+"ba2.bin"
 		boot += "2"
 	}
-	q := exec.CommandContext(ctx, os.Args[1], "-machine", "pc", "-accel", "tcg", "-cpu", "max", "-m", "64M", "-smp", "1", "-display", "none", "-nic", "none", "-no-reboot", "-monitor", "none", "-serial", "stdio", "-qmp", "unix:"+sock+",server=on,wait=off", "-device", "isa-debug-exit,iobase=0xf4,iosize=4", "-drive", "file="+drive+",format=raw,if=ide,index=0,id=scratch", "-kernel", filepath.Join(root, boot+".elf"), "-device", "loader,file="+root+"/"+alpha+",addr=0x800000,force-raw=on", "-device", "loader,file="+root+"/"+beta+",addr=0x900000,force-raw=on")
+	if lazy {
+		alpha = "lazy" + alpha
+		beta = "lazy" + beta
+	}
+	q := exec.CommandContext(ctx, os.Args[1], "-machine", "pc", "-accel", "tcg", "-cpu", "max", "-m", "64M", "-smp", "1", "-display", "none", "-nic", "none", "-no-reboot", "-monitor", "none", "-serial", "stdio", "-qmp", "unix:"+sock+",server=on,wait=off", "-device", "isa-debug-exit,iobase=0xf4,iosize=4", "-drive", "file="+drive+",format=raw,if=ide,index=0,id=scratch", "-kernel", filepath.Join(root, imageName(boot, lazy)+".elf"), "-device", "loader,file="+root+"/"+alpha+",addr=0x800000,force-raw=on", "-device", "loader,file="+root+"/"+beta+",addr=0x900000,force-raw=on")
 	q.Stderr = os.Stderr
 	in, e := q.StdinPipe()
 	must(e)
@@ -563,7 +576,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var s state
 	var cursor, raw, commands, sectors, changes uint32
 	var totalBits, extra, wraps, released uint32
-	var inspected, corrections, hints uint32
+	var inspected, corrections, hints, extraReads uint32
 	var positions, lastRead, lastWrite uint64
 	if recycle {
 		line(sc, "exercised", 3072)
@@ -598,7 +611,7 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 	var trace strings.Builder
 	fmt.Fprintln(&trace, "generation,input,cmd,steps,pc,halt,r0,r1,r2,r3,stream,sector,next")
 	k := start
-	image := file(filepath.Join(root, boot+".bin"))
+	image := file(filepath.Join(root, imageName(boot, lazy)+".bin"))
 	rnd := uint32(0x9a3145b7)
 	plan := uint32(0x73afc518)
 	for g := uint32(0); g <= 100; g++ {
@@ -676,6 +689,18 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 			verify(bytes.Equal(file(drive), disk), "sealed disk at cut %d", g+1)
 			_, e = fmt.Fprint(in, "b")
 			must(e)
+			if lazy {
+				var fetch uint32
+				if bad || position&127 != 0 {
+					fetch = 1
+				}
+				if position&127 == 49 {
+					fetch = 0
+					position &= 128
+				}
+				line(sc, "extra", fetch)
+				extraReads += fetch
+			}
 			if bad {
 				line(sc, "reject", 1)
 				break
@@ -823,6 +848,8 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 		switch {
 		case bad:
 			verify(inspected == 1 && changes == 0 && corrections == 0 && hints == 0, "rejection count")
+		case lazy && frame.repair:
+			verify(corrections == 98 && positions == low48, "lazy coverage")
 		case frame.repair:
 			verify(corrections == 100 && positions == (1<<frame.width)-1, "single-bit coverage")
 		case boot == "alias":
@@ -843,6 +870,10 @@ func trial(root, mode string, start uint32, swap, bad bool) string {
 				wantHints = changes
 			}
 			verify(hints == wantHints, "split hint count %d want %d", hints, wantHints)
+			if lazy {
+				fmt.Printf("LAZY %s inspected=%d accepted=%d extra_reads=%d repaired=%d disagreements=%d exit=%d disk=%x\n", mode, inspected, changes, extraReads, corrections, hints, status, sha256.Sum256(disk))
+				return trace.String()
+			}
 			fmt.Printf("SPLIT %s inspected=%d accepted=%d frame_corrected=%d hint_corrected=%d positions=%d frame_bits=%d frame_bytes=%d sectors=%d reads=%d writes=%d exit=%d disk=%x\n", mode, inspected, changes, corrections, hints, bits.OnesCount64(positions), frame.width, (frame.width+7)/8, sectors, commands, commands, status, sha256.Sum256(disk))
 			return trace.String()
 		}
@@ -998,5 +1029,9 @@ func main() {
 		verify(collision[i] == shift[i], "collision differs from shift at row %d", i)
 	}
 	fmt.Printf("SPLIT-CONTROL requests=%d first_changed_report=%s\n", len(collision)-1, collision[2])
+	checkFamily("lazyguardbad")
+	checkFamily("lazyguardboth")
+	trial(root, "lazyguarddouble", 0, true, true)
+	trial(root, "lazyguardmixed", 0, true, true)
 	must(os.WriteFile(os.Args[3], []byte(ref), 0600))
 }

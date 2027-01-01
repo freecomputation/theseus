@@ -1,4 +1,4 @@
-//! Experiments 32 through 35. The jump authorizes consumption of the mailbox.
+//! Experiments 32 through 36. The jump authorizes consumption of the mailbox.
 //! The receiver needs no length, tag, preceding checkpoint or disk read.
 use super::*;
 
@@ -71,11 +71,35 @@ fn frame<const N: usize>() -> [u8; N] {
     core::array::from_fn(|i| unsafe { read((MAIL as *const u8).add(i)) })
 }
 
+// The sender still writes all seven bytes. Only a tentative repair of a
+// prefix bit needs the final coordinate to distinguish one fault from two.
+fn lazy() -> Option<(u32, u32, u32, u8)> {
+    let hint = B != START_B;
+    let short = frame::<6>();
+    let candidate = ready::bare_decode(short, hint);
+    let fetch = matches!(candidate, Some((_, _, _, status)) if status & 127 != 0);
+    let last = if fetch {
+        unsafe { read((MAIL + 6) as *const u8) }
+    } else {
+        0
+    };
+    say("extra");
+    field(fetch as u32);
+    byte(10);
+    if !fetch {
+        return candidate;
+    }
+    let [a, b, c, d, e, f] = short;
+    ready::guard_decode([a, b, c, d, e, f, last], hint)
+}
+
 pub fn recover() -> Option<([u32; 9], usize)> {
     // The peer verifies physical bytes and the cleared former slot here.
     say("sealed\n");
     assert_eq!(input(1), 11);
-    let (g, cursor, stream, corrected) = if cfg!(guard) {
+    let (g, cursor, stream, corrected) = if cfg!(lazy) {
+        lazy()?
+    } else if cfg!(guard) {
         ready::guard_decode(frame(), B != START_B)?
     } else if cfg!(bare) {
         ready::bare_decode(frame(), B != START_B)?
