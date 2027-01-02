@@ -107,6 +107,7 @@ jobs:
         run: |
           set -eo pipefail
           python3 -B closing/controls.py | diff -u closing/evidence/controls.txt -
+          python3 -B closing/compare.py | diff -u closing/evidence/compare.txt -
           python3 -B closing/verify.py | diff -u closing/evidence/replay.txt -
           python3 -B closing/model.py | diff -u closing/evidence/model.txt -
   native:

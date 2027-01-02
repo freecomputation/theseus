@@ -1,0 +1,4 @@
+faults.jsonl.gz 41e95f1a8a871abf04872ffb1a9e726adbc914cb7ef8b1924a8c34aabbdeea2a T 65 L 36
+x86.jsonl.gz 4ce3687a1726427920ba77706d21b02d20bb5da08ccab0719fb72899f50e32df T 100 L 1
+arm.jsonl.gz 254ad1485c13bba956fae1125c83e7fd3ebaa137c5f94f956dc5e8c1056af940 T 93 L 8
+All 815 decoded cases agree across three runs after sorting the two race outcomes.

@@ -6,6 +6,15 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[closing report · experiment 49](closing/)** · [paper (PDF)](closing/Theseus-Closing.pdf) · [criterion](closing/criterion.md) · [tests and traces](closing/testing.md) · [website](https://freecomputation.org/closing.html)
+
+two histories can produce identical application reports and leave different
+device values. preserving the last full report and a visible device bit
+requires exactly 43 logical bits for this bounded service. the QEMU trials
+covered 624 publisher deaths, 101 races and 24 transfers between hosted jobs.
+native linux processes on hosted x86-64 and arm64 VMs reproduced the
+failure tests. [physical validation remains open](closing/metal/).
+
 **[experiment 48 · what must survive replacement?](future/)** · [proof](future/proof.md) · [QEMU evidence](future/testing.md) · [interactive example](https://freecomputation.org/future.html)
 
 the successor must distinguish any two histories that can produce different
@@ -267,7 +276,7 @@ make host-swap
 
 ## tcp continuity across warm and cold os swaps
 
-[four recorded trials and instructions](relay/README.md) ·
+[four recorded trials](relay/results/) · [evidence checker](relay/evidence.py) ·
 [native instruction boundaries](preempt/README.md)
 
 each trial alternated linux and netbsd five times under a stock netbsd
