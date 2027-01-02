@@ -1,7 +1,7 @@
 """Exact public-stage handoff schedules for the signed family of Experiment 46."""
 import argparse
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations,product
 import json
 
 
@@ -83,9 +83,20 @@ def solve_horizon(d,r):
     return dict(count=count,bits=(count-1).bit_length(),layers=layers)
 
 
+def extend(d,r):
+    # Keep all earlier label meanings. Only add a final family of all
+    # full signed assignments. This construction is intentionally exponential.
+    if (d,r) not in ((3,1),(4,1),(3,2)):
+        raise ValueError('the live extension controls use (3,1), (4,1), (3,2)')
+    original=solve_horizon(d,r)
+    full=[[2*i+b for i,b in enumerate(row)] for row in product(range(2),repeat=d)]
+    return dict(count=2**d,bits=d,layers=original['layers']+[full])
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('d',type=int)
     parser.add_argument('r',type=int)
+    parser.add_argument('--extend',action='store_true',help='preserve the r old layers and add one more')
     args=parser.parse_args()
-    print(json.dumps(solve_horizon(args.d,args.r),indent=2))
+    print(json.dumps((extend if args.extend else solve_horizon)(args.d,args.r),indent=2))

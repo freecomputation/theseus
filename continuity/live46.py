@@ -8,8 +8,8 @@ from pathlib import Path
 import sys
 
 from compile44 import prefixes
-from emit46 import CASES
-from horizon import solve_horizon
+from emit46 import CASES,LATE
+from horizon import solve_horizon,extend
 from live import VM,request,source
 from models import signed
 
@@ -61,15 +61,38 @@ def cases(d,r,layers):
             yield s,recs,[w,v,tail]
 
 
-def trial(vms,replies,p,d,r):
-    plan=solve_horizon(d,r)
+def extra_cases(d,previous,layers):
+    # Each prefix yields the same old final label 0 in the blind service.
+    # Collectively these histories realize all d possible indices there.
+    first=layers[0][0]
+    full=layers[previous-1][0]
+    if previous==1:
+        starts=[(s,[]) for s in first]
+    else:
+        starts=[(s,[word]) for cell,word in images(d,first) if set(cell)<=set(full)
+                for s in first]
+    for target,word in images(d,full):
+        reached=set()
+        for s,pre in starts:
+            x=s
+            for part in pre+[word]:
+                for cmd in part:
+                    x=step(d,x,cmd)
+            reached.add(x)
+            yield s,[1]*previous+[0],pre+[word,(0,1,2,0)]
+        assert reached==set(target)
+
+
+def trial(vms,replies,p,d,r,late=False):
+    plan=extend(d,r) if late else solve_horizon(d,r)
     layers=plan['layers']
     paths=prefixes(signed(d))
     digest=sha256()
     installs=commands=runs=0
     seen=[set() for layer in layers]
     for start in range(2):
-        for s,receivers,words in cases(d,r,layers):
+        schedule=extra_cases(d,r,layers) if late else cases(d,r,layers)
+        for s,receivers,words in schedule:
             k=source(vms[start],p,paths[s])
             runs+=1
             for j,(owner,word) in enumerate(zip(receivers,words)):
@@ -88,13 +111,17 @@ def trial(vms,replies,p,d,r):
                     commands+=1
                     s=step(d,s,a)
                 k=request(dest,2)
-                if j==r-1:
+                if j==len(layers)-1:
                     assert k is None
                 else:
                     assert k is not None
                 assert request(dest,2) is None
-    assert all(values==set(range(len(layer))) for values,layer in zip(seen,layers))
-    print('E46',d,r,plan['count'],runs,installs,commands,digest.hexdigest(),flush=True)
+    if late:
+        assert all(values=={0} for values in seen[:-1])
+        assert seen[-1]==set(range(2**d))
+    else:
+        assert all(values==set(range(len(layer))) for values,layer in zip(seen,layers))
+    print('LATE' if late else 'E46',d,r,plan['count'],runs,installs,commands,digest.hexdigest(),flush=True)
 
 
 def extension(vms,replies):
@@ -150,4 +177,7 @@ if __name__=='__main__':
             trial(vms,replies,pos,d,r)
             pos+=r
         extension(vms,replies)
+        for d,r in LATE:
+            trial(vms,replies,pos,d,r,True)
+            pos+=r+1
     print('PASS live finite horizons')

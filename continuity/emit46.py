@@ -4,8 +4,9 @@ import sys
 from models import signed
 from compile44 import solve
 from emit import build,emit
-from horizon import solve_horizon
+from horizon import solve_horizon,extend
 
+LATE=[(3,2),(3,1),(4,1)]
 CASES=[(3,1),(3,2),(3,3),(4,2),(5,2),(6,2)]
 
 
@@ -23,4 +24,11 @@ if __name__=='__main__':
         for j in range(r):
             profiles.append(compile_stage(m,cert,layers,j))
         print('PLAN',d,r,'labels',*[len(b) for b in layers])
+    for d,r in LATE:
+        m=signed(d)
+        cert=solve(m)
+        layers=extend(d,r)['layers']
+        for j in range(r+1):
+            profiles.append(compile_stage(m,cert,layers,j))
+        print('EXTEND',d,r,'labels',*[len(b) for b in layers])
     emit(profiles,Path(sys.argv[1]))
