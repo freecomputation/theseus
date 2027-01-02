@@ -6,6 +6,13 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[experiment 46 · what does an unplanned handoff cost?](continuity/horizon.md)** · [QEMU evidence](continuity/horizon-tests.md) · [interactive example](https://freecomputation.org/horizon.html)
+
+for a machine with d indices and one bit, three planned transfers already
+require the same peak capacity as unlimited transfers. if the first
+transfer uses just one bit, a later relay can need d bits even though
+the machine has only 2d possible states.
+
 **[experiments 44–45 · can the successor hand off again?](continuity/)** · [theorems](continuity/theory.md) · [QEMU record](continuity/results.txt) · [interactive example](https://freecomputation.org/delegation.html)
 
 one bit can suffice for a single replacement while repeated replacement

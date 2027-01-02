@@ -27,6 +27,7 @@ jobs:
           set -eo pipefail
           python3 -u continuity/live46.py "$RUNNER_TEMP/guests" | tee "$RUNNER_TEMP/live"
           python3 continuity/audit46.py "$RUNNER_TEMP/live"
+          python3 continuity/audit46.py
           python3 continuity/horizon.py 3 2 --extend | cmp - continuity/examples/extend-3-2.json
           for pair in 3-1 3-2 3-3 5-2; do
             python3 continuity/horizon.py "${pair%-*}" "${pair#*-}" | cmp - continuity/examples/horizon-"$pair".json

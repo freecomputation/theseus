@@ -2,6 +2,8 @@
 
 Free Computation · Experiment 46 · 1 January 2027
 
+[Interactive demonstration](https://freecomputation.org/horizon.html) · [QEMU report](horizon-tests.md) · [Trial record](results46.txt) · [Schedule generator](horizon.py)
+
 [Experiment 45](theory.md) gave a family of machines for which a single
 handoff costs one bit while indefinitely repeatable handoffs require
 as many labels as there are states. We now give every receiver the
@@ -52,7 +54,7 @@ It does not minimize the sum of variable message lengths.
 ## The exact answer
 
 Let $A(t,d)$ denote the minimum number of rows of a binary covering
-array of strength $t$ on $d$ columns. On every choice of $t$ columns
+array of strength $t$ on $d$ columns. See the [NIST introduction to covering arrays](https://math.nist.gov/coveringarrays/coveringarray.html) for the underlying combinatorial object. On every choice of $t$ columns
 the rows must display all $2^t$ binary patterns.
 
 **Theorem.** For every $d\ge 2$,
@@ -244,3 +246,58 @@ These results concern this particular family and its declared
 information channels. They do not assert a universal three-handoff
 threshold for other machines, or historical priority for the methods
 or bounds.
+
+## What if the next handoff was not planned?
+
+Keep the previous labels, their semantics, and the commands and side
+information already observed. The last service now learns it must be
+able to hand off once more. As before, it can remember its entire
+tenure, including the incoming label. No earlier owner can be consulted.
+This is a different optimization problem from planning the entire
+horizon before the first cut.
+
+**Extension theorem.** Let $u$ be the maximum number of actual states
+that can occur behind a used label at the old final handoff. The minimum
+number of labels at the added handoff is exactly $A(u,d)$.
+
+**Proof.** A blind relay receiving the largest block can encounter
+a word that maps that block to any prescribed signed $u$-subset.
+The image lemma forces each of these sets into a single new label.
+Extending the new label blocks to complete rows gives the covering-array
+lower bound. Conversely the service tracks its possible states from its
+old label, side reading and commands. This set always has at most $u$
+members, with distinct indices. Pick any row of a strength-$u$ array
+that agrees with them. The new reader can recover its bit using its
+index, and a blind receiver can return zero. ∎
+
+Use **actual reachable states** behind each label here. Merely writing
+extra states into an unused corner of a decoding table cannot increase
+the lower bound. A protocol that has already discarded its incoming
+label or command history might not be extendable at any width.
+
+**After a one-bit first handoff.** Two labels covering $2d$ states
+must each carry exactly d possibilities. Hence an added handoff needs
+$A(d,d)=2^d$ labels, or **d bits**, for every $d\ge2$. The same holds
+at every subsequent stage, because every full row must occur as a
+whole block. A d-bit vector works indefinitely. At each index it
+records what the answer would be if that were the true index. A blind
+service can rotate, exchange and flip these hypothetical answers
+without learning the true index. Its uncertainty can make its outgoing
+message longer than a complete description of the true state.
+
+For $d=4$, planning two handoffs takes five labels at peak, or three
+bits. Fixing the first at one bit instead requires sixteen labels
+at the second, or four bits. For $d=1024$, a one-bit first handoff
+requires 1,024 bits at the next one. A sender that knows the complete
+state can always use eleven bits by naming one of 2,048 states.
+The latter figures follow from the proof, not QEMU measurements.
+
+**After the optimal two-handoff plan with three indices.** Any plan
+using at most four labels at each of two stages has a first block of
+size at least two. Its images include every signed pair, twelve in all.
+Each second block covers at most three such pairs. Four blocks suffice
+only if each actually contains three states. Thus appending a third
+handoff requires eight labels. Planning for three in advance needs
+only six at peak. Both numbers round to three bits. The extension
+control in the [test report](horizon-tests.md) exhibits all eight
+patterns and checks that the enlarged alphabet suffices.

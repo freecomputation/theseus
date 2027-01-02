@@ -4,6 +4,11 @@ Free Computation · Experiments 44–45 · 1 January 2027
 
 [Mathematical results](theory.md) · [Bounded delegation proof](relay-bound.md) · [Trial record](results.txt) · [Interactive article](https://freecomputation.org/delegation.html)
 
+[Experiment 46](horizon.md) gives each receiver the stage number.
+It proves a sharp three-handoff threshold for signed indices and
+quantifies the extra cost of extending a previously fixed plan.
+[Tests and reproduction](horizon-tests.md)
+
 A controller can answer every question it will ever receive and still
 be unable to tell its replacement what to do. The compiler below takes a
 finite protocol, several possible receivers and a statement of what each

@@ -1,0 +1,47 @@
+Experiment 46 · Free Computation · 1 January 2027 (Central time)
+https://github.com/freecomputation/theseus/actions/runs/53221152541
+Commit ef142cee1246651f2f2ef51605fbf8fc3eac08d7
+Selected build, live and checker lines without timestamps.
+# E46 indices handoffs peak_labels runs installations receiver_commands transcript_sha256
+# LATE indices old_handoffs peak_labels runs installations receiver_commands transcript_sha256
+
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+PLAN 3 1 labels 2
+PLAN 3 2 labels 3 4
+PLAN 3 3 labels 6 6 6
+PLAN 4 2 labels 4 5
+PLAN 5 2 labels 5 6
+PLAN 6 2 labels 6 6
+EXTEND 3 2 labels 3 4 8
+EXTEND 3 1 labels 2 8
+EXTEND 4 1 labels 2 16
+PACK 19 profiles 6205 u16 entries
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+E46 3 1 2 24 24 96 36633f34f71897c27fdb13779eaaed184089d2726b084c7ab0127160feec90d1
+E46 3 2 4 360 720 2192 8ed26b37abd29599597135b8e1b7f96dd8c1b0960d4390cd5ab20edc63e93268
+E46 3 3 6 1536 4608 8448 6f468a313c49cde43cad6a555f7141e18a99a42fb6e766aa3bc2746ef2eecf65
+E46 4 2 5 864 1728 6272 da49e89a7f009a9ae88814cd0034af60a93f1357054f83ec7550d1ffff8b797a
+E46 5 2 6 1720 3440 14384 72ec424db542f2e4b25a94ffc197f0d7603ddeb1385641e7a12abe763a9fb998
+E46 6 2 6 3024 6048 29840 62e1bb83044e9b093be590a056f0f4619a246e557be96c7532dcfffd0aec360d
+LIMIT TL required 8 available 4 missing 001 010 100 111
+LIMIT LT required 8 available 4 missing 001 010 100 111
+LATE 3 2 8 96 288 744 b86e839647371033017fb452bd10d3daffb0e4df4a73f3c0e309182aa5a1b0e3
+LATE 3 1 8 48 96 324 965b26a25f13af297a4edd1c500c4fb30d86f90833630f7f04ef6411d79ce0ba
+LATE 4 1 16 128 256 1040 ebdd15282150e5bf14be7a6dbb0f2eff658daa54288f10c3feed2de2c700f813
+PASS live finite horizons
+PRODUCT 3 1 36 120
+PRODUCT 3 2 66 270
+PRODUCT 3 3 42 186
+PRODUCT 4 2 136 536
+PRODUCT 5 2 270 1010
+PRODUCT 6 2 540 1908
+PRODUCT 3 2 96 420
+PRODUCT 3 1 66 270
+PRODUCT 4 1 152 616
+PASS runs, installations, checked commands 7800 17208 63340
+PASS 8 negative certificate controls
+BRUTE 2 2 4 4 4 4 4
+BRUTE 3 2 4 6 6 6 6
+BRUTE 4 2 5 8 8 8 8
+PASS 36 layered plans, 18 direct minimum comparisons
