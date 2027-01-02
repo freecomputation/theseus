@@ -102,3 +102,47 @@ jobs:
           python3 -B future/check.py
       - name: Exercise serial protocol on native Rust and C processes
         run: python3 -B closing/metal/test.py --rust
+      - name: Replay archived records and enforce boundary tests
+        shell: bash
+        run: |
+          set -eo pipefail
+          python3 -B closing/controls.py | diff -u closing/evidence/controls.txt -
+          python3 -B closing/verify.py | diff -u closing/evidence/replay.txt -
+          python3 -B closing/model.py | diff -u closing/evidence/model.txt -
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Run native user processes and replay the failure suite
+        run: |
+          uname -sm
+          rustc --version
+          python3 -B -u closing/metal/hosted.py "$RUNNER_TEMP/native.jsonl"
+          python3 -B closing/metal/test.py --rust
+      - uses: actions/upload-artifact@v6
+        with:
+          name: native-${{ matrix.image }}
+          path: ${{ runner.temp }}/native.jsonl
+          if-no-files-found: error
+  audit:
+    runs-on: ubuntu-24.04
+    needs: [failures, send, receive]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '{channel,sender,receiver,failures}'
+          merge-multiple: true
+          path: ${{ runner.temp }}/events
+      - name: Replay fresh traces and test corruptions
+        run: python3 -B closing/verify.py "$RUNNER_TEMP/events"

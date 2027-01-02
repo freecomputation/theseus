@@ -1,0 +1,4 @@
+Initial, active and halted classes 6751688589313 fixed bits 43
+402 valid boundary statuses, 9 invalid records rejected
+Confirmed rollback on bypass, two local accepts on fork, undetected in-range change
+Conflicting retry payload returns the cached response. Immutable requests required.

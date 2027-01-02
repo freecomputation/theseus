@@ -1,0 +1,10 @@
+faults.jsonl 505837 bytes, SHA-256 41e95f1a8a871abf04872ffb1a9e726adbc914cb7ef8b1924a8c34aabbdeea2a
+source.jsonl 179640 bytes, SHA-256 9fb5e57aa50d86d0e65e2ac7af5d59f649895e1d6946fbfafafd06ddbbdb2fe2
+destination.jsonl 224014 bytes, SHA-256 bb474a4b21a7635f7c632576508c43c2eac2dc821349ed7c661ae9c3c5cb682f
+heads.bin 144 bytes, SHA-256 7e49cbf04fe85e61cc10e4e8ee2cfc8366369d44cc4928bc0fba3af9840a82ee
+101 races, one winner each. T proposals won 65 and L proposals won 36
+606 paired and 18 cold crashes. 208 retries committed, 416 recovered receipts.
+Two colliding Full histories on each kernel. All 43 single-bit changes visible on both.
+24 cross-job transfers, 12 separating pairs, 144 application bytes.
+Replayed 1086 prefix and 1338 suffix requests. All statuses and halts match.
+Double winner, omitted trial, flipped transfer bit and invented status all rejected.

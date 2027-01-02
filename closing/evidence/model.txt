@@ -1,0 +1,13 @@
+Reduced service: 4680 prefixes, 393216 traces, 96 future classes (8, 24, 32, 32 by cut).
+Evidence: 4/32 sufficient subsets. Minimal: gcdp, gcsd, gcsp.
+read=0 fence=0 dedup=0 safe policies: none
+read=0 fence=0 dedup=1 safe policies: R
+read=0 fence=1 dedup=0 safe policies: none
+read=0 fence=1 dedup=1 safe policies: R
+read=1 fence=0 dedup=0 safe policies: none
+read=1 fence=0 dedup=1 safe policies: RR, RS
+read=1 fence=1 dedup=0 safe policies: RS
+read=1 fence=1 dedup=1 safe policies: RR, RS
+192 cases over 24 policies, 7 safe in their respective configurations.
+Separate writes: both orders, 24 cases, no safe policy.
+Full + device formula: 6682969112576 active classes, 43 fixed bits.
