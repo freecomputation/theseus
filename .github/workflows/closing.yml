@@ -1,0 +1,104 @@
+name: Theseus closing tests
+on:
+  push:
+    branches: [main, closing-series]
+    paths: ['closing/**', 'future/**', 'exchange/*.rs', 'exchange/core.ld', 'equivalence/model.rs', 'relay/vm.py', 'relay/build.sh', '.github/workflows/closing.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  failures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build guest images in a fresh checkout
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          rustc --version
+          gcc --version | head -1
+          python3 --version
+          qemu-system-x86_64 --version
+          sh future/build.sh "$RUNNER_TEMP/guests"
+      - name: Exercise each failure point, duplicate and race
+        run: python3 -B -u closing/run.py "$RUNNER_TEMP/guests" "$RUNNER_TEMP/faults.jsonl"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: failures
+          path: ${{ runner.temp }}/faults.jsonl
+          if-no-files-found: error
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build guest images in a fresh checkout
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          rustc --version
+          gcc --version | head -1
+          python3 --version
+          qemu-system-x86_64 --version
+          sh future/build.sh "$RUNNER_TEMP/guests"
+      - name: Generate unpredictable prefixes and export six bytes per run
+        run: python3 -B closing/blind.py send "$RUNNER_TEMP/guests" "$RUNNER_TEMP/source.jsonl" "$RUNNER_TEMP/heads.bin"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: channel
+          path: ${{ runner.temp }}/heads.bin
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: sender
+          path: ${{ runner.temp }}/source.jsonl
+          if-no-files-found: error
+  receive:
+    needs: send
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build guest images in a fresh checkout
+        run: |
+          rustup target add i686-unknown-linux-gnu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 cpio
+          rustc --version
+          gcc --version | head -1
+          python3 --version
+          qemu-system-x86_64 --version
+          sh future/build.sh "$RUNNER_TEMP/guests"
+      - uses: actions/download-artifact@v7
+        with:
+          name: channel
+          path: ${{ runner.temp }}/incoming
+      - name: Read status before generating any suffix
+        run: python3 -B closing/blind.py receive "$RUNNER_TEMP/guests" "$RUNNER_TEMP/destination.jsonl" "$RUNNER_TEMP/incoming/heads.bin"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: receiver
+          path: ${{ runner.temp }}/destination.jsonl
+          if-no-files-found: error
+  models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check finite cases and prior traces
+        run: |
+          python3 -B closing/model.py
+          python3 -B future/check.py
+      - name: Exercise serial protocol on native Rust and C processes
+        run: python3 -B closing/metal/test.py --rust
