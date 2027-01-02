@@ -197,10 +197,27 @@ def pull(axis, gates):
     return axis
 
 
+def bit_prediction(x, g, h):
+    """Fixed population-optimal bit rule, with updates as integer tables.
+
+    The sender sends the majority. Relay 1 flips it iff g flips output 0.
+    Relay 2 flips it iff h flips the destination of input 0. The reader
+    repeats the bit. No party needs another party's private input.
+    """
+    majority = int(bin(x).count('1') >= 2)
+    flip_first = int(bool(g[0] & 4))
+    destination = h[4] ^ h[0]
+    check(destination in (1, 2, 4), 'invalid signed permutation')
+    flip_second = int(bool(h[0] & destination))
+    return majority ^ flip_first ^ flip_second
+
+
 def circuit_audit(group, all_qasm):
     histogram = Counter()
     checked = 0
     cases = 0
+    bit_wins = 0
+    by_sign = Counter()
     # The emitted plan must respect which local information is available.
     fixed = {}
     for i, (g, u) in enumerate(group.items()):
@@ -218,12 +235,14 @@ def circuit_audit(group, all_qasm):
                 start = pull(mid, stages[0])
                 check(final == j+1, 'wrong readout')
                 want = (h[g[x]] >> (2-j)) & 1
+                bit_wins += bit_prediction(x, g, h) == want
                 bias = (1-2*want) * (1 if start > 0 else -1) * init[abs(start)-1]
                 # For the cube the sign can be wrong only on the intermediate
                 # Y axis. There the parity of both corrections matters.
                 parity = sum(t.count('S') + t.count('F') for t in (u, v)) % 2
                 sign = -1 if abs(mid) == 3 and parity else 1
                 near(bias, sign / sqrt(3))
+                by_sign[sign] += 1
                 histogram[abs(start), abs(mid), final, sign] += 1
                 if all_qasm or k == (17*i+5) % 48:
                     p = exported_probability(subject.chain_qasm, args, want, 3)
@@ -239,6 +258,22 @@ def circuit_audit(group, all_qasm):
               ('unexpected paths', a, b, c))
     print(f'{cases:,} two-relay plans, {checked:,} three-index QASM exports, '
           '27 axis paths and stage-local dependencies verified.')
+    check(Fraction(bit_wins, cases) == Fraction(7, 12), 'classical rule')
+    check(by_sign == {1: 46080, -1: 9216}, 'conditional scores')
+    print(f'Fixed classical rule over the uniform game: {bit_wins:,}/{cases:,}.')
+    print('Fixed ideal circuit, success probabilities by input (not shot counts):')
+    for sign in (1, -1):
+        print(f'  {by_sign[sign]:,} cases at {(1+sign/sqrt(3))/2:.6%}')
+    # Same word and query. Swapping the first two zeros leaves the target
+    # unchanged. Its proper rotation reverses the third (Y) component.
+    ops = {word: op for op, word in group.items()}
+    for second, sign in [('', 1), ('S', -1)]:
+        g, h = ops[''], ops[second]
+        check(h[g[0]] == 0 and bit_prediction(0, g, h) == 0, '000 witness')
+        p = exported_probability(subject.chain_qasm, ('000', 2, ['', second]), 0, 3)
+        near(p, (1+sign/sqrt(3))/2)
+        label = 'swap first two' if second else 'identity'
+        print(f'  000, identity then {label}, query 2: target 0, bit rule 0, P(correct) {p:.6%}')
     return histogram
 
 
@@ -281,7 +316,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--all-qasm', action='store_true', help='parse every two-relay export')
     opts = parser.parse_args()
-    print('Independent software checks. No hardware execution.')
+    print('Second software implementation. No hardware execution or external replication.')
     small, large = effects(2), effects(3)
     zero_error(small, 2)
     zero_error(large, 3)

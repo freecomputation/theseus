@@ -10,7 +10,7 @@ We used the [IBM fake provider](https://quantum.cloud.ibm.com/docs/en/api/qiskit
 
 We decomposed each stage to RZ, SX and X at optimization level zero. For each of the five wires, the code projects Aer’s backend noise model onto the one-qubit instructions for that wire. It calculates the noisy channel of each of the 8 preparations, 48 first updates, 48 second updates and 3 measurement rotations with the Aer superoperator method. It composes those channels over every one of the 55,296 cases and applies the model’s assignment-error matrix once. The same computation without noise reproduces the analytic values to absolute tolerance 1e-10.
 
-| Simulated wire | Assignment error | Intact | Dephase middle link | Dephase all links |
+| Simulated wire | Assignment error | No extra flips | Dephase middle link | Dephase all links |
 |---|---:|---:|---:|---:|
 | Ideal | 0 | 69.2450% | 59.6225% | 51.0692% |
 | 0 | 3.53% | 67.8569% | 58.9285% | 50.9925% |
@@ -19,20 +19,30 @@ We decomposed each stage to RZ, SX and X at optimization level zero. For each of
 | 3 | 1.44% | 68.6445% | 59.3225% | 51.0366% |
 | 4 | 1.86% | 68.4645% | 59.2326% | 51.0269% |
 
-[Full precision record](model47.txt). These are model expectations. Dephasing explicitly zeros the off-diagonal entries in the Z basis on selected links. We assume independent gate noise, ideal initialization, no additional idle time at the boundaries, and no correlated control errors or drift. No wiring between separate machines is modeled.
+[Numerical record](model47.txt). These are model expectations. Dephasing explicitly zeros the off-diagonal entries in the Z basis on selected links. We assume independent gate noise, ideal initialization, no additional idle time at the boundaries, and no correlated control errors or drift. No wiring between separate machines is modeled.
 
 ## Paired shot simulation
 
-We fixed wire 0, 1,024 independently drawn inputs and updates with replacement, 16 shots per circuit, seed 47001 and a shuffled order. Each case has two versions. The intact one applies only the protocol. In the control each of the three links independently receives either I or Z with equal probability. Averaging over masks removes phase in the Z basis. A mask is fixed across the 16 repetitions of a circuit. Some control cases draw the identity on all three links. All are included.
+We sampled 1,024 cases with replacement from the uniform game using seed 47001. They include 1,012 distinct combinations of word, updates and query. The same cases are used for both arms on simulated wire 0. Each circuit has 16 shots. We shuffled all 2,048 circuits before running them.
 
-| Arm | Correct | Shots | Observed success |
+The `intact` arm has the modeled gate and readout errors and no extra phase flips. In the `scrambled` arm, each of the three links independently gets I or Z with equal probability. Each mask is fixed across all 16 repetitions. In 131 of the 1,024 controls the mask is the identity on all three links. All controls are retained. Dephasing describes the average over possible masks. Each individual Z gate is a reversible operation.
+
+### Compare like with like
+
+| Protocol | Uniform mean over 55,296 cases | Expected or deterministic score on the 1,024 draws | Simulated shot result on those draws |
 |---|---:|---:|---:|
-| Intact | 11,276 | 16,384 | 68.8232% |
-| Randomized phase | 8,392 | 16,384 | 51.2207% |
+| Fixed classical bit rule | 58.3333% | 606/1,024 = 59.1797% | — |
+| Fixed ideal qubit circuit | 69.2450% | 70.5794% | — |
+| Wire 0, no extra flips | 67.8569% | 69.0943% | 11,276/16,384 = 68.8232% |
+| Wire 0, randomized flips | 50.9925% | 51.4122% | 8,392/16,384 = 51.2207% |
 
-The paired gap is 17.6025 percentage points. Its descriptive standard error is 1.1383 points, using the standard deviation of the 1,024 pair differences divided by 32. Repetitions within an input are not counted as independent settings. This is a software check. The fixed seed makes a repeat a reproducibility check, not further evidence.
+The first column weights every input equally and averages over all masks for the randomized control. The middle column weights each sampled pair once and uses the actual control masks. The final column counts sampled outcomes. The bit rule and ideal circuit attain the respective uniform optima. They were fixed before this comparison. **58.33% is an upper bound on the uniform mean.** A single fixed sample can give that same rule a higher or lower score. No optimization over the public sample was performed.
 
-[Run metadata](data/aer/run.json) · [Trial schedule](data/aer/schedule.csv) · [All counts](data/aer/counts.csv) · [Independent scorer](audit_counts.py) · [Scores](sample47.txt)
+[The scorer](audit_counts.py) applies the majority rule and interprets the ideal circuit on each sampled input. [The model](processor.py) also compiles the full scheduled circuits without the final measurement, propagates the starting state through the wire 0 noise model and applies the assignment matrix once. The shot result for wire 0 can exceed the full-distribution mean of every wire in the table above because the inputs and shot noise differ.
+
+The paired simulated difference between the two noisy arms is 17.6025 percentage points. Its descriptive standard error is 1.1383 points, using the sample standard deviation of the 1,024 pair differences divided by 32. This estimates variation across the simulated pairs, assuming independent draws. The contrast compares two circuit settings. The analytic 10.9117-point difference compares two optimal communication protocols. Replaying the same pseudorandom stream tests reproducibility only.
+
+[Run metadata](data/aer/run.json) · [Trial schedule](data/aer/schedule.csv) · [All counts](data/aer/counts.csv) · [Scorer](audit_counts.py) · [Scores](sample47.txt)
 
 **Rejected pilot.** A local SamplerV2 pilot passed the same seed into individual jobs. Across 2,048 circuits every count of zeros was either 6 or 13 out of 16. We discarded this pilot because the pseudorandom draws were reused. The final code sends one batch to Aer and rejects duplicate circuit seeds. Repeating the corrected run produced byte-identical schedules, metadata and counts. No adjustment was made to the inputs, shot budget, primary endpoint or wire.
 
@@ -48,11 +58,11 @@ python3.12 -m venv .venv
 python3 audit_counts.py replay
 ```
 
-The first run contains no shots. The second writes a fresh directory and refuses to overwrite a prior run. The simulator, package versions, seed and Python version are recorded. Small numeric or sampling differences are possible on other builds. The offline checker works without Qiskit. The three-index generator writes a single calibration example with the exact command sequence shown in the [overview](README.md).
+The first run calculates channel expectations without sampling measurement outcomes. The second writes a fresh directory and refuses to overwrite a prior run. The simulator, package versions, seed and Python version are recorded. Small numeric or sampling differences are possible on other builds. The offline checker works without Qiskit. The three-index generator writes a single calibration example with the exact command sequence shown in the [overview](README.md).
 
 ## A future physical calibration
 
-The [IBM Runtime interface](https://quantum.cloud.ibm.com/docs/en/guides/migrate-from-sampler-to-executor) accepts ISA circuits and returns counts by classical register. Check backend availability and applicable execution limits first. The following opt-in command can use quota or incur charges. It requires a locally saved account and an explicit instance, backend and wire. Keep credential values out of the repository.
+The pinned SDK resolves the runner’s top-level `SamplerV2` import to the [client-side Sampler](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/get-started-with-sampler). The code expects counts by classical register. Check backend availability and applicable execution limits first. The following opt-in command can use quota or incur charges. It requires a locally saved account and an explicit instance, backend and wire. Keep credential values out of the repository.
 
 ```sh
 .venv/bin/python processor.py --submit --account "$ACCOUNT_NAME" \
@@ -60,7 +70,7 @@ The [IBM Runtime interface](https://quantum.cloud.ibm.com/docs/en/guides/migrate
 python3 audit_counts.py device-run
 ```
 
-This requests one 2,048-circuit job with 32,768 shots in total. The runner saves the schedule before submission and the provider job ID when returned. It rejects simulator targets in submission mode, checks the chosen wire and barrier count, requires every circuit result, and reports unmitigated counts. A failed or incomplete job is not a zero score. Check for a recorded job ID before attempting another submission. Retain the provider execution record, calibration timestamp, transpiler version, circuit timing, errors, and a record of all losses with any device claim.
+This makes one submission request for 2,048 circuits with 32,768 shots in total. Actual scheduling depends on the provider. The runner saves the schedule before submission and the provider job ID when returned. It rejects simulator targets in submission mode, checks the chosen wire and barrier count, requires every circuit result, and reports unmitigated counts. A failed or incomplete job is not a zero score. Check for a recorded job ID before attempting another submission. Retain the provider execution record, calibration timestamp, transpiler version, circuit timing, errors, and a record of all losses with any device claim.
 
 **What that job could establish.** On one processor it tests a gate sequence, including the sensitivity to phase randomization. A compiler or controller with access to all three bits and both updates could calculate the right answer classically. Barriers alone cannot enforce private inputs. The fixed public schedule is unsuitable as a secret challenge.
 

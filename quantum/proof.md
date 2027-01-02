@@ -2,11 +2,11 @@
 
 Free Computation · Experiment 47 · 1 January 2027
 
-[Overview and reproduction](./README.md) · [Circuit generator](./theseus_qubit.py) · [Independent checks](./independent.py) · [Experiment 46](../continuity/horizon.md)
+[Overview and reproduction](./README.md) · [Circuit generator](./theseus_qubit.py) · [Software checks](./independent.py) · [Experiment 46](../continuity/horizon.md)
 
 A sender knows three answers. Several relays independently reorder and flip those answers. Each relay sees only its own update and the incoming message. How accurately can a final reader recover one randomly chosen answer?
 
-With two relays, the best classical bit succeeds with probability $7/12$ (58.3333%). The best ideal qubit succeeds with probability $1/2+1/(3\sqrt{3})$ (69.2450%). Certainty requires eight distinguishable messages in either model. The advantage concerns a single guess with an allowed error.
+With two relays, the best classical bit has mean success probability $7/12$ (58.3333%). The best ideal qubit has mean success probability $1/2+1/(3\sqrt{3})$ (69.2450%). Certainty requires eight distinguishable messages in either model. The advantage concerns a single guess with an allowed error.
 
 ## What changed from Experiment 46
 
@@ -202,6 +202,21 @@ Both rotations have determinant $+1$ and are realizable by qubit unitaries. In e
 
 At the fixed horizon the final matrix is a positive multiple of $I$. All column lengths agree. Measuring the requested Pauli axis attains equality in the reader bound. A particular trial may have a reversed sign on a corrected axis. The theorem concerns the average over all inputs, updates and queries.
 
+## Why the same answer can have different odds
+
+The optimum is an average over the specified distribution. The following example concerns the particular deterministic choice of gates above. It is not a bound on the worst input of every possible protocol.
+
+Start with `000`, take the first update to be the identity and ask about position 2 (zero-based). With two identity updates the initial Bloch vector $(1,1,1)/\sqrt3$ is unchanged. If the second update swaps positions 0 and 1, its determinant is $-1$. The implemented rotation $MD$ swaps the first two coordinates and reverses the last. The final vector is $(1,1,-1)/\sqrt3$. Both target words remain `000`. Measuring $Y$ now returns zero with probability $(1-1/\sqrt3)/2$ instead of $(1+1/\sqrt3)/2$. The fixed majority-based classical rule answers zero in both cases.
+
+The [gate interpreter](independent.py) checks each example and the complete histogram. Generate the two circuits with
+
+```sh
+python3 theseus_qubit.py --chain-qasm 000 2 '' ''
+python3 theseus_qubit.py --chain-qasm 000 2 '' S
+```
+
+The backward axis calculation in the dephasing section gives a negative sign exactly when the middle axis is $Y$ and the two determinants differ. The axis has probability $1/3$ and the determinants disagree with conditional probability $1/2$. Thus 9,216 of the 55,296 inputs have the lower success probability and 46,080 have the higher one. Weighting them by $1/6$ and $5/6$ gives $1/2+1/(3\sqrt3)$. These are conditional probabilities, not counts of observed errors.
+
 ## Two indices
 
 For $d=2$ the classical initial hull is the diamond $P_2=\operatorname{conv}\{\pm e_0,\pm e_1\}$. Pairing the four words with their negatives proves this as above. A uniform signed permutation sends the diamond to the box $[-1/2,1/2]^2$ under the relay hull map. Each box corner is a sign pair divided by two, so its next image is $P_2/2$. The reader gain is now $\lVert v\rVert_1/4$. It follows that
@@ -257,7 +272,7 @@ The relay bounds restrict the entire message at every link. A measured violation
 
 ## Reproduction and related work
 
-Run `python3 independent.py --all-qasm` beside `theseus_qubit.py`. The [independent audit](./independent.py) constructs the action of the commands on integer words, checks the exact classical hulls through eight relays, and reads all 55,296 two-relay circuit exports. It compares amplitude calculations with backward Pauli propagation and checks the dephasing law on a grid of 125 parameter triples. The finite tests check implementation. The proofs cover all fixed finite horizons.
+Run `python3 independent.py --all-qasm` beside `theseus_qubit.py`. The [second software implementation](./independent.py) constructs the action of the commands on integer words, checks the exact classical hulls through eight relays, and reads all 55,296 two-relay circuit exports. It compares amplitude calculations with backward Pauli propagation and checks the dephasing law on a grid of 125 parameter triples. This is an internal check of implementation. It uses the same circuit generator as the reference, with a separate interpreter and a separate calculation of the target. The proofs cover all fixed finite horizons.
 
 The square and cube encodings belong to the established literature on quantum random access codes. Distributed versions also precede this analysis. The derivation here concerns the particular distribution, channel budget and relay rules above. No historical priority is claimed.
 

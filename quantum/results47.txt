@@ -43,12 +43,18 @@ eta    counts             first            second    both (different requests)
 1.0    123980  0.85005 +/- 0.00101  0.67021 +/- 0.00123  0.41925 +/- 0.00197
 Scanned settings and coincident detections. No loophole-free inference.
 Flux-qubit change in P(+1): mixture [-1.3306%, +0.7942%], test -4.4894%, outside by 3.1588 pp (83.95 SE).
-Independent software checks. No hardware execution.
+Second software implementation. No hardware execution or external replication.
 d=2: 6 pairs separated for all 8 effects. Zero-error dimension = 4 (2 bits or qubits).
 d=3: 28 pairs separated for all 48 effects. Zero-error dimension = 8 (3 bits or qubits).
 Exact one-bit optima for r=0..8: 3/4, 2/3, 7/12, 5/9, 19/36, 14/27, 55/108, 41/81, 163/324
 64 square QASM circuits: 85.355339%, final Z dephasing 67.677670%.
 55,296 two-relay plans, 55,296 three-index QASM exports, 27 axis paths and stage-local dependencies verified.
+Fixed classical rule over the uniform game: 32,256/55,296.
+Fixed ideal circuit, success probabilities by input (not shot counts):
+  46,080 cases at 78.867513%
+  9,216 cases at 21.132487%
+  000, identity then identity, query 2: target 0, bit rule 0, P(correct) 78.867513%
+  000, identity then swap first two, query 2: target 0, bit rule 0, P(correct) 21.132487%
   ideal         69.245009%
   middle only   59.622504%
   final only    56.415003%
@@ -56,7 +62,7 @@ Exact one-bit optima for r=0..8: 3/4, 2/3, 7/12, 5/9, 19/36, 14/27, 55/108, 41/8
 Equal transverse retention per link must exceed 0.602649148 to beat 7/12 with these gates.
 Middle-only dephasing leaves two coherent outer links. These controls hold the protocol fixed.
 Published single-ion counts, separate circuit preparations. No new job.
-Four condensed published GST runs, 23 unique rows each.
+Exploratory selection from four of five published GST runs, 23 rows per run.
 Same gate inventory. A = Gy Gx Gx, B = Gx Gx Gy.
 date         stop A,B     +Gy A,B     +Gx A,B    shots per row
 2014_12_02   139,137     279,  1     148,148      280
@@ -65,7 +71,9 @@ date         stop A,B     +Gy A,B     +Gx A,B    shots per row
 2015_03_30    21, 27      49,  0      21, 25      50
 pooled       379,381     761,  1     370,367      770
 absolute gaps (percentage points): 0.2597 98.7013 0.3896
-Repeated quarter turns. Stationary two-state mixture gap bound 1/4.
+Six classical labels match the ideal endpoints for all selected sequences.
+This control uses more than one bit. No fit to noisy counts.
+Repeated quarter turns. Time-homogeneous two-state mixture gap bound 1/4.
 Gx, one to four turns: [392, 762, 342, 5] / 770, n=2 vs n=4 gap 98.311688%
   gaps by date: 97.8571% 98.0000% 99.2857% 100.0000%
   three-state contrast W = 3014/770 = 3.914286

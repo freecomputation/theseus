@@ -1,16 +1,22 @@
-# Experiment 47 · Can a qubit improve a handoff?
+# Experiment 47 · Guessing one bit after two blind updates
 
 Free Computation · 1 January 2027
 
 [Interactive article](https://freecomputation.org/quantum.html) · [Research note (PDF)](Theseus-Quantum-Relay.pdf) · [Proofs](proof.md) · [Test record](results47.txt) · [Processor study](hardware.md) · [Ion data](archive.md)
 
-**Yes for a single guess with errors allowed. No for exact recovery of all three possible answers from one unassisted qubit.** With two blind updates, the best one-bit protocol scores 58.3333%. The best ideal one-qubit protocol scores 69.2450%. To guarantee a correct response whichever index is chosen requires eight distinguishable messages, or three bits or three qubits. The protocol has no prior entanglement or extra communication.
+**What the result establishes.** In this communication game, sending one ideal qubit per link raises the best mean accuracy on one late question from 58.33% to 69.25%. The 10.91 percentage point gap uses unrounded values. The argument assumes uniform independent inputs, no side channels and no shared entanglement.
 
-**Hardware status.** No physical processor job was submitted. We ran the new circuit in software and analyzed measurements from other laboratories separately. There is no evidence here that the ordinary memory of a QEMU guest supplied a hidden quantum channel.
+**What remains unproved.** We did not preserve or transfer a running computation. We found no evidence of quantum storage in an ordinary classical bit. There was no live quantum processor run. The [simulation](hardware.md) checks the circuit implementation under assumed noise. The [archived measurements](archive.md) come from different experiments.
+
+## Why the distinction matters
+
+[Experiment 46](../continuity/horizon.md) required exact replies to every legal future command. With three indices there are six possible true states. A plan for three handoffs needs six labels at peak. Extending an optimal two-handoff plan can instead require eight. Here the sender starts with one of eight complete three-bit words and the reader answers once. Neither accuracy figure changes the earlier result.
+
+For exact answers in this new game, every link would need eight distinguishable messages, or three classical bits or three unassisted qubits. Any two distinct words differ at a position that the reader might ask about. [The proof](proof.md#zero-error-at-any-horizon) explains why this forces orthogonal quantum states even when the reader will ask only once.
 
 ## What is being handed off?
 
-[Experiment 46](../continuity/horizon.md) found that a blind service might need a whole row of hypothetical answers to a question whose index it does not know. Start this experiment with a uniformly random three-bit row. Each relay independently receives a uniformly random reordering of the positions and an independent fair flip instruction for each position. This gives 48 possible updates. Each relay sees only its instruction, the public protocol and the incoming message. Only the reader gets the independent random query. There is one answer and the trial ends.
+Start with a uniformly random three-bit word. Each relay independently receives a uniformly random reordering of the positions and an independent fair flip instruction for each position. This gives 48 possible updates. Each relay sees only its instruction, the public protocol and the incoming message. Only the reader gets the independent random query. There is one answer and the trial ends.
 
 For example, start with 010, swap the first two positions and flip the last one. The updated row is 101. A further flip of the first position gives 001. If the reader asks for the last position it must guess 1. The encoder and relays never get to tailor the message to the question.
 
@@ -25,15 +31,25 @@ We fix the number of relays in advance. Two relays mean three message links. The
 | 4 | 52.7778% | 62.8300% |
 | 8 | 50.3086% | 55.7022% |
 
-The qubit preserves more predictive information in this game. Both limits approach chance. In contrast, with just two possible positions a square encoding supports any number of ideal signed updates at 85.3553% accuracy on the one final query. [The proof](proof.md) gives the channel bounds, constructions, assumptions and zero-error argument.
+Both means approach chance as the number of relays grows. The [two-index case](proof.md#two-indices) is a separate game. The 75% bit and 87.5% three-symbol comparisons on page 2 of the [original note](Theseus-Quantum-Relay.pdf) are direct sender-to-reader scores with zero relays.
 
-## What we tested
+## A case where the ideal circuit usually fails
 
-1. [Reference implementation](theseus_qubit.py). Checks the group action, two- and three-index circuits, reflection and parity controls, then propagates complete distributions through zero to eight relays. The final sections also reproduce the earlier research note's separate photon and flux-qubit comparisons.
-2. [Independent implementation](independent.py). Constructs the actions on integers, checks the classical optima using rational arithmetic and parses all 55,296 two-relay OpenQASM outputs. It checks whether the preparation, each update and the readout depend only on the permitted inputs. The checker verifies every pair of distinct words can be separated by a possible future question.
-3. [Coherence control](proof.md#two-relay-dephasing-control). Removing phase on the middle link alone gives 59.6225%. The outer links remain quantum. Removing phase on every link gives 51.0692% for the same gates. A score above 58.3333% alone does not identify which link preserved coherence.
-4. [Processor model](hardware.md). We evaluated all inputs on five simulated wires and sampled 32,768 shots in a paired, randomized circuit schedule. The archived noise model predicts 65.42%–68.64% with the phase intact. Raw counts and the scoring script are included.
-5. [Physical comparison](archive.md). We extracted 92 rows from four published ion runs. Two preparations with the same gates in different orders gave 379 and 381 ones in 770 trials each. After the same additional Y rotation, the counts were 761 and 1. The measured endpoint can hide a distinction that affects the next operation. This retrospective result and a separate modulo-four replay do not implement the random signed relay.
+Start at `000`. Let the first relay do nothing. Ask for the last bit after the second relay. The answer is always `0` in the two cases below.
+
+| Second instruction | Updated word | Fixed classical rule | Ideal circuit probability of a correct answer |
+|---|---|---|---:|
+| Do nothing | 000 | 0 | 78.87% |
+| Swap the first two positions | 000 | 0 | 21.13% |
+
+The swap leaves the word unchanged. The chosen gate exchanges two measurement axes and reverses the third, which is the axis the reader needs. This published circuit scores 21.13% on 9,216 cases and 78.87% on 46,080. Its optimal **mean** is no guarantee for an individual input. [Derivation and reproducer](proof.md#why-the-same-answer-can-have-different-odds).
+
+## Evidence and checks
+
+1. **Uniform game.** The [reference program](theseus_qubit.py) propagates distributions. A [second implementation](independent.py) computes classical optima using exact fractions and checks all 55,296 exported circuits. The fixed classical rule wins 32,256 cases. These are internal cross-checks. The analytic bounds rely on the [proof](proof.md).
+2. **Phase control.** The fixed circuit scores 59.62% if only the middle link is completely dephased and 51.07% if every link is. The outer links alone can leave the score above 58.33%. A high average cannot tell us which individual link retained coherence.
+3. **Fixed simulation sample.** On the same 1,024 draws, the classical rule scores 59.18% and the ideal circuit averages 70.58% in expectation. A noisy software simulation scores 68.82% without added flips and 51.22% with randomized flips. [Method and matched comparison](hardware.md#paired-shot-simulation) · [Record](sample47.txt).
+4. **Separate physical examples.** The photon, flux-qubit and ion observations involve other protocols. The [ion analysis](archive.md) includes a six-state classical explanation of the ideal readout pattern. None of those datasets measures the performance of this relay.
 
 ## Reproduce without network or quantum access
 
@@ -60,4 +76,4 @@ The second command emits the [three-index circuit](examples/three.qasm) for word
 
 ## Scope and sources
 
-The note is the original mathematical companion. This directory adds the independent circuit checks, dephasing law, device model, raw sampled counts and ion-data analysis. The related literature and derivations are linked in [proof.md](proof.md) and [archive.md](archive.md). The code cites the original sources for each dataset. This study makes no priority claim. Software follows the [repository license](../LICENSE). Third-party measurements retain their source attribution.
+The note is the original mathematical companion. This directory adds circuit checks, dephasing law, device model, raw sampled counts and ion-data analysis. The related literature and derivations are linked in [proof.md](proof.md) and [archive.md](archive.md). The code cites the original sources for each dataset. This study makes no priority claim. Software follows the [repository license](../LICENSE). Third-party measurements retain their source attribution.

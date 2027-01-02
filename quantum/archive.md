@@ -1,8 +1,8 @@
 # Experiment 47 · What a later gate reveals
 
-Two circuits used exactly the same three gates in a different order. Their direct readouts differed by **0.2597 percentage points**. Appending the same quarter turn about Y increased the gap to **98.7013 points**. Appending a quarter turn about X left a gap of **0.3896 points**.
+**Exploratory comparison of other circuits.** We selected sequences after inspecting the published gate-set tomography data of [Blume-Kohout et al.](https://doi.org/10.1038/ncomms14485). Four of the five runs have condensed files that give a single entry for each selected sequence. The earlier training file contains duplicates. Each circuit used fresh preparations of a trapped ytterbium ion and a final fluorescence measurement. There was no halfway readout. The authors changed traps and calibration across runs and reported drift.
 
-These are published measurements from a single trapped ytterbium ion per run. We reanalyzed the counts collected by [Blume-Kohout et al.](https://doi.org/10.1038/ncomms14485) for gate set tomography. Each row describes a fresh set of preparations with a fluorescence measurement at the end. No intermediate measurement occurred. The archive contains no new hardware run of the Experiment 47 relay.
+The difference in observed rates of `1` for the two sequences below was **0.2597 percentage points** for a direct readout and **98.7013 points** with an additional Y rotation. This is a difference between endpoint frequencies. It measures neither guessing accuracy nor the performance of Experiment 47.
 
 ## Hold the gates fixed and change their order
 
@@ -23,9 +23,15 @@ Each pair below gives the observed counts for A and B, in that order. Each count
 | 2015-03-30 | 21, 27 | 49, 0 | 21, 25 | 50 |
 | **Pooled** | **379, 381** | **761, 1** | **370, 367** | **770** |
 
-The pooled rates describe these shots. The authors changed traps and calibration between runs and reported drift. Small observed gaps do not establish equality of the underlying probabilities.
+The pooled rates describe these shots. Small observed gaps do not establish equality of the underlying probabilities.
 
 A shorter example appears in the March 30 data. One and three applications of `Gy` each returned 28 ones in 50 shots. With one more `Gy`, the two circuits returned 50 and 0 ones respectively. This compares four separate circuits. Measuring halfway and then resuming would be a different experiment.
+
+## Why a binary outcome cannot identify the carrier
+
+There is a simple counterexample. A classical machine can hold one of six labels, +X, −X, +Y, −Y, +Z or −Z. Start at +Z. An X quarter turn cycles +Y → +Z → −Y → −Z → +Y and fixes ±X. A Y quarter turn cycles +Z → +X → −Z → −X → +Z and fixes ±Y. Return one at −Z, zero at +Z and a fair coin for any other label.
+
+[The control in ion.py](ion.py) compares these transitions with ideal complex amplitudes for every selected sequence. The two predictions agree exactly. This model uses more than one bit of internal memory. It explains the ideal pattern without fitting noisy counts and lies outside the one-bit relay budget. Binary detector output alone puts no such limit on the hidden state.
 
 ## Test a classical model with two states
 

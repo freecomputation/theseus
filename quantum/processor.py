@@ -74,6 +74,35 @@ def circuit(settings, mask):
     return out
 
 
+def matched_expectations(sim, measure, pm):
+    """Check the sampled inputs and actual fixed masks with the wire-0 model.
+
+    Compile complete circuits, without their final measurement. The saved
+    superoperators act on |0><0|. Apply the readout matrix once, at the end.
+    This computes expectations, with no new sampled outcomes.
+    """
+    plans = schedule()
+    batch = [circuit(settings, mask) for _, _, settings, mask in plans]
+    for c in batch:
+        c.remove_final_measurements(inplace=True)
+    batch = pm.run(batch, num_processes=1)
+    for c in batch:
+        c.save_superop()
+    result = sim.run(batch, shots=1).result()
+    if not result.success:
+        raise ValueError(result.status)
+    scores = {'intact': [], 'scrambled': []}
+    for i, (_, arm, settings, _) in enumerate(plans):
+        pop = result.data(i)['superop'].data[[0, 3], 0].real
+        p = pop @ measure
+        if np.min(p) < -1e-9 or not np.isclose(p.sum(), 1):
+            raise ValueError('Invalid matched probabilities')
+        scores[arm].append(p[target(*settings)])
+    if any(len(rows) != PAIRS for rows in scores.values()):
+        raise ValueError('Missing scheduled inputs')
+    return {arm: float(np.mean(rows)) for arm, rows in scores.items()}
+
+
 def model():
     # Separate preparation, relay 1, relay 2 and readout-basis change.
     # No across-stage optimization. No assumed waiting time between gates.
@@ -97,7 +126,7 @@ def model():
     print('Qubit   assignment_error    intact     middle_Z     all_Z')
     for qubit in [None]+list(range(b.num_qubits)):
         if qubit is None:
-            sim = qiskit_aer.AerSimulator(method='superop')
+            sim = qiskit_aer.AerSimulator(method='superop', max_parallel_threads=2)
             measure = np.eye(2)
         else:
             # Project the full native noise model onto this one wire only.
@@ -110,7 +139,7 @@ def model():
                                           entry['operations'],[0])
             measure, = [np.array(e['probabilities']) for e in noise.to_dict()['errors']
                         if e['type']=='roerror' and e['gate_qubits']==[(qubit,)]]
-            sim = qiskit_aer.AerSimulator(method='superop',noise_model=one)
+            sim = qiskit_aer.AerSimulator(method='superop',noise_model=one, max_parallel_threads=2)
         batch = [c.copy() for c in compiled]
         for c in batch:
             c.save_superop()
@@ -134,6 +163,11 @@ def model():
                 raise ValueError((scores,refs))
         label = 'ideal' if qubit is None else str(qubit)
         print(f'{label:6s}        {(1-np.trace(measure)/2):.6f}',*(f'{v:11.6%}' for v in scores))
+        if qubit == 0:
+            matched = matched_expectations(sim, measure, pm)
+    print('Same 1,024 pairs as the saved sample. Wire 0 model expectations with fixed masks:')
+    for arm, score in matched.items():
+        print(f'  {arm}: {score:.6%}')
 
 
 def schedule():

@@ -61,6 +61,32 @@ def promise():
     return weights,best
 
 
+def six_labels(data):
+    """Classical control for ideal quarter-turn endpoints, without fitting data."""
+    # 1, 2, 3 denote +X, +Y, +Z. A minus sign denotes the opposite pole.
+    rotations = {'Gx': (1, 3, -2), 'Gy': (-3, 2, 1), 'Gi': (1, 2, 3)}
+    def readout(ops):
+        label = 3
+        for i in range(0, len(ops), 2):
+            axes = rotations[ops[i:i+2]]
+            label = (1 if label > 0 else -1) * axes[abs(label)-1]
+        return {3: 0, -3: 1}.get(label, Fraction(1, 2))
+    for sequences in data.values():
+        for ops in sequences:
+            # Direct complex amplitudes of ideal pi/2 turns from |0>.
+            # Factor out 1/sqrt(2) from each non-identity rotation.
+            a, b, scale = 1, 0, 1
+            for gate in re.findall('G[xyi]', ops):
+                if gate == 'Gx':
+                    a, b, scale = a-1j*b, b-1j*a, 2*scale
+                elif gate == 'Gy':
+                    a, b, scale = a-b, b+a, 2*scale
+            if (b*b.conjugate()).real != scale*readout(ops):
+                raise ValueError('Six-label control failed for '+ops)
+    print('Six classical labels match the ideal endpoints for all selected sequences.')
+    print('This control uses more than one bit. No fit to noisy counts.')
+
+
 def test_three_states():
     """Integer check of the bound on a grid (not the continuous proof)."""
     rows = [(a,b,4-a-b) for a in range(5) for b in range(5-a)]
@@ -88,7 +114,7 @@ def main():
     args = parser.parse_args()
     data = outcomes(args.verify)
     print('Published single-ion counts, separate circuit preparations. No new job.')
-    print('Four condensed published GST runs, 23 unique rows each.')
+    print('Exploratory selection from four of five published GST runs, 23 rows per run.')
     print('Same gate inventory. A = Gy Gx Gx, B = Gx Gx Gy.')
     print('date         stop A,B     +Gy A,B     +Gx A,B    shots per row')
     summed = [0]*6
@@ -105,7 +131,8 @@ def main():
     print('pooled       '+'     '.join('%3d,%3d'%tuple(summed[j:j+2]) for j in (0,2,4))+f'      {total}')
     print('absolute gaps (percentage points):',
           *(f'{100*abs(summed[j]-summed[j+1])/total:.4f}' for j in (0,2,4)))
-    print('Repeated quarter turns. Stationary two-state mixture gap bound 1/4.')
+    six_labels(data)
+    print('Repeated quarter turns. Time-homogeneous two-state mixture gap bound 1/4.')
     for gate in ('Gx','Gy'):
         hist = [sum(d[gate*n][0] for d in data.values()) for n in range(1,5)]
         print(f'{gate}, one to four turns: {hist} / {total}, n=2 vs n=4 gap '

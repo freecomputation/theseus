@@ -1,5 +1,9 @@
 Scored SIMULATION fake_manila wire 0 from raw counts
+1,024 input draws, 1,012 distinct cases, 131 controls with no flips.
+Same inputs, one weight per pair. Descriptive references, not sample optima:
+  Fixed bit rule: 606/1024 = 59.179688%
+  Fixed ideal circuit, expected: 70.579380%
 intact: 11276/16384 = 68.823242%
 scrambled: 8392/16384 = 51.220703%
 Paired difference 17.6025 pp, empirical SE 1.1383 pp.
-SE treats 1,024 input pairs as independent. No hardware inference from simulation.
+SE treats 1,024 input pairs as independent. The public schedule cannot test the communication bound.
