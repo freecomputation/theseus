@@ -8,7 +8,11 @@ trap 'rm -rf "$tmp"' EXIT
 cp -r exchange equivalence "$tmp/"
 mkdir "$tmp/relay"
 cp continuity/init.c continuity/guest.rs "$tmp/relay/"
-python3 continuity/emit.py "$tmp/generated" continuity/ring.json continuity/shift.json continuity/path4.json continuity/path5.json continuity/signed.json
+if [ "${2:-}" = horizon ]; then
+    python3 continuity/emit46.py "$tmp/generated"
+else
+    python3 continuity/emit.py "$tmp/generated" continuity/ring.json continuity/shift.json continuity/path4.json continuity/path5.json continuity/signed.json
+fi
 cp "$tmp/generated/tables.rs" "$tmp/exchange/"
 cp "$tmp/generated/tables.h" "$tmp/relay/"
 script=$PWD/relay/build.sh

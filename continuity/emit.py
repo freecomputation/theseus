@@ -9,7 +9,8 @@ from chain import solve_chain
 BAD=65535
 
 
-def build(model,cert,blocks=None):
+def build(model,cert,blocks=None,next_blocks=None):
+    """An explicit next layer changes the export alphabet. [] makes it final."""
     verify(model,cert)
     repeat=blocks is not None
     live=sorted(prefixes(model))
@@ -18,8 +19,14 @@ def build(model,cert,blocks=None):
     if not blocks or any(not b or not set(b)<=set(live) for b in blocks):
         raise ValueError('invalid blocks')
 
-    def cover(cell):
-        for i,b in enumerate(blocks):
+    outgoing=blocks if repeat else []
+    if next_blocks is not None:
+        outgoing=next_blocks
+    if any(not b or not set(b)<=set(live) for b in outgoing):
+        raise ValueError('invalid outgoing blocks')
+
+    def cover(cell,family):
+        for i,b in enumerate(family):
             if cell.issubset(b):
                 return i
         raise ValueError('no label covers '+str(sorted(cell)))
@@ -45,7 +52,8 @@ def build(model,cert,blocks=None):
     rows=[]
     # Intern images to closure. Each installed row tracks all possible true states.
     for r,states in cells:
-        row=[cover(set(states)) if repeat or r<0 else BAD]
+        family=blocks if r<0 else outgoing
+        row=[cover(set(states),family) if family else BAD]
         for a in range(len(model['commands'])):
             outcomes=[model['steps'][s][a] for s in states]
             target=index(r,[t for t,_ in outcomes])
