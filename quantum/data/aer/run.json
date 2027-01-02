@@ -1,0 +1,17 @@
+{
+  "kind": "SIMULATION",
+  "backend": "fake_manila",
+  "wire": 0,
+  "seed": 47001,
+  "pairs": 1024,
+  "shots_per_circuit": 16,
+  "qiskit": "2.6.3",
+  "aer": "0.18.4",
+  "runtime": "0.53.0",
+  "python": "3.12.16",
+  "wins": {
+    "intact": 11276,
+    "scrambled": 8392
+  },
+  "status": "complete"
+}

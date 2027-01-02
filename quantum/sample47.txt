@@ -1,0 +1,5 @@
+Scored SIMULATION fake_manila wire 0 from raw counts
+intact: 11276/16384 = 68.823242%
+scrambled: 8392/16384 = 51.220703%
+Paired difference 17.6025 pp, empirical SE 1.1383 pp.
+SE treats 1,024 input pairs as independent. No hardware inference from simulation.

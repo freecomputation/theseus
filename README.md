@@ -6,6 +6,14 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[experiment 47 · can a qubit improve a handoff?](quantum/)** · [proof](quantum/proof.md) · [results](quantum/results47.txt) · [interactive example](https://freecomputation.org/quantum.html)
+
+with three possible answers and two random blind relays, one ideal
+qubit per link scores 69.25% against 58.33% for a classical bit.
+exact recovery still requires eight distinguishable messages.
+[simulations](quantum/hardware.md) and [published trapped-ion data](quantum/archive.md)
+are separate evidence. no physical run of the new relay is claimed.
+
 **[experiment 46 · what does an unplanned handoff cost?](continuity/horizon.md)** · [QEMU evidence](continuity/horizon-tests.md) · [interactive example](https://freecomputation.org/horizon.html)
 
 for a machine with d indices and one bit, three planned transfers already

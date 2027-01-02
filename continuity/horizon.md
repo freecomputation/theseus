@@ -301,3 +301,10 @@ handoff requires eight labels. Planning for three in advance needs
 only six at peak. Both numbers round to three bits. The extension
 control in the [test report](horizon-tests.md) exhibits all eight
 patterns and checks that the enlarged alphabet suffices.
+
+## Next question
+
+[Experiment 47](../quantum/) takes the row of hypothetical answers as
+its input. It allows one terminal guess after random blind updates and
+compares one bit with one qubit. The zero-error requirement above remains
+unchanged.

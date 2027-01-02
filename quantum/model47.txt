@@ -1,0 +1,11 @@
+SIMULATION. No submission. Aer superoperators, native gate errors and assignment errors.
+SDKs: 2.6.3 0.18.4 0.53.0 2.6.0
+Snapshot: fake_manila 2024-05-27T15:27:23-03:00
+Cases: 55296 truth ones: 27648
+Qubit   assignment_error    intact     middle_Z     all_Z
+ideal         0.000000  69.245009%  59.622504%  51.069167%
+0             0.035300  67.856933%  58.928510%  50.992456%
+1             0.021900  68.328405%  59.164297%  51.019246%
+2             0.096400  65.419948%  57.710548%  50.858575%
+3             0.014400  68.644503%  59.322517%  51.036606%
+4             0.018600  68.464459%  59.232597%  51.026918%

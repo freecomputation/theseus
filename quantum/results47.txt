@@ -1,0 +1,85 @@
+Software checks of a bounded-error task, no device measurements.
+d=2, 2 classical symbols: 75.00% (16 encoders, 256 deterministic pairs covered by best response).
+d=3, 2 classical symbols: 75.00% (256 encoders, 16384 deterministic pairs covered by best response).
+d=2, 3 classical symbols: 87.50% (81 encoders, 5184 deterministic pairs covered by best response).
+d=2: 8/8 exact code updates without a flag. Ideal retrieval 85.355339%.
+  Verified 64 update/input/query combinations (no flag), 0 approximate reflections.
+  Two-index gate plan: 8744 cases through length 6 passed.
+d=3: 24/48 exact code updates without a flag. Ideal retrieval 78.867513%.
+  Verified 1152 update/input/query combinations (parity flag), 576 approximate reflections.
+  One improper update, unknown cube vertex, fixed readout, no flag: 59.622504% attainable and optimal (proof in note).
+
+XOR masks and full signed permutations. Exact classical best responses.
+  d=2, 4 updates: one classical blind relay 75.000000% (9 moments, 9 decoder differences).
+  d=2, 8 updates: one classical blind relay 75.000000% (9 moments, 9 decoder differences).
+  d=3, 8 updates: one classical blind relay 66.666667% (65 moments, 27 decoder differences).
+  d=3, 48 updates: one classical blind relay 66.666667% (65 moments, 27 decoder differences).
+Three indices, independent uniform signed permutations. One terminal read, no flag.
+Relays   bit success   qubit success
+  0      75.000000%      78.867513%
+  1      66.666667%      73.570226%
+  2      58.333333%      69.245009%
+  3      55.555556%      65.713484%
+  4      52.777778%      62.830006%
+  5      51.851852%      60.475656%
+  6      50.925926%      58.553337%
+  7      50.617284%      56.983771%
+  8      50.308642%      55.702225%
+  Three-index circuit: all 96 stage rotations and 96 readout examples passed.
+  Two-relay gate plans: 55296 cases averaged 69.245009%.
+
+Published photon counts. Success +/- 1 approximate counting SE.
+eta    counts             first            second    both (different requests)
+0.0    108607  0.49464 +/- 0.00152  0.85328 +/- 0.00107  0.42282 +/- 0.00212
+0.1    158292  0.53251 +/- 0.00125  0.85195 +/- 0.00089  0.44067 +/- 0.00176
+0.2    155651  0.56464 +/- 0.00126  0.85095 +/- 0.00090  0.45538 +/- 0.00178
+0.3    151531  0.60170 +/- 0.00126  0.84474 +/- 0.00093  0.46851 +/- 0.00181
+0.4    146290  0.63539 +/- 0.00126  0.83813 +/- 0.00096  0.47414 +/- 0.00185
+0.5    137203  0.67256 +/- 0.00127  0.83007 +/- 0.00101  0.48784 +/- 0.00191
+0.6    139530  0.70689 +/- 0.00122  0.81773 +/- 0.00103  0.49225 +/- 0.00189
+0.7    132935  0.74642 +/- 0.00119  0.80331 +/- 0.00108  0.49757 +/- 0.00194
+0.8    133035  0.77948 +/- 0.00114  0.77988 +/- 0.00112  0.49050 +/- 0.00193
+0.9    127887  0.81616 +/- 0.00108  0.75563 +/- 0.00117  0.48388 +/- 0.00197
+1.0    123980  0.85005 +/- 0.00101  0.67021 +/- 0.00123  0.41925 +/- 0.00197
+Scanned settings and coincident detections. No loophole-free inference.
+Flux-qubit change in P(+1): mixture [-1.3306%, +0.7942%], test -4.4894%, outside by 3.1588 pp (83.95 SE).
+Independent software checks. No hardware execution.
+d=2: 6 pairs separated for all 8 effects. Zero-error dimension = 4 (2 bits or qubits).
+d=3: 28 pairs separated for all 48 effects. Zero-error dimension = 8 (3 bits or qubits).
+Exact one-bit optima for r=0..8: 3/4, 2/3, 7/12, 5/9, 19/36, 14/27, 55/108, 41/81, 163/324
+64 square QASM circuits: 85.355339%, final Z dephasing 67.677670%.
+55,296 two-relay plans, 55,296 three-index QASM exports, 27 axis paths and stage-local dependencies verified.
+  ideal         69.245009%
+  middle only   59.622504%
+  final only    56.415003%
+  all links     51.069167%
+Equal transverse retention per link must exceed 0.602649148 to beat 7/12 with these gates.
+Middle-only dephasing leaves two coherent outer links. These controls hold the protocol fixed.
+Published single-ion counts, separate circuit preparations. No new job.
+Four condensed published GST runs, 23 unique rows each.
+Same gate inventory. A = Gy Gx Gx, B = Gx Gx Gy.
+date         stop A,B     +Gy A,B     +Gx A,B    shots per row
+2014_12_02   139,137     279,  1     148,148      280
+2015_02_09   145,150     295,  0     129,130      300
+2015_03_02    74, 67     138,  0      72, 64      140
+2015_03_30    21, 27      49,  0      21, 25      50
+pooled       379,381     761,  1     370,367      770
+absolute gaps (percentage points): 0.2597 98.7013 0.3896
+Repeated quarter turns. Stationary two-state mixture gap bound 1/4.
+Gx, one to four turns: [392, 762, 342, 5] / 770, n=2 vs n=4 gap 98.311688%
+  gaps by date: 97.8571% 98.0000% 99.2857% 100.0000%
+  three-state contrast W = 3014/770 = 3.914286
+Gy, one to four turns: [372, 756, 385, 4] / 770, n=2 vs n=4 gap 97.662338%
+  gaps by date: 98.2143% 96.3333% 98.5714% 100.0000%
+  three-state contrast W = 3008/770 = 3.906494
+Classical control: 3375 quarter-grid stochastic matrices passed the three-state bound 164/45.
+Separate modulo-four game. Weighted replay only, no party isolation.
+Even totals and multiplicities: [(0, 1), (2, 10), (4, 31), (6, 44), (8, 31), (10, 10), (12, 1)]
+One-bit benchmark under local inputs: 3/4
+date          X-axis     Y-axis     shots per source sequence
+2014_12_02   98.61607%   99.29688%   280
+2015_02_09   98.26302%   99.12240%   300
+2015_03_02   99.08482%   99.29688%   140
+2015_03_30   100.00000%   97.14062%   50
+Rows are reused across tasks and the zero-length row is shared by axes.
+The weights are input frequencies, never extra independent shots.
