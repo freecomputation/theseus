@@ -6,6 +6,15 @@
 
 **[How much does a fault-tolerant handoff cost?](paper/handoffs.pdf)** · six-page supplement covering experiments 32 through 35
 
+**[experiment 48 · what must survive replacement?](future/)** · [proof](future/proof.md) · [QEMU evidence](future/testing.md) · [interactive example](https://freecomputation.org/future.html)
+
+the successor must distinguish any two histories that can produce different
+future replies to the same requests. with the cut number unavailable, the
+theseus workload needs 42 bits for a full report or for one particular
+yes-or-no test, and 7 bits for halt alone. theseus and linux matched
+uninterrupted execution through 3,600 alternating handoffs and 12 transfers
+where the sending VM exited before its successor booted.
+
 **[experiment 47 · guessing one bit after two blind updates](quantum/)** · [proof](quantum/proof.md) · [results](quantum/results47.txt) · [interactive example](https://freecomputation.org/quantum.html)
 
 in a separate mathematical game, a reader guesses one of three updated bits.

@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Check the mathematical bounds and small models
-        run: python3 -B future/rank_check.py
+      - name: Check bounds, small models and both archived QEMU records
+        run: python3 -B future/check.py
       - name: Build Theseus and Linux images
         run: |
           rustup target add i686-unknown-linux-gnu

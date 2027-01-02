@@ -1,0 +1,38 @@
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+cold full T to L cut 7 label 131759767101 remaining 94
+BOOT LINUX 6.8.0-163-generic
+BOOT THESEUS
+cold full L to T cut 7 label 131759767101 remaining 94
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+cold low T to L cut 69 label 296039473496 remaining 32
+BOOT LINUX 6.8.0-163-generic
+BOOT THESEUS
+cold low L to T cut 69 label 296039473496 remaining 32
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+cold fold T to L cut 85 label 5506788 remaining 16
+BOOT LINUX 6.8.0-163-generic
+BOOT THESEUS
+cold fold L to T cut 85 label 5506788 remaining 16
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+cold parity T to L cut 41 label 81 remaining 60
+BOOT LINUX 6.8.0-163-generic
+BOOT THESEUS
+cold parity L to T cut 41 label 81 remaining 60
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+cold stop T to L cut 100 label 99 remaining 1
+BOOT LINUX 6.8.0-163-generic
+BOOT THESEUS
+cold stop L to T cut 100 label 99 remaining 1
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+cold match T to L cut 100 label 3313567268880 remaining 1
+BOOT LINUX 6.8.0-163-generic
+BOOT THESEUS
+cold match L to T cut 100 label 3313567268880 remaining 1
+12 cold transfers, 24 guest boots, 1272 exchanges checked
+Cold SHA-256 7d5e92c270c973f030c4057319f7f789cc2358a64937816ad3a13dc5af317468

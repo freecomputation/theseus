@@ -1,0 +1,14 @@
+Host verification only. Post-request reports, including halt.
+Linear stream views and cursor checks: full, low, fold, parity, stop
+2-bit model, halt 12: 268 live states, 2144 live transitions per profile, all partitions match.
+4-bit model, halt 12: 1072 live states, 34304 live transitions per profile, all partitions match.
+6-bit model, halt 12: 4288 live states, 548864 live transitions per profile, all partitions match.
+low: stream 0 vs 1 first differs at step 32 from g=69; no difference through halt from g=70.
+fold: stream 0 vs 1 first differs at step 16 from g=85; no difference through halt from g=86.
+32-bit model, 100 live cuts, generation unavailable to receiver:
+full: 3345779523584 classes, 42 fixed bits.
+low: 300647710718 classes, 39 fixed bits.
+fold: 5636094 classes, 23 fixed bits.
+parity: 200 classes, 8 fixed bits.
+stop: 100 classes, 7 fixed bits.
+8-bit match at g=7: 2048 distinct one-step tables, 1048576 transitions.
