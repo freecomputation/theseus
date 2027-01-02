@@ -11,8 +11,14 @@ import record as rec
 from record import check
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'future'))
-import live
+# The guest driver prepends relay/ to import vm. Restore our own module
+# search path before loading sibling tools (relay also has a verify.py).
+_search = sys.path[:]
+try:
+    sys.path.insert(0, str(ROOT/'future'))
+    import live
+finally:
+    sys.path[:] = _search
 
 ZERO = bytes(6)
 OTHER = {'T':'L', 'L':'T'}
