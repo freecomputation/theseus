@@ -1,0 +1,52 @@
+BOOT THESEUS
+BOOT LINUX 6.8.0-163-generic
+chains full   seed48001  2 uninterrupted + 2 alternating, 200 transfers
+chains full   wrap       2 uninterrupted + 2 alternating, 200 transfers
+chains full   targeted   2 uninterrupted + 2 alternating, 200 transfers
+chains low    seed48001  2 uninterrupted + 2 alternating, 200 transfers
+chains low    wrap       2 uninterrupted + 2 alternating, 200 transfers
+chains low    targeted   2 uninterrupted + 2 alternating, 200 transfers
+chains fold   seed48001  2 uninterrupted + 2 alternating, 200 transfers
+chains fold   wrap       2 uninterrupted + 2 alternating, 200 transfers
+chains fold   targeted   2 uninterrupted + 2 alternating, 200 transfers
+chains parity seed48001  2 uninterrupted + 2 alternating, 200 transfers
+chains parity wrap       2 uninterrupted + 2 alternating, 200 transfers
+chains parity targeted   2 uninterrupted + 2 alternating, 200 transfers
+chains stop   seed48001  2 uninterrupted + 2 alternating, 200 transfers
+chains stop   wrap       2 uninterrupted + 2 alternating, 200 transfers
+chains stop   targeted   2 uninterrupted + 2 alternating, 200 transfers
+chains match  seed48001  2 uninterrupted + 2 alternating, 200 transfers
+chains match  wrap       2 uninterrupted + 2 alternating, 200 transfers
+chains match  targeted   2 uninterrupted + 2 alternating, 200 transfers
+complete runs 72 alternating transfers 3600
+range full classes 3345779523584 bits 42
+range low classes 300647710718 bits 39
+range fold classes 5636094 bits 23
+range parity classes 200 bits 8
+range stop classes 100 bits 7
+range match classes 3345779523584 bits 42
+generation endpoint round-trips 2200
+delayed low T cut 69 labels 292057776128 294205259776 differences [32]
+delayed low L cut 69 labels 292057776128 294205259776 differences [32]
+delayed low T cut 70 labels 296352743424 296352743424 differences []
+delayed low L cut 70 labels 296352743424 296352743424 differences []
+delayed fold T cut 85 labels 5505024 5537792 differences [16]
+delayed fold L cut 85 labels 5505024 5537792 differences [16]
+delayed fold T cut 86 labels 5570560 5570560 differences []
+delayed fold L cut 86 labels 5570560 5570560 differences []
+targeted match checks 4352
+truncate full T rank 2199023255552 vs 0, cuts 67 vs 1, first difference 1
+truncate full L rank 2199023255552 vs 0, cuts 67 vs 1, first difference 1
+truncate low T rank 274877906944 vs 0, cuts 65 vs 1, first difference 19
+truncate low L rank 274877906944 vs 0, cuts 65 vs 1, first difference 19
+truncate fold T rank 4194304 vs 0, cuts 65 vs 1, first difference 3
+truncate fold L rank 4194304 vs 0, cuts 65 vs 1, first difference 3
+truncate parity T rank 128 vs 0, cuts 65 vs 1, first difference 1
+truncate parity L rank 128 vs 0, cuts 65 vs 1, first difference 1
+truncate stop T rank 64 vs 0, cuts 65 vs 1, first difference 36
+truncate stop L rank 64 vs 0, cuts 65 vs 1, first difference 36
+truncate match T rank 2199023255552 vs 0, cuts 67 vs 1, first difference 34
+truncate match L rank 2199023255552 vs 0, cuts 67 vs 1, first difference 34
+Trace SHA-256 d450c0ed6163f1f6ab7f5c67383431ec8b71396bae67652e6f39fa1c2f022b74
+Rows 36230 reset=148 install=10192 step=14088 export=5816 invalid=5986
+Verified all replies and exports at cuts 1..100 for both guests and all six profiles.

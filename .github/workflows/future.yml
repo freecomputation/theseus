@@ -37,8 +37,17 @@ jobs:
           if test -f future/trace.tsv.gz; then
             gzip -dc future/trace.tsv.gz | cmp - "$trace"
           fi
+      - name: Retire each source before booting its successor
+        shell: bash
+        run: |
+          set -eo pipefail
+          cold="$RUNNER_TEMP/record/cold.tsv"
+          python3 -B -u future/cold.py "$RUNNER_TEMP/guests" "$cold" | tee "$RUNNER_TEMP/record/cold.txt"
+          if test -f future/cold.tsv.gz; then
+            gzip -dc future/cold.tsv.gz | cmp - "$cold"
+          fi
       - name: Save raw serial exchanges and summary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: experiment48
           path: ${{ runner.temp }}/record/
